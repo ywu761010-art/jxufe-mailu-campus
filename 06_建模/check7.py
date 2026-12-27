@@ -50,6 +50,8 @@ stair=[o for o in obs if o.get('扶梯组')]
 tops={tuple(o['上口中心']) for o in stair};feet={tuple(o['下口中心']) for o in stair}
 result('西段中间横桥仅一组扶梯',len(tops)==len(feet)==1 and len(stair)==4 and not any(o.name.startswith(('商街东端','商街西端')) for o in obs),[o.name for o in stair])
 high,low=Vector(next(iter(tops))),Vector(next(iter(feet)))
+axis=Vector((-16.,298.5))
+result('U03 从新民广场先遇上行入口，向西升到中桥',high.x<low.x<axis.x and abs(high.y-low.y)<.01 and low.z<high.z and all('上行入口' in o.get('依据','')for o in stair),dict(新民广场钟楼XY=list(axis),入口到钟楼平面距离米=round((axis-low.xy).length,3),上口到钟楼平面距离米=round((axis-high.xy).length,3),标高差米=round(high.z-low.z,3),限制='两路的上行侧尚未确认'))
 bridge=next(o for o in obs if '中桥 · 桥面' in o.name)
 verts=[bridge.matrix_world@v.co for v in bridge.data.vertices]
 edge=max(v.x for v in verts);top=max(v.z for v in verts)
