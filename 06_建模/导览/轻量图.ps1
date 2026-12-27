@@ -1,9 +1,9 @@
 # 从项目实际渲染图为项目主页和便携包生成浏览级 JPEG，不处理或复制第三方照片。
 [CmdletBinding()]
-param([switch]$Reading)
+param([switch]$Reading,[switch]$Sight)
 $ErrorActionPreference='Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..\..')).Path
-$to=if($Reading){Join-Path $root '04_预览\v08\阅读图'}else{Join-Path $root '工作\便携包_v08\views'}
+$to=if($Sight){Join-Path $root '工作\视线单页'}elseif($Reading){Join-Path $root '04_预览\v08\阅读图'}else{Join-Path $root '工作\便携包_v08\views'}
 New-Item -ItemType Directory -Force -Path $to |Out-Null
 Add-Type -AssemblyName System.Drawing
 $codec=[System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders()|Where-Object MimeType -eq 'image/jpeg'
@@ -32,6 +32,15 @@ function Write-MailuPreviewJpeg([string]$inputPath,[string]$shortName,[int]$size
   if($dest){$dest.Dispose()}
   if($img){$img.Dispose()}
  }
+}
+if($Sight){
+ try{
+  Write-MailuPreviewJpeg '04_预览/v08/旧版同机位/Q05_旧版同机位.png' 'before' 1560
+  Write-MailuPreviewJpeg '05_核对/v08/Q05_仅隐去广场端桥.png' 'near' 1560
+  Write-MailuPreviewJpeg '04_预览/v08/Q05_沿东段街巷看二食堂.png' 'after' 1560
+ } finally { $quality.Dispose() }
+ Get-ChildItem -LiteralPath $to -Filter '*.jpg' | Select-Object Name,Length
+ return
 }
 if($Reading){
  try{

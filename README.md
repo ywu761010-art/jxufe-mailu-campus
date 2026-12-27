@@ -8,9 +8,11 @@
 
 ## 打开项目
 
-[下载商街单页对照，约 10 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08.1/08_便携/Mailu-v08-Compare.html)　·　[下载离线三维浏览包，约 76 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08.1/08_便携/Mailu-v08-3D.zip)　·　[下载 Blender 工程，约 60 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08/03_全校/麦庐园_v08_商业街东段.blend)　·　[下载参数重建包，约 1 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08/06_建模/核验/v08_建模脚本与检查记录.zip)
+[下载商街单页对照，约 10 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08.2/08_便携/Mailu-v08-Compare.html)　·　[下载离线三维浏览包，约 76 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08.2/08_便携/Mailu-v08-3D.zip)　·　[下载 Blender 工程，约 60 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08/03_全校/麦庐园_v08_商业街东段.blend)　·　[下载参数重建包，约 1 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08/06_建模/核验/v08_建模脚本与检查记录.zip)
 
 **只查看这次改动**，将单页对照保存为 HTML，直接在浏览器打开。19 组对照图均已内置。首张从钟楼望向二食堂，拖动白线或选择“并排”。每组旁的“资料出处”可打开对应的校方网页或报道。
+
+**检查近桥遮挡**，可[单独下载视线复查页，约 1.2 MB](https://github.com/ywu761010-art/jxufe-mailu-campus/raw/refs/tags/v08.2/08_便携/Mailu-v08-Sight.html)。它内置原模型、只隐去广场端桥的对照和修订后的模型。要核对现场照片，请从[学院原文](https://art.jxufe.edu.cn/news-show-4028.html)查看，或使用页面中的原图链接。选取原始 PNG 后，图像只在自己的浏览器内读取。
 
 **浏览全校**，将三维包解压，在同一文件夹里打开三个中文页面之一。浏览包保留模型、浏览级图片、测点和来源链接。[桌面对照示例](07_三维/界面/SINGLE_Q01.png)　·　[窄屏示例](07_三维/界面/SINGLE_Q01w390.png)　·　[浏览检查](05_核对/v08/浏览检查.json)。编辑模型只需要下载 Blender 工程。完整尺寸的渲染图保存在仓库的 04_预览。
 
@@ -19,6 +21,8 @@
 - 双击 [打开麦庐园.html](打开麦庐园.html) 从校园图册查看 142 个机位、底图及参考。三种浏览方式都能离线运行。GitHub 上的 HTML 文件会显示源码，可选择上方的离线包，或[下载完整工程](https://github.com/ywu761010-art/jxufe-mailu-campus/archive/refs/heads/main.zip)后解压并保留目录结构。
 - 所有模型和材质均内置，建议使用 Blender 4.5 LTS。[重开报告](05_核对/重开检查_v08.json)　·　[初始实体视图](05_核对/v08/视口_全校实体模式.png)　·　[原始轮廓叠合](05_核对/v08/底图_轮廓叠加.png)
 - 公开仓库保留文献、测点、来源链接和作者制作的图像。第三方原始照片和网页只留在研究本机。缺少照片时，图册可打开对应公开出处。
+
+v08.2 的下载记录包括[商街对照页](08_便携/单页检查.json)、[视线复查页](08_便携/视线单页检查.json)、[全校三维包](08_便携/检查记录.json)及[参数重建包](08_便携/复建包重开.json)。前一版登记了 Windows 换行下的本机单页校验值，本次已按公开下载字节重新计算。主工程和 ZIP 内容未变。
 
 ## 商业街东段 · 从广场到二食堂
 

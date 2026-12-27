@@ -1,0 +1,12 @@
+{
+  "文件": "Mailu-v08-Sight.html",
+  "字节": 1161220,
+  "SHA256": "24fde621acbf4a2d00c4d2fac7a8eee8fb43d2d3bdcdee19dcb85d0fb1986660",
+  "样点": 2183,
+  "内置模型图": {
+    "before": "95577caf9b18192b0f072057096792c46faad07495d6a106ad6c5c910d4d8a7d",
+    "near": "1048e7a77da324b4f6905fcd73f607df4cf1e13c693115eed6a80d8d66bd9848",
+    "after": "141a4b4b5ca29fed07b47e53e46133ead42c5962cff183f2ce83ddd2b7c1051d"
+  },
+  "说明": "左图默认旧版。右图可仅隐去近桥，也可查看 v08。原照需由读者选取，指定文件经本机校验后显示，不上传。"
+}

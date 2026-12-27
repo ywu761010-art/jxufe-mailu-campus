@@ -69,8 +69,10 @@ let mode='reveal' ''')
     assert not any(a in page for a in ('打开麦庐园.html','三维浏览.html','file:///','00_资料/参考/','00_资料/网页/','@@STUDY@@','<script src='))
     assert all(u.startswith('https://')for u in re.findall('href="([^"]+)"',page))
     dst=folder/'Mailu-v08-Compare.html'
+    # ZIP 中的网页在 Windows 上可能使用 CRLF。发布单页沿用仓库 HTML 的 LF 约定，按最终下载字节计算校验值。
+    page=page.replace('\r\n','\n').replace('\r','\n')
     dst.write_bytes(page.encode('utf8'))
-    summary=dict(文件=dst.name,字节=dst.stat().st_size,SHA256=sha(dst.read_bytes()),来源包=meta['文件'],来源校验=meta['SHA256'],对照组数=len(views),内置渲染图=len(bank),
+    summary=dict(文件=dst.name,字节=dst.stat().st_size,SHA256=sha(dst.read_bytes()),换行='LF',来源包=meta['文件'],来源校验=meta['SHA256'],对照组数=len(views),内置渲染图=len(bank),
         说明='解压版中相同的模型对照图，可在单页内离线查看。外部链接含三维浏览包、Blender 工程与各机位资料出处。')
     (folder/'单页检查.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n','utf8')
     print(summary)
