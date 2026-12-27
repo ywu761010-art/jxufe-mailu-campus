@@ -1,0 +1,51 @@
+{
+  "path": "02_样板/麦庐园_v02_中轴样板.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 02 中轴样板",
+  "sha256": "61ed592ccb5aa8b8b77f9373dabd772a894c243bf12bb72953bea6e3a87895cd",
+  "MB": 6.131,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 508,
+  "meshObjects": 432,
+  "meshData": 276,
+  "visibleMeshes": 432,
+  "polygons": 245601,
+  "instancePolygons": 686301,
+  "vertices": 441578,
+  "collections": 93,
+  "groups": 54,
+  "materials": 88,
+  "cameras": 21,
+  "camera": "A02",
+  "lights": 1,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      53.24
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {},
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": []
+  },
+  "pass": true
+}
