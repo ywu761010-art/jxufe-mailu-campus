@@ -5,7 +5,7 @@ def empty():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene
     sc.unit_settings.system='METRIC';sc.unit_settings.scale_length=1.0;sc.unit_settings.length_unit='METERS'
-    sc.name='麦庐园 · '+['','01 全校白模','02 中轴样板','03 全校外景','04 校核修订','05 全校整合','06 图文楼与生活区','07 商业街与生肖广场','08 商业街东段'][min(8,STAGE)]
+    sc.name='麦庐园 · '+['','01 全校白模','02 中轴样板','03 全校外景','04 校核修订','05 全校整合','06 图文楼与生活区','07 商业街与生肖广场','08 商业街东段','09 店招校门与建筑细部'][min(9,STAGE)]
     sc['比例']='1 BU = 1 m ｜ X 东 Y 北 Z 上'
     sc['局部原点']='WGS84 115.81165°E, 28.73051°N ｜ Z 南门相对高程'
     sc['地图署名']='© OpenStreetMap contributors • ODbL 1.0 • https://www.openstreetmap.org/copyright'
@@ -119,6 +119,9 @@ def cameraset(sc):
     if STAGE>=8:
         from east8 import cameras8
         cameras8(camera,cameras)
+    if STAGE>=9:
+        from detail9 import cameras9
+        cameras9(camera,cameras)
     sc.camera=cameras['E24' if STAGE>=4 else 'A02']
     sc.render.resolution_x=sc.camera['建议宽'];sc.render.resolution_y=sc.camera['建议高']
 def setup_view(sc):
@@ -154,6 +157,9 @@ def build():
     if STAGE>=8:
         from east8 import describe8
         describe8(units)
+    if STAGE>=9:
+        import detail9
+        detail9.prepare(units)
     sc=empty()
     base()
     for u in units.values():
@@ -164,6 +170,8 @@ def build():
     if not WHITE:
         import landscape
         landscape.run()
+    if STAGE>=9:
+        detail9.complete(sc)
     cameraset(sc)
     if STAGE>=4:
         import trees
@@ -177,6 +185,7 @@ def build():
         import eastcourt
         eastcourt.court_sky()
     readme=bpy.data.texts.new('00 · 麦庐园使用说明')
+    if STAGE>=9:readme.write('v09 | 三维浏览.html 和 09_实地核对.html 为本阶段入口。打开麦庐园.html 收录早期历史视图。\n')
     readme.write('江西财经大学 麦庐园南北区   /   '+sc.name+'\nE 东 +X  北 +Y  高 +Z    一单位为一米\n数字键盘 7 为上北俯视，选中模型按数字键盘小数点聚焦。V0 > 镜头中选择摄像机，Ctrl+小键盘0 切换。\n每栋楼的父级空物体带资料编号、层数及估算说明。位置和高度属重建估计。各部件为本地网格，可编辑。\n每台相机均有建议宽、高及参考说明，请按相机设置对应出图尺寸。\nS7 → 04 假山与水塔坐落在商街和大学生活动中心之间，位置关系由用户指出，坐标与尺寸为估计。\n设计参考底图，未测绘。详见同目录上一级 打开麦庐园.html 与 05_核对。\n© OpenStreetMap contributors | https://www.openstreetmap.org/copyright | ODbL 1.0\n')
     if STAGE>=5:
         readme.write('Z9 底图校核曲线默认关闭。用数字键盘 7 切到正交俯视，然后点击 Z9 左侧的眼睛。橙色为建筑，蓝色为路，洋红为校界，青色为其他用地。曲线统一放在 Z=65，只作平面核对，默认不会渲染。\n')
@@ -198,8 +207,10 @@ def build():
     if STAGE>=8:
         from east8 import guide8
         guide8(sc,readme)
+    if STAGE>=9:
+        detail9.guide(sc,readme)
     setup_view(sc)
-    path=root/['','01_白模','02_样板','03_全校','03_全校','03_全校','03_全校','03_全校','03_全校'][STAGE]/['','麦庐园_v01_两区白模.blend','麦庐园_v02_中轴样板.blend','麦庐园_v03_全校外景.blend','麦庐园_v04_校核修订.blend','麦庐园_v05_全校整合.blend','麦庐园_v06_图文楼与生活区.blend','麦庐园_v07_商业街与生肖广场.blend','麦庐园_v08_商业街东段.blend'][STAGE]
+    path=root/['','01_白模','02_样板','03_全校','03_全校','03_全校','03_全校','03_全校','03_全校','03_全校'][STAGE]/['','麦庐园_v01_两区白模.blend','麦庐园_v02_中轴样板.blend','麦庐园_v03_全校外景.blend','麦庐园_v04_校核修订.blend','麦庐园_v05_全校整合.blend','麦庐园_v06_图文楼与生活区.blend','麦庐园_v07_商业街与生肖广场.blend','麦庐园_v08_商业街东段.blend','麦庐园_v09_店招校门与建筑细部.blend'][STAGE]
     if 'draft' in sys.argv:path=root/'工作'/('draft'+str(STAGE)+'.blend')
     bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
     print('BUILT',str(path),'time',round(time.time()-start,2),'objects',len(sc.objects),'meshes',len(bpy.data.meshes),'poly',sum(len(m.polygons) for m in bpy.data.meshes),flush=True)

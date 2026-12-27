@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file: data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; font-src 'none'; base-uri 'self' file:">
+<title>麦庐园 · 实地核对与店招</title>
+<style>/*STYLE*/</style></head>
+<body>
+<header><div class="top wrap">
+ <a class="brand" href="#P31" aria-label="核对图册首页"><svg width="48" height="40" viewBox="0 0 54 42" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M1 37h52M4 35V20l8 1m30 0 8-1v15M2 16l14 2v17m22 0V18l14-2M11 16V9h9v26m14 0V9h9v7M9 9l6.5-4 6.5 4M32 9l6.5-4L45 9M15 13v4m24-4v4M20 28h14M20 30h14M7 25v9m40-9v9M13 26v9m28-9v9M25 36v-3h4v3"/></svg><b>麦庐园</b><em>实地核对</em></a>
+ <nav id="tabs" aria-label="切换内容"><button data-tab="view">逐处对照</button><button data-tab="stores">店招索引</button><button data-tab="list">补拍清单</button></nav>
+ <div class="util"><span class="version">v09</span><a class="jump" id="go3" hidden>三维定位 ↗</a></div>
+</div></header>
+<main class="wrap">
+<section id="view">
+ <div id="areas" class="tabs" aria-label="区域与视角"></div>
+ <div class="gallery">
+  <section class="visual">
+   <div id="modes" class="rowbar"><div class="modes"><button data-mode="now">本版</button><button data-mode="wipe">前后滑动</button><button data-mode="side">参考并看</button></div><div><button class="flat" id="magnify">放大 ↗</button><button id="prev" aria-label="上一张">‹</button><span id="counter"></span><button id="next" aria-label="下一张">›</button></div></div>
+   <div id="stage">
+    <div id="model" class="picture"><img id="mainImg" alt=""><div id="past"><img id="oldImg" alt="v08 旧模型"></div><span id="versionTag" class="chip">v09</span><span id="oldTag" class="chip">v08</span>
+     <i id="slash"></i><input type="range" aria-label="新旧画面分界位置" id="wipe" min="0" max="100" value="49">
+    </div>
+    <div id="compare" class="picture"><img id="refImg" alt=""><div id="noRef"></div><span class="chip" id="refTag"></span></div>
+   </div>
+   <div class="below"><span id="caption"></span><label class="photo">选本机照片对照<input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif"></label></div>
+   <div id="film"></div>
+  </section>
+  <aside class="reading"><div class="idline"><span id="code"></span><span id="sourceClass"></span></div><h1 id="heading"></h1>
+   <p id="summary"></p><div class="observation"><h3>这个角度看什么</h3><p id="remark"></p></div>
+   <div id="evidence"><h3>对应资料</h3><select id="refPick" aria-label="原始资料"></select><p id="refSummary"></p><div class="rowlinks"><a id="openRef" target="_blank" rel="noopener noreferrer">打开原文 ↗</a><button id="refShow">并排查看</button></div></div>
+   <details id="estimate"><summary>估算和待补拍</summary><p id="limits"></p><p id="hint"></p><button class="flat" id="toList">在清单记录 ↗</button></details>
+  </aside>
+ </div>
+ <section id="letters" hidden>
+  <div class="wordHead"><div><h3>从旗杆向外看</h3><p>每一格都把旗杆放在字的下方。左右两侧各自从北向南读，比较同一列的字脚。</p></div><a id="lookDown" href="#T02">正北看全环 ↗</a></div>
+  <div id="letterGrid"></div>
+  <div class="wordFoot"><p id="letterLimit">“臻”在俯拍照片里被截断，另用 P21_08 广角照片。其余七字用 P21_09。只旋转和等比取景，远近和枝叶遮挡仍在。</p>
+  <div class="rowlinks"><a id="wordSource" target="_blank" rel="noopener noreferrer">校方原文 ↗</a><label class="photo">选择两张原图<input type="file" id="wordFile" accept="image/jpeg" multiple></label></div></div>
+  <p class="stamp" id="wordStatus" role="status"></p>
+ </section>
+</section>
+<section id="stores" hidden><div class="intro"><div><div class="eyebrow">新民广场两侧　/　A – F</div><h1>商业街店招</h1></div><p>84 块牌面中，40 块保留可辨文字，含重复牌和残字。层位指招牌高度。商户及铺位可能变动，空牌表示待核。</p></div>
+ <div class="shopTools"><div class="tabs" id="rows"></div><input type="search" id="findShop" autocomplete="off" placeholder="搜店名、牌号或资料编号" aria-label="搜索店面"></div>
+ <div id="elev">
+  <div class="faHead"><strong id="rowText"></strong><div class="tabs" id="faces"></div></div>
+  <div class="picture" id="scrollSigns"><div id="projection"><img id="storeImg" alt="整排立面"><div id="signMarks"></div></div></div>
+  <div class="below faBelow"><span id="faceHint" class="mini"></span><div class="rowlinks"><label><input id="rects" type="checkbox" checked> 标出牌位</label><button class="flat" id="rowView">核对立面 ↗</button></div></div>
+  <div id="chosen" hidden><div><div class="eyebrow" id="pickLabel"></div><h3 id="pickName"></h3><p id="pickWhy"></p><div class="stamp" id="pickRefs"></div></div>
+   <div><label for="shopNote">这块牌的照片编号或更正</label><textarea id="shopNote" rows="2" maxlength="500" placeholder="例如　IMG_1052　二楼门口已换招牌"></textarea>
+   <div class="rowlinks"><span id="shopStatus" class="mini"></span><button id="noteList">到清单导出</button></div></div>
+  </div>
+ </div>
+ <div class="bar"><b id="shopCount"></b><label><input id="missing" type="checkbox"> 只看待拍</label></div><div id="shopGrid"></div>
+</section>
+<section id="list" hidden><div class="intro"><div><div class="eyebrow">按区域选拍　/　保留相邻地标</div><h1>实地补拍清单</h1></div><p>按实际路线选拍，尽量避开人脸、车牌和非开放区域。勾选只记录拍摄进度。备注仅在本机保存，可导出后带回。</p></div>
+ <div class="checkbar"><strong id="count"></strong><progress id="progress" value="0"></progress><span id="storage"></span><button id="noteCount" hidden></button><button class="flat" id="paper">打印</button><button class="solid" id="take">导出记录 ↓</button></div>
+ <details id="findSite">
+  <summary>在俯视图上找位置 <span>全校　/　商业街六排</span></summary>
+  <div class="sites">
+   <div class="siteMap" id="campusMap"></div>
+   <div class="shopMap">
+    <div class="mastMap"><strong>商业街 · 从钟楼出发</strong><span>正北朝上</span></div>
+    <div class="mapScroll"><div class="siteMap" id="streetMap"></div></div>
+    <div class="mapEnds"><span>← 第一食堂</span><span>第二食堂 →</span></div>
+    <table>
+     <thead><tr><th>步行方向</th><th>左手</th><th>右手</th></tr></thead>
+     <tbody>
+      <tr><td>向西走到中桥</td><td><a href="#stores/C">C 排 · 麦当劳</a></td><td><a href="#stores/D">D 排</a></td></tr>
+      <tr><td>过桥继续向西</td><td><a href="#stores/E">E 排 · 天猫校园</a></td><td><a href="#stores/F">F 排</a></td></tr>
+      <tr><td>向东走至二食堂</td><td><a href="#stores/B">B 排 · 北翼</a></td><td><a href="#stores/A">A 排 · 南翼</a></td></tr>
+     </tbody>
+    </table>
+    <p>从广场先见扶梯低端。站在这端往一食堂方向看，暂按右手上行。招牌按照片分别记录，店名可能已变。</p>
+    <p class="stamp">点图中地名看近景，点 A 至 F 查每块招牌。两图都是模型正北俯视，圆点表示核对对象的大致位置。比例尺按模型计算。请按现场规定走开放路线。</p>
+    <div class="mapLinks"><a href="#P33">穿过一教停车带</a><a href="#W06">南通道</a><a href="#W08">北通道</a><a href="#H12">荟庐门厅</a></div>
+   </div>
+  </div>
+ </details>
+ <details id="myNotes" hidden><summary>店招补记</summary><div id="myNoteGrid"></div></details>
+ <div id="listGrid"></div>
+</section>
+</main>
+<footer class="wrap"><span>江西财经大学 · 麦庐园　/　个人三维重建　/　v09</span><span>参考查阅日 2026-12-27 UTC　·　<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a> · ODbL 1.0</span></footer>
+<dialog id="zoomed"><button id="closeZoom">关闭 ×</button><img alt="大图" id="big"></dialog>
+<noscript>请启用 JavaScript，或在 04_预览/v09 目录直接打开 JPG 图。</noscript>
+<script>const data=/*DATA*/;
+/*APP*/</script></body></html>

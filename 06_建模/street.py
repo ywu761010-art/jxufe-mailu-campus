@@ -20,6 +20,8 @@ def road():
     for i,(n,(p,w,k,osm)) in enumerate(roads.items()):
         city=k=='city';g=uc if city else m
         if k=='path' or n.startswith('南门') or n=='北区环岛':continue
+        if STAGE>=9 and n=='北区南大道':p=[(2,425.61)]+p[1:]
+        if STAGE>=9 and n=='北区北大道':p=p[:-1]+[(23.87,782.55)]
         z=(.015 if city else .126)+(i%10)*.0026
         # 双边路石
         for s in [-1,1]:

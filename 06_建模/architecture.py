@@ -8,7 +8,16 @@ def openspan(g,t,b,z):
         if j<b.n:
             for s in [-1,1]:
                 p=f.sub(s*w/2,0,h*j,90*s)
-                railing(t,p,0,0,.28,d,1.06,'blueRail' if j>0 else 'metal',2.05,3,.057)
+                if STAGE>=9 and abs(x-137)<.01 and abs(d-28)<.01 and j>0 and s==1:
+                    # P21_23、N93_04 的和庐东端走廊，白色栏板与压顶。
+                    p.box(g,0,0,.273,d,.219,.759,'ivory')
+                    p.box(t,0,0,1.019,d,.256,.089,'stone2')
+                    for u in range(1,10):p.box(t,d*(u/10-.5),-.11,.307,.012,.019,.687,'stone')
+                elif STAGE>=9 and j==0 and abs(x+125)<.015:
+                    # U15 从一教西口可以穿过，单独断开一层中跨的两道栏杆
+                    for end in (-1,1):
+                        railing(t,p,.3*d*end,0,.28,.4*d,1.06,'metal',2.05,3,.057)
+                else:railing(t,p,0,0,.28,d,1.06,'blueRail' if j>0 else 'metal',2.05,3,.057)
     ns=max(2,round(d/5.55))
     for j in range(ns+1):
         for s in [-1,1]:f.box(g,s*(w-.33)/2,d*(j/ns-.5),0,.4,.4,b.h,'ivory')
@@ -46,21 +55,31 @@ def teach(u):
             # 凹入式南面走廊与方柱栏杆，北面为规则白框教室
             f.box(g,0,1.23,0,w-.42,d-2.53,h,'panel','roof')
             fs=f.sub(0,-d/2)
+            cuts=[]
+            if STAGE>=9 and b.form=='teachN':
+                cuts=sorted(q.ab[0]-x for q in u.blocks if q.form=='bridge')
             bays=round(w/5.05);pitch=w/bays
             for i in range(bays+1):
                 fx=pitch*(i-.5*bays)
+                for cx in cuts:
+                    if abs(fx-cx)<1.94:fx=cx+(2.2 if fx>=cx else -2.2)
                 fs.box(g,fx,0,0,.44,.49,h+.75,'white')
                 if i%4==0:fs.box(g,fx,.04,0,.55,.63,h+.76,'white')
             for j in range(b.n):
                 fs.box(g,0,1.24,j*floor-.03,w+.55,3.19,.31,'ivory','stone2')
-                fs.box(g,0,-.04,j*floor+.03,w+.42,.48,.65,'white')
+                # 横向通道遇到连廊时中断矮墙与扶手，顶层无连廊。
+                active=cuts if j<4 else []
+                edges=[-w/2-.21]+[q+delta for q in active for delta in [-1.98,1.98]]+[w/2+.21]
+                for left,right in zip(edges[::2],edges[1::2]):
+                    fs.box(g,(left+right)/2,-.04,j*floor+.03,right-left,.48,.65,'white')
+                    if STAGE>=9:railing(t,fs,(left+right)/2,.05,j*floor+.52,right-left,1,'blueRail',1.66,4,.055)
                 for i in range(bays):
                     xx=(i+.5-.5*bays)*pitch
                     if i%3!=1:glazing(t,fs,xx,2.46,j*floor+1.07,pitch*.66,1.77,'glass3' if (i+j)%4==1 else 'glass2',3,2,'silver')
                     else:
                         glazing(t,fs,xx-.46,2.46,j*floor+.27,1.72,2.68,'glass2',2,2,'steel')
                         glazing(t,fs,xx+1.05,2.46,j*floor+1.24,1,1.52,'glass',1,2,'silver')
-                railing(t,fs,0,.05,j*floor+.52,w,1,'blueRail',1.66,4,.055)
+                if STAGE<9:railing(t,fs,0,.05,j*floor+.52,w,1,'blueRail',1.66,4,.055)
                 f.box(g,0,d/2+.04,j*floor,w+.28,.38,.46,'white')
             modular_windows(t,f.sub(0,d/2,0,180),w,0,h,b.n,grid=4.94,style='office')
             for i in range(bays+1):f.box(g,pitch*(i-.5*bays),d*.5+.1,0,.34,.51,h,'white')

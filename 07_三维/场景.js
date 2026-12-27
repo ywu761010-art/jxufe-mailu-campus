@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v08'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v09'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -30,9 +30,9 @@ function basis(yaw,elev){
  const a=yaw*rad,b=elev*rad,c=Math.cos(a),s=Math.sin(a),u=Math.sin(b),v=Math.cos(b);
  return [[c,s,0],[-s*u,c*u,v],[s*v,-c*v,u]]
 }
-function ortho(at,axes,w,h){
- const R=axes[0].map(x=>x*2/w),U=axes[1].map(x=>x*2/h),B=axes[2].map(x=>-x/1850);
- return new Float32Array([R[0],U[0],B[0],0,R[1],U[1],B[1],0,R[2],U[2],B[2],0,-dot(at,R),-dot(at,U),-dot(at,B),1])
+function ortho(at,axes,w,h,cut=0){
+ const R=axes[0].map(x=>x*2/w),U=axes[1].map(x=>x*2/h),B=axes[2].map(x=>-x/(cut?(1850+cut)/2:1850));
+ return new Float32Array([R[0],U[0],B[0],0,R[1],U[1],B[1],0,R[2],U[2],B[2],0,-dot(at,R),-dot(at,U),-dot(at,B)+(cut?(cut-1850)/(1850+cut):0),1])
 }
 function program(vertex,fragment){
  const prog=gl.createProgram();
@@ -53,6 +53,8 @@ const vsrc=[
 'void main(){vec4 q=vec4(a.xyz/65535.,1.);world=vec3(dot(q,m0),dot(q,m1),dot(q,m2));meta=vec3(a.w,item);gl_Position=vp*vec4(world,1.);}'
 ].join('\n');
 const depth=program(vsrc,'void main(){}');
+// 剖切图要同步裁掉光源下的屋面和相机前的遮挡，剖面内的门窗才不会被隐去的部分投影盖住。
+const sectionDepth=program(vsrc,'in vec3 world;uniform vec4 clipPlane;void main(){if(dot(world,clipPlane.xyz)>clipPlane.w)discard;}');
 const picking=program(vsrc,'flat in vec3 meta;out vec4 color;void main(){float id=meta.y;color=vec4(mod(id,256.),floor(id/256.),0.,255.)/255.;}');
 const view=program(vsrc,[
 'in vec3 world; flat in vec3 meta;out vec4 color;',
@@ -75,7 +77,7 @@ const view=program(vsrc,[
 ' vec3 finalColor=base*(sky+vec3(.376,.335,.265)*lit);',
 ' if(opt==1.)finalColor=base*(.79+.16*up+.15*v+.15*d);',
 ' if(opt==2.||opt==3.){float rim=pow(1.-clamp(dot(N,eye),0.,1.),2.);finalColor=mix(finalColor,vec3(.59,.773,.83),.13+.37*rim);}',
-' if(opt==3.&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;',
+' if(opt==3.){vec2 cells=mod(floor(gl_FragCoord.xy),2.);if(cells.x+cells.y>.5)discard;}',
 ' color=vec4(clamp(finalColor,0.,1.),1.);}'
 ].join('\n'));
 function texture(fmt,w,h,type,data=null){
@@ -160,6 +162,110 @@ const pins=$('#pins');
 const isStair=k=>['S7.E','S7.R','S7.U'].includes(k);
 const isEast=k=>['S7.02','S7.Q2','S7.Q8'].includes(k);
 const subviews={'S7.Q2':'S7.02','S7.Q8':'S7.02','S7.U':'S7.01','S7.E':'S7.01','S7.A':'S7.P','S7.N':'S7.P','S7.R':'S7.01'};
+// 每个近景都关联可选对象、离线复查图和固定的局部坐标。只在近处作相机剖切。
+const stops=new Map(),signsAt=new Map();
+const album=$('#stops');
+function preset(group,k,owner,title,pos,y,e,span,tall,cut,frame,note){
+ if(!features[owner]||stops.has(k))throw Error('需要检查近景 '+k);
+ subviews[k]=owner;
+ stops.set(k,{group,k,owner,title,pos,y,e,span,tall,cut,frame,note});
+ let optGroup=Array.from(album.children).find(a=>a.label===group);
+ if(!optGroup){optGroup=el('optgroup',album);optGroup.label=group}
+ const a=el('option',optGroup,'',title);a.value=k
+}
+const p0='南门与两侧教学楼',p1='西湖及文体区',p2='商街、新民广场与假山',p3='校门与北区',p4='商业街六排立面';
+preset(p0,'G11','S1.01','五号南门 · 双门楼',[0,-327,6.2],10,20,135,63,74,'G11','四处校门中规模最大。门楼间距由影像与道路宽度估计。');
+preset(p0,'G09','S1.01','五号门 · 栏杆与门卫',[7,-310.16,1.71],-19,19,16.5,8.8,12,'G09','车行横杆与门卫之间有人行栏。黄黑引导栏按旧照示意，闸机道数未核。');
+preset(p0,'M11','S1.P1','明德 · 两片地图绿篱与校训',[1,-226.6,2.9],0,90,268,104,0,'M11','正北朝上，西侧一教前是中国主题植坛，东侧二教前是世界主题植坛。色块与草隙据历史航拍估画。');
+preset(p0,'M12','S1.P1','一教前 · 中国主题植坛',[-80,-227,3.8],16,61,106,86,0,'M12','保留紫叶与绿色块相间的园艺轮廓。修剪和草隙见旧航拍，现状待确认。');
+preset(p0,'M13','S1.P1','二教前 · 世界主题植坛',[80,-227.8,3.8],16,61,107,86,0,'M13','植坛叶色与冠缘有季节差异。这个图案只用于景观比对。');
+preset(p0,'T01','S1.P2','至善 · 按截图复看八个字',[4.51,11,18.89],16.47,36,74.48,45.2,52,'T01','与指正截图同向。西侧臻于至善逐字转正，东侧敬业乐群保持原向。字脚均朝中央旗杆。');
+preset(p0,'T05','S1.P2','至善西侧 · 臻于至善',[-22.71,14,8.5],90,90,48,22,0,'T05','从旗杆向西看，北边在右。按北到南读。');
+preset(p0,'T06','S1.P2','至善东侧 · 敬业乐群',[22.71,14,8.5],-90,90,48,22,0,'T06','从旗杆向东看，北边在左。按照片中的原位和方向保留。');
+preset(p1,'P31','S2.01','一教 · 从西湖一侧看连廊',[-103.2,-145.37,14.64],-89.39,29.76,87,86.8,94,'P31','靠西湖的场地西边一条停车带，中央为穿廊步道。树木开关可用于检查遮挡。');
+preset(p1,'P32','SB13','一教 · 临湖单侧停车',[-144.42,-145.54,5.2],90,43,23.6,14.6,11.7,'P32','沿湖侧排成一条带，中间留通道。电动车与自行车各 6 辆，仅为表现。');
+preset(p1,'P33','SB13','一教 · 中间可穿行',[-125,-145.53,7.43],-90,5,21.78,11.5,29,'P33','由西向东，从停车带中间穿过一层连廊。');
+preset(p1,'H11','S2.02','荟庐 · 西湖侧双翼与入口',[-262,-184,13.7],82,12,85.9,44,76,'H11','门厅从两翼之间的西楼向院内凸出，朝东开门。北楼临院柱廊和两端弧窗按旧照调整。');
+preset(p1,'H16','S2.02','荟庐 · 两组门与三级台阶',[-275.24,-192.36,8.95],82,8.8,21.7,11.8,6.4,'H16','门前暂排三级，台阶数依据回忆。对照正面照片可以继续修正。');
+preset(p1,'W01','S4.04','西看台 · 双梯和中央平台',[173.68,210,12.87],86.5,10.14,66.97,26.3,55,'W01','跑道侧平台前伸，两边上台。台下中央有器材间，两端间隔各设有门的通道。');
+preset(p1,'W09','S4.04','田径场 · 西看台全长',[173.1,208.37,12.18],70,22,135,61,77,'W09','对读影像和田径场照片。两翼连中央平台暂取 112 米，阶座数量、端部和后墙仍为估计。');
+preset(p1,'W10','S4.04','西看台 · 台下前廊',[174.79,210,11.651],90,5.2,26.2,11.2,14,'W10','器材门前廊可横向穿过。平台后部阶座与背墙参照闭幕式及新生活动照片。');
+preset(p1,'W11','S6.02','和庐 · 东端挑架',[142.82,226.45,26.26],111,6.88,81,30.43,26,'W11','和庐 B、C 的透空格架和白色连廊。挑出距离、低层和格数估建，A 栋按同组外推。');
+preset(p1,'W06','S4.04','西看台南侧 · 靠体育馆的门',[174.96,194.85,9.97],90,5,11.9,7.2,8,'W06','面向看台左手。沿梯段旁的入口可穿至看台后方。');
+preset(p1,'W08','S4.04','西看台北侧 · 靠和庐的门',[174.96,225.19,9.97],90,5,11.9,7.2,8,'W08','面向看台右手。门扇示意为打开状态。');
+preset(p1,'W07','S4.04','台下剖视 · 器材间与两条通道',[171.74,210,9.4],90,90,40,18,.734,'W07','剖掉屋面和平台，图左为南侧。中间房间放体育器材，两端各一条通道。器材种类和分隔数量待拍。');
+preset(p2,'D01','S7.T1','假山水塔 · 与商街、大活的位置',[-94,178,17],-89,45,360,208,0,'D01','水塔位于商业街与大学生活动中心之间的假山上。方位按现场说明，塔高及山形为估计。');
+preset(p2,'K04','S7.P','十二生肖 · 向钟楼敞开的半圆',[-1.55,298.52,7],0,90,71,47,0,'K04','开口在西边钟楼方向，弧顶靠东段。具体顺序、表面颜色和造型仍需照片。');
+preset(p2,'Q01','S7.02','东段 · 二楼窗带和敞开街口',[39.5,297.18,9.63],-85.66,16.03,53.88,36.24,24,'Q01','东段从广场至二食堂，上层没有沿店走廊，两个街口也没有横桥。');
+preset(p2,'S09','S7.01','西段 · 从钟楼看双扶梯',[-89.69,298.45,9.34],90,14,17.7,10.2,13.63,'S09','面向第一食堂，先到下口。暂按右手边上行至中桥。');
+preset(p2,'S02','S7.01','西段 · 天猫、菜鸟与顺丰',[-123,291.43,10.37],180,0,35,13.2,3.9,'S02','由钟楼向一食堂走，过中桥在左手边，与麦当劳同侧。识读依据是各拍摄日期的招牌，营业情况未逐店核准。');
+preset(p3,'P37','N3.P','问鼎广场 · 向南看组雕',[3,628.94,8.9],181,14,48,21.5,34,'P37','从北区问鼎广场向南看组雕与环路。以 2024 年迎春跑照片复核，雕塑字形及绿化修剪未量测。');
+preset(p3,'G10','N2.07G','过街 · 六号门与七号门',[1,409.5,5.6],0,90,84,76,0,'G10','南区北口与北区南口隔菊圃路相对。');
+for(const [k,key,n,x,y,yaw] of [['G06','S7.06',6,1,390,171],['G07','N2.07G',7,2,435,-9],['G08','N1.08',8,20,770,171]]){
+ preset(p3,k,key,n+' 号门 · 车杆、人行栏与门卫',[x,y,7.13],yaw,17,26.68,14,18,k,'按本处门楼与道路各自布置。车行杆和门卫之间有人行分隔，闸机形式、道数和最新外观待补拍。')
+}
+preset(p3,'P35','R39','北区 · 从过街口到三教环岛',[2,511.7,8.8],-54,48,181,146,0,'P35','七号门向北，止于北区三教前的环岛。该处按校图记为问鼎广场，明德广场在南区。按秋景示意。');
+preset(p3,'P34','R39','北区 · 银杏大道近景',[2,484,10.72],-12,16,42.2,30,32,'P34','道路两侧为银杏。树距、株数和树冠尺寸尚未实测。');
+const rowKeys={};
+for(const [j,c,x,y,a,w] of [[12,'C',-68.5,291.37,180,52.7],[13,'D',-68.5,305.46,0,52.7],[14,'E',-124.87,291.37,180,55.01],[15,'F',-124.87,305.46,0,55.01],[16,'A',45,291,180,38.1],[17,'B',45,306,0,38.1]]){
+ const k='S'+j;rowKeys[c]=k;
+ preset(p4,k,c<'C'?'S7.02':'S7.01',c+' 排 · '+(c<'C'?'东段':c<'E'?'西段靠钟楼':'西段靠一食堂')+(a?'南侧':'北侧'),[x,y,10.56],a,0,w,13.8,3.58,k,'平视店面时临时剖去对面一排。点下方牌号可检查文字、楼层及来源。')
+}
+for(const r of src.shops){
+ const k='sign-'+r.id,wide=Math.max(9.5,r.w*1.63),p=stops.get(rowKeys[r.id[0]]);
+ subviews[k]=p.owner;signsAt.set(k,r);
+ stops.set(k,{...p,k,title:r.title||'未识别牌面',pos:r.xy,y:r.angle,e:0,span:wide,tall:Math.max(r.h*1.9,5.98),cut:3.46,note:r.note,frame:r.angle===90?'S06':r.angle===-90?'S07':p.frame})
+}
+const jumpLabel=st=>st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
+let activeFigure=null;
+const cutFor=k=>{
+ if(activeFigure&&zoom>.42&&Math.hypot(at[0]-activeFigure[2],at[1]-activeFigure[3])<3)return 2.45;
+ const s=stops.get(k);return s&&s.cut&&zoom>.34&&Math.cos((s.y-yaw)*rad)>.972&&Math.abs(s.e-elev)<12?s.cut:0};
+function fieldMeta(node,k){
+ const a=stops.get(k),r=signsAt.get(k),key=a.owner;
+ el('div',node,'id',(r?r.id+'　/　'+r.level+'　·　'+r.face:a.frame+'　/　'+a.group));
+ el('h2',node,'',a.title);
+ if(r)el('div',node,'sourceLine',r.read+'　'+(r.ref||'无可定位近照'));
+ el('p',node,'',a.note);
+ if(r&&r.title)el('p',node,'note','按拍摄时可读内容显示。楼层为招牌所在高度，不能据此断定营业楼层和现状。');
+ if(a.cut)el('span',node,'cutstate','');
+ const l=el('div',node);l.id='links';
+ if(r)link(l,'在立面标记本牌 ↗','09_实地核对.html#stores/'+r.id[0]+'/'+r.id);
+ else link(l,'同角度复核 ↗','09_实地核对.html#'+a.frame);
+ action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
+ if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
+ else for(const [id,alt] of stops){
+  if(id!==k&&!signsAt.has(id)&&alt.owner===key&&alt.group===a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id))
+ }
+ if(k==='K04'){
+   const panel=el('details',node,'zodiacList');panel.open=true;el('summary',panel,'','逐尊查看 · 顺序暂拟');
+   const grid=el('div',panel);
+   for(const sign of src.signs){
+    const btn=action(grid,sign[1],()=>closeUp(sign));btn.dataset.zodiac=sign[1];btn.title='近看'+sign[1]+'，顺序暂拟';
+   }
+   const note=el('p',panel,'note','点选生肖看正侧面，点复位返回半圆。');note.id='selectedAnimal';
+  }
+  if(k==='W11')action(l,'西看台',()=>goto('W01'));
+ if(k==='W09'||k==='W01')action(l,'和庐东端',()=>goto('W11'));
+ if(k==='P37')action(l,'银杏主路',()=>goto('P35'));
+ if(k==='P35')action(l,'问鼎组雕',()=>goto('P37'));
+ if(key==='S2.01')action(l,'靠湖停车',()=>goto('P32'));
+ if(key==='SB13')action(l,'一教与连廊',()=>goto('P31'));
+ if(['S7.01','S7.02'].includes(key)){
+  const row=Object.keys(rowKeys).find(c=>rowKeys[c]===k)||r?.id[0]||(k==='S02'?'E':null);
+  if(row&&!r)link(l,'核对这一排招牌 ↗','09_实地核对.html#stores/'+row);
+  if(!row){for(const [c,id] of Object.entries(rowKeys))if(stops.get(id).owner===key)action(l,c+' 排',()=>goto(id))}
+  else{
+   const panel=el('details',node,'rowGrid');panel.open=true;el('summary',panel,'',row+' 排全部牌面');
+   for(const z of src.shops.filter(b=>b.id[0]===row)){
+    const btn=action(panel,'',()=>goto('sign-'+z.id));btn.classList.toggle('picked',r?.id===z.id);
+    el('i',btn,'',z.id);el('span',btn,'',z.title||'待补拍')
+   }
+  }
+ }
+}
+album.onchange=()=>{if(album.value)goto(album.value)};
+
 const parentKey=k=>Object.hasOwn(subviews,k)?subviews[k]:k;
 const stairEnds=[src.stair['上口中心'],src.stair['下口中心']];
 function tint(on){
@@ -168,14 +274,43 @@ function tint(on){
  cv.dataset.toned=String(on)
 }
 function closeUp(sign){
- at=[sign[2],sign[3],(sign[4]+sign[5])/2];h0=Math.max(9,15/aspect);zoom=1;yaw=-72;elev=26;request()
+ activeFigure=sign;
+ // 由弧心推算该尊的朝向，取偏正面约四十度，可见面部、两侧轮廓和底座。
+ const cx=(src.signs[0][2]+src.signs.at(-1)[2])*.5,cy=(src.signs[0][3]+src.signs.at(-1)[3])*.5;
+ at=[sign[2],sign[3],(sign[4]+sign[5])/2];h0=Math.max(4.36,3.84/aspect);zoom=1;
+ yaw=Math.atan2(at[1]-cy,at[0]-cx)/rad-47;elev=19;
+ for(const b of $$('[data-zodiac]'))b.setAttribute('aria-pressed',String(b.dataset.zodiac===sign[1]));
+ const note=$('#selectedAnimal');
+ if(note)note.textContent=sign[1]+' · '+(sign[0]<=7?'旧照可见部分，外形与刻纹为估计。':'这一尊未在旧照中辨清，参考同组造型暂拟。')+'单尊近景已剖去前景遮挡，点复位返回半圆。';
+ request()
 }
 function labels(axes,width,height){
- if(!opt.tags){pins.replaceChildren();return}
+ if(!opt.tags&&!opt.animal){pins.replaceChildren();return}
  const boxes=[],list=new Set([name,...major,...(height<390?near:[])]),children=[];
- if(isStair(current)&&width<135){
-  // 两个点始终跟随 Blender 上下口，刻意不标单侧运行方向。
-  const pos=stairEnds.map(v=>{
+ // 与三维位置同步投影。只在原始剖视附近标记，离开画面、工具条或标注拥挤处自动隐藏。
+ if(opt.tags&&stops.has(current)&&width<128&&cutFor(current)){
+  const notes={
+    W07:[[171.5,210-15.211,8.02,'南侧通道',.04,-.23],[171.5,210+15.211,8.02,'北侧通道',-.04,-.23],[173.97,210+2.04,8.02,'器材间门',-.052,.20,1]],
+    P32:[[-145.42,-150.72,5.65,'湖侧停车',-.06,-.18],[-145.42,-140.34,5.65,'湖侧停车',.06,-.18],[-141.36,-145.54,5.12,'通往连廊',.068,.136,1]],
+    H16:[[-274.51,-192.36,5.28,'三级（暂）',.096,.117,1],[-276.07,-188.32,7.42,'玻璃门',.073,-.19]],
+    S09:stairEnds.map(([x,y,z],i)=>[x,y+.87,z,i?'右侧上行（暂）':'中桥上口',i ? .154 : -.163,i ? .054 : -.062,i])
+  };
+  for(const [px,py,pz,title,ax,ay,copper] of notes[current]||[]){
+    const d=sub([px,py,pz],at),x=W*(.5+dot(axes[0],d)/width),y=H*(.5-dot(axes[1],d)/height);
+    if(x<6||x>W-6||y<10||y>H-24||dot(axes[2],d)>cutFor(current))continue;
+    const radius=title.length*6.6+12,tx=clamp(x+ax*W,radius+3,W-radius-4),ty=clamp(y+ay*H,37,H-54);
+    if(ty<85&&tx<246||ty>H-130&&tx>W-76||Math.hypot(tx-x,ty-y)<28||boxes.some(([a,b,r])=>Math.abs(a-tx)<r+radius+6&&Math.abs(b-ty)<37))continue;
+    const node=el('div',null,'landing'+(copper?' start':''));
+    node.style.left=x+'px';node.style.top=y+'px';
+    const line=el('i',node);line.style.width=Math.hypot(tx-x,ty-y)+'px';line.style.transform='rotate('+Math.atan2(ty-y,tx-x)+'rad)';
+    const lab=el('span',node,'',title);lab.style.left=tx-x+'px';lab.style.top=ty-y+'px';
+    children.push(node);boxes.push([tx,ty,radius]);
+  }
+ }
+ if(opt.tags&&isStair(current)&&width<135){
+  // 运行侧依 U13 暂定。下端标注挪至右手上行梯的中心。
+  const pos=stairEnds.map(q=>{
+    const v=[q[0],q[1]+.87,q[2]];
     const p=sub(v,at);
     return [W*(.5+dot(axes[0],p)/width),H*(.5-dot(axes[1],p)/height)]
   });
@@ -188,20 +323,38 @@ function labels(axes,width,height){
     const node=el('div',null,'landing'+(idx?' start':''));
     node.style.left=x+'px';node.style.top=y+'px';
     const line=el('i',node);line.style.width=Math.hypot(tx-x,ty-y)+'px';line.style.transform='rotate('+Math.atan2(ty-y,tx-x)+'rad)';
-    const lab=el('span',node,'',idx?'上行入口':'中桥上口');
+    const lab=el('span',node,'',idx?'右侧上行（暂）':'中桥上口');
     lab.style.left=tx-x+'px';lab.style.top=ty-y+'px';
     children.push(node);boxes.push([tx,ty,42]);
   })
  }
- if(opt.animal&&width<117){
+ if(opt.animal&&width<117&&Math.min(width,height)>6.6){
+  // 正俯视时从模型首尾两尊反算弧心，名称沿径向排在弧外。旋转后回到逐点标注。
+  const arc=src.signs[0].slice(2,5).map((v,j)=>.5*(v+src.signs.at(-1)[j+2]));
+  const center=sub(arc,at),cx=W*(.5+dot(axes[0],center)/width),cy=H*(.5-dot(axes[1],center)/height);
+  const topView=['K04','S7.N'].includes(current)&&elev>89.9&&Math.cos(yaw*rad)>.999;
   for(const q of src.signs){
    const p=sub([q[2],q[3],q[5]+.1],at),x=W*(.5+dot(axes[0],p)/width),y=H*(.5-dot(axes[1],p)/height)-3;
+   if(topView&&x>4&&x<W-4&&y>4&&y<H-4){
+    const px=x-cx,py=y+3-cy,r=Math.hypot(px,py);
+    const radius=Math.min(W-cx-15,cy-69,H-cy-48,Math.max(105,r+(W<660?25:37)));
+    if(r>10&&radius>r+13&&radius>=96){
+     const tx=cx+px*radius/r,ty=cy+py*radius/r;
+     if(tx>13&&ty>58&&tx<W-13&&ty<H-42&&!(tx>W-53&&ty>H-145)){
+      const line=el('i',null,'zodiac-link');
+      line.style.left=x+'px';line.style.top=(y+3)+'px';line.style.width=(radius-r)+'px';line.style.transform='rotate('+Math.atan2(py,px)+'rad)';
+      const btn=el('button',null,'pin zoo linked',q[1]);btn.style.left=tx+'px';btn.style.top=ty+'px';
+      btn.title='近看'+q[1]+' · 排序为估计';btn.onclick=()=>closeUp(q);children.push(line,btn);boxes.push([tx,ty,15]);continue
+     }
+    }
+   }
    if(x<16||x>W-17||y<39||y>H-19||(y<85&&x<250)||(x>W-79&&y>H-145))continue;
    if(boxes.some(([a,b])=>Math.abs(a-x)<26&&Math.abs(b-y)<29))continue;
    const btn=el('button',null,'pin zoo',q[1]);btn.style.left=x+'px';btn.style.top=y+'px';
    btn.title='近看'+q[1]+' · 排序为估计';btn.onclick=()=>closeUp(q);children.push(btn);boxes.push([x,y,15]);
   }
  }
+ if(!opt.tags||(stops.has(current)&&width<128)){pins.replaceChildren(...children);return}
  for(const k of list){
   const a=features[k];if(!a)continue;
   if(isStair(current)&&k==='S7.01')continue;
@@ -231,7 +384,9 @@ function render(fast){
  const sunVP=ortho(at,lightAxes,shadeWidth,shadeWidth);
  if(!fast&&opt.shadows){
   gl.bindFramebuffer(gl.FRAMEBUFFER,shade.fb);gl.viewport(0,0,lightSize,lightSize);gl.clear(gl.DEPTH_BUFFER_BIT);
-  gl.useProgram(depth.p);gl.uniformMatrix4fv(depth.u.vp,false,sunVP);
+  const cut=cutFor(current),caster=cut?sectionDepth:depth;
+  gl.useProgram(caster.p);gl.uniformMatrix4fv(caster.u.vp,false,sunVP);
+  if(cut)gl.uniform4f(caster.u.clipPlane,...axes[2],dot(at,axes[2])+cut);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.2,1.6);
   drawScene(lightAxes,at,shadeWidth,shadeWidth,Math.max(shadeWidth/lightSize,ppm)*1.23,false,'depth');
   gl.disable(gl.POLYGON_OFFSET_FILL)
@@ -239,7 +394,8 @@ function render(fast){
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(view.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lut);gl.uniform1i(view.u.card,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shade.z);gl.uniform1i(view.u.shadowMap,1);
- gl.uniformMatrix4fv(view.u.vp,false,ortho(at,axes,w,h));gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
+ gl.uniformMatrix4fv(view.u.vp,false,ortho(at,axes,w,h,cutFor(current)));
+ const note=$('.cutstate');if(note){const text=cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
  gl.uniform3fv(view.u.sun,lightAxes[2]);gl.uniform3fv(view.u.eye,axes[2]);
  gl.uniform1i(view.u.shadow,Number(!fast&&opt.shadows));gl.uniform1i(view.u.white,Number(opt.white));
  gl.uniform1f(view.u.texel,1/lightSize);gl.uniform1f(view.u.bias,.52*shadeWidth/(lightSize*3700));
@@ -270,6 +426,9 @@ function fit(){
  const nextW=Math.round(W*scale),nextH=Math.round(H*scale);if(cv.width!==nextW)cv.width=nextW;if(cv.height!==nextH)cv.height=nextH;aspect=W/H;
 }
 function camera(key){
+ activeFigure=null;
+ const st=stops.get(key);
+ if(st){at=st.pos.slice();yaw=st.y;elev=st.e;h0=Math.max(st.tall,st.span/aspect);zoom=1;return}
  const f=features[key];
  if(isEast(key)){
   // Q01 为用户旧图方向，Q02 与 Q08 分别从北向正投影和东侧复核。机位由世界坐标确定。
@@ -319,8 +478,10 @@ function action(host,label,fn){let b=el('button',host,'',label);b.onclick=fn;ret
 function explain(key){
  const raw=key;key=parentKey(key);
  const f=features[key],node=$('#info');node.replaceChildren();name=f?key:'';
- $('#back').href='打开麦庐园.html#map'+(f?'/'+key:'');
- if(f){
+ $('#back').href=key==='SB13'?'09_实地核对.html#P32':'打开麦庐园.html#map'+(f?'/'+key:'');
+ album.value=stops.has(raw)?(signsAt.has(raw)?rowKeys[signsAt.get(raw).id[0]]:raw):'';
+ if(stops.has(raw))fieldMeta(node,raw);
+ else if(f){
   el('div',node,'id',key+'　/　'+f.region+'　·　'+f.kind);
   el('h2',node,'',isStair(raw)?'西段中桥双扶梯':f.title);
   el('p',node,'',key==='S7.T1'?'据位置补充记录 U01，水塔位于商业街与大学生活动中心之间的假山上。塔高约 28 m，山体高差约 5.65 m。高度和具体坐标均为估算。':f.done);
@@ -328,6 +489,9 @@ function explain(key){
   el('div',node,'',stepView?'模型标高　上口 '+stairEnds[0][2]+' m　下口 '+stairEnds[1][2]+' m':'X '+f.x+'　Y '+f.y+'　Z '+Number(f.z).toFixed(2)+' m').id='coord';
   el('p',node,'note',key==='S7.T1'?'点“查看三者关系”从西侧看全景。勾选“移开山顶树冠”可直接查看塔基、山石和上山踏步。':f.note||f.status);
   const l=el('div',node);l.id='links';
+  for(const [k,st]of stops)if(st.owner===key&&!signsAt.has(k))action(l,st.group===p4?st.title:st.title.split(' · ').at(-1),()=>goto(k));
+  if(key==='S2.01')action(l,'临湖停车',()=>goto('P32'));
+  if(key==='N2.07G'||key==='N1.01')action(l,'银杏大道',()=>goto('P35'));
   if(key==='S7.T1')action(l,'查看三者关系',()=>{camera('S7.G');at=[-94,178,17];yaw=-89;elev=45;h0=Math.max(234,385/aspect);zoom=1;request()});
   if(key==='S7.T1'||key==='S7.T2')action(l,'近看塔基',()=>{camera('S7.T2');$('#hill').checked=true;opt.hill=true;request()});
   if(key==='S7.02'){
@@ -335,7 +499,7 @@ function explain(key){
    if(raw!=='S7.Q2')action(l,'俯视东段',()=>goto('S7.Q2'));
    if(raw!=='S7.Q8')action(l,'从二食堂回看',()=>goto('S7.Q8'));
    const studyCode=raw==='S7.Q2'?'Q02':raw==='S7.Q8'?'Q08':'Q01';
-   link(l,'前后对照 ↗','商街与生肖.html#'+studyCode);
+   link(l,'本版对照 ↗','09_实地核对.html#'+studyCode);
    link(l,raw==='S7.Q2'?'校图对照 ↗':'照片对照 ↗','打开麦庐园.html#compare/'+(studyCode==='Q01'?'Q05':studyCode));
    link(l,'走进东街 ↗','打开麦庐园.html#views/Q07');
    action(l,'生肖半圆',()=>goto('S7.N'));
@@ -356,24 +520,28 @@ function explain(key){
    action(l,'中桥扶梯',()=>goto('S7.E'));
    link(l,'生肖照片对照 ↗','打开麦庐园.html#compare/K05')
   }
-  if(key==='S7.P'||key==='S7.01')link(l,'前后对照 ↗','商街与生肖.html#'+({'S7.N':'K04','S7.A':'L02','S7.P':'K08','S7.R':'K11','S7.01':'K01'}[raw]||'K02'));
+  if(key==='S7.P'||key==='S7.01')link(l,'本版对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
+  const id=f.views[0];
+  if(id&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本次复核 ↗','09_实地核对.html#'+id);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
-  if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/J06');
+  if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/S09');
   if(key==='S7.T1')link(l,'塔冠视线 ↗','打开麦庐园.html#compare/Y06');
  }else{
   const meta={all:['麦庐园南北区','沿菊圃路分为南北两区。点选建筑或地名可查看对应条目，双击建筑可以靠近。'],south:['南区','从南门沿明德广场、至善广场到图文信息大楼。西侧为林地与商业街，东侧可见和庐与田径场。'],north:['北区','北区教学、文化广场和生活区。西南侧缺口为校园用地外。新建宿舍的编号次序仍需核实。']}[key];
   el('div',node,'id','江西财经大学　/　'+(key==='all'?'全校鸟瞰':'区域鸟瞰'));el('h2',node,'',meta[0]);
   el('p',node,'',meta[1]);
   el('p',node,'note',key==='north'?'数字经济实训大楼按公开方案建模，施工进度及落成外观没有足够依据。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
-  const l=el('div',node);l.id='links';action(l,'定位假山水塔',()=>goto('S7.T1'));link(l,'正北总图 ↗','打开麦庐园.html#map');
+  const l=el('div',node);l.id='links';
+  for(const k of key==='north'?['P35','P34','G07','G08']:['P32','W01','H16','M11','T01','S09','S02','P35'])action(l,({P32:'一教停车',W01:'西看台',H16:'荟庐入口',M11:'地图植坛',T01:'至善篱字',S09:'双扶梯',S02:'快递店招',P35:'银杏大道',P34:'行道树',G07:'七号门',G08:'八号门'})[k],()=>goto(k));
+  link(l,'新旧同角度对照 ↗','09_实地核对.html');
  }
  $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
- current=k;if(move)camera(k);explain(k);
+ activeFigure=null;current=k;if(move)camera(k);explain(k);
  if(location.hash.slice(1)!==k)location.hash=k;
  request()
 }
@@ -381,7 +549,7 @@ function pick(x,y,centerOn=false){
  const axes=basis(yaw,elev),h=h0/zoom,step=h/H;
  const here=add(add(at,axes[0],(x-W/2)*step),axes[1],(H/2-y)*step);
  gl.bindFramebuffer(gl.FRAMEBUFFER,cursor.fb);gl.viewport(0,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.useProgram(picking.p);gl.uniformMatrix4fv(picking.u.vp,false,ortho(here,axes,step,step));
+ gl.useProgram(picking.p);gl.uniformMatrix4fv(picking.u.vp,false,ortho(here,axes,step,step,cutFor(current)));
  drawScene(axes,here,step*2,step*2,0,false,'pick');
  const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  const id=keys[p[0]+256*p[1]];
@@ -392,12 +560,18 @@ let panning=false,points=new Map(),down=null,travel=false;
 function translate(x,y){
  const axes=basis(yaw,elev),st=h0/zoom/H;
  at=add(at,axes[0],-x*st);
+ // 看招牌等正立面时在成像平面中移动，保持裁切深度；地面导览仍随路面平移。
+ if(stops.has(current)||elev<17||h0/zoom<12){
+  at=add(at,axes[1],y*st);
+  at[0]=clamp(at[0],-500,530);at[1]=clamp(at[1],-575,990);at[2]=clamp(at[2],-6,125);
+  request(true);return
+ }
  at[0]=clamp(at[0]-Math.sin(yaw*rad)*y*st/Math.max(.28,Math.sin(elev*rad)),-500,530);
  at[1]=clamp(at[1]+Math.cos(yaw*rad)*y*st/Math.max(.28,Math.sin(elev*rad)),-575,990);
  request(true)
 }
 function magnify(f,x=W/2,y=H/2){
- const before=zoom;zoom=clamp(before*f,h0/2800,h0/12);
+ const before=zoom;zoom=clamp(before*f,Math.min(1,h0/3400),Math.max(1,h0/Math.max(2.4,1.68/aspect)));
  translate((x-W/2)*(1-zoom/before),(y-H/2)*(1-zoom/before))
 }
 cv.oncontextmenu=e=>e.preventDefault();
@@ -446,11 +620,21 @@ function find(){
   const a=features[k];return a&&norm([k,a.title,a.kind,a.region,refNames[k]||'',k==='S7.01'?'横桥双扶梯自动扶梯电梯上行入口中桥':k==='S7.02'?'东段敞开街口二食堂东街走廊商业街AB栋':k==='S7.P'?'铜像雕像新民广场生肖十二生肖广场':''].join(' ')).includes(s)
  });
  results.replaceChildren();
- for(const k of rank.slice(0,28)){
+ let take=0;
+ if(s){
+  for(const [k,st] of stops){
+   const card=signsAt.get(k);
+   if(!norm(card?[card.id,card.title,card.face,card.level,card.ref].join(' '):k+' '+st.title).includes(s))continue;
+   const btn=el('button',results);btn.dataset.key=k;el('b',btn,'',card?card.id:st.frame);btn.append(st.title);
+   btn.onclick=()=>{goto(k);search.blur();if(innerWidth<=800)window.scrollTo(0,0)};
+   if(++take>=18)break
+  }
+ }
+ for(const k of rank.slice(0,28-take)){
   const btn=el('button',results);btn.dataset.key=k;el('b',btn,'',k);btn.append(features[k].title);
   btn.onclick=()=>{goto(k);search.blur();if(innerWidth<=800)window.scrollTo(0,0)}
  }
- if(rank.length===0)el('span',results,'label','暂无可定位条目，待核记录见图册');
+ if(!take&&rank.length===0)el('span',results,'label','暂无可定位条目，待核记录见图册');
  results.hidden=false
 }
 search.oninput=find;search.onfocus=find;
@@ -466,7 +650,7 @@ results.onkeydown=e=>{
 };
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#search'))results.hidden=true});
 document.addEventListener('keydown',e=>{
- if(e.target.closest('input,summary,#matches')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.closest('input,summary,select,#matches')||e.ctrlKey||e.metaKey||e.altKey)return;
  switch(e.key.toLowerCase()){
   case 'arrowleft':yaw+=8;break;case 'arrowright':yaw-=8;break;case 'arrowdown':elev=clamp(elev-6,7,90);break;case 'arrowup':elev=clamp(elev+6,7,90);break;
   case 'w':translate(0,46);break;case 's':translate(0,-46);break;case 'a':translate(46,0);break;case 'd':translate(-46,0);break;

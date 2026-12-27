@@ -52,6 +52,10 @@ def frame_check(path):
 exposure=sc.view_settings.exposure
 for name in names:
     if name=='cpu':continue
+    # 长批次可在下一张开始前停下，已写完的预览保留。这不会动到其它工程或已开的 Blender。
+    if (root/'工作/暂停批量出图.txt').is_file():
+        print('PAUSE_BEFORE_VIEW',name,flush=True)
+        raise RuntimeError('出图已暂停，请在移开 工作/暂停批量出图.txt 后继续。')
     c=cams[name]
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
     if len(sc.view_layers)==2 and '建议视图层' in cams.get('J04',{}):

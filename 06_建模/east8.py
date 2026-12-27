@@ -123,6 +123,9 @@ def barrel(f,name,c,pa):
     a.finish(name+' · 弧窗及瓦垄',c,pa)
 
 def signage(f,g,c,pa,name,word,x,y,z,w,h,color,bg='商铺白字',size=.51):
+    if STAGE>=9:
+        from signs9 import eastern
+        return eastern(f,c,pa,name,word,x,y,z,w,h,color)
     ff=f.sub(x,y,z)
     ff.box(g,0,0,0,w,.202,h,color)
     for a in (.052,h-.105):
@@ -236,11 +239,11 @@ def west(f,s,name,c,pa):
         glazing(t,f,.07,-.568,5.622,2.32,1.027,'东街浅窗',3,1,'东街窗框',.087)
     if s>0:
         signage(f,t,c,pa,name,'生活服务',1.88,-.717,4.548,8.902,2.496,'东街炭灰','商铺白字',.867)
-        for j in range(11):
+        for j in range(11 if STAGE<9 else 0):
             f.box(t,1.847+.185*j,-.849,5.013,.143,.026,.03,'东街石带')
     else:
         signage(f,t,c,pa,name,'校园超市',-2.32,-.717,4.483,9.442,1.563,'东街姜黄','东街红棕',.73)
-        for j in range(12):
+        for j in range(12 if STAGE<9 else 0):
             f.box(t,-2.32,-.819,4.668+.103*j,9.403,.011,.013,'东街浮雕')
     # 转角色带在各自屋檐下折转，街心无连接面。
     signage(end,t,c,pa,name,'咖啡' if s>0 else '超市',0,-.349,4.476,5.539,1.891 if s>0 else 1.568,

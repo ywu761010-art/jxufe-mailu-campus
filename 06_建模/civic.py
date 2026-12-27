@@ -24,7 +24,7 @@ def halls(u,b,g,t,r,z):
     elif b.form=='passhall':
         for j in range(3):
             f.box(g,0,0,.1+j*4.45,w,d,.33,'ivory','stone')
-            if j<2:
+            if j<2 and (STAGE<9 or j>0):
                 for y2 in [-d*.5+.16,d*.5-.16]:railing(t,f,0,y2,j*4.45+.42,w,1.19,'metal',1.61,4)
         for j in range(10):
             for s in [-1,1]:f.box(g,w*(j/9-.5),s*(d*.5-.26),.08,.55,.58,h,'limestone')
@@ -132,7 +132,8 @@ def courts():
         for i0 in range(9):
             ang=22.5*i0-90
             g.beam((*polar(x,y,r-1.9,ang),z+h+.04),(*polar(x,y,r+.88,ang),z+h+1.84),.22,.18,'metal')
-        for k in range(4):g.arcb(x,y,r-.41,r+.71,-90,90,z+.16+k*h/4,.21,'ivory',48)
+        rows=b.n if STAGE>=9 else 4
+        for k in range(rows):g.arcb(x,y,r-.41,r+.71,-90,90,z+.16+k*h/rows,.21,'ivory',48)
     for b in u.blocks[:3]:
         x,y,w,d,a=b.ab;h=b.h
         for j in range(1,b.n):

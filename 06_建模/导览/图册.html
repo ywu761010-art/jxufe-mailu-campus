@@ -16,9 +16,9 @@
     <div><strong>麦庐园</strong><small>江西财经大学 · 校园三维图册</small></div>
   </a>
   <nav aria-label="主导航">
-    <a href="#map" data-page="map">校园总图</a><a href="三维浏览.html" id="three">三维浏览</a><a href="#compare" data-page="compare">参考对照</a><a href="#views" data-page="views">镜头图库</a><a href="#archive" data-page="archive">资料与版本</a>
+    <a href="#map" data-page="map">校园总图</a><a href="三维浏览.html" id="three">三维浏览</a><a href="09_实地核对.html" id="fieldlink">实地核对</a><a href="#compare" data-page="compare">参考对照</a><a href="#views" data-page="views">镜头图库</a><a href="#archive" data-page="archive">资料与版本</a>
   </nav>
-  <div class="project"><span>v08</span><a class="solid" id="mainFile" href="03_全校/麦庐园_v08_商业街东段.blend">主工程 <span aria-hidden="true">↗</span></a></div>
+  <div class="project"><span>v09</span><a class="solid" id="mainFile" href="03_全校/麦庐园_v09_店招校门与建筑细部.blend">主工程 <span aria-hidden="true">↗</span></a></div>
 </header>
 <main>
 <section id="map" class="page">
@@ -27,24 +27,25 @@
       <div class="lrow"><h2>分区索引</h2><span id="rowCount" class="count"></span></div>
       <label class="search"><span class="magnify"></span><input id="query" placeholder="搜索楼名、路名或编号" type="search" autocomplete="off" aria-label="搜索台账"></label>
       <div class="lrow choices"><select id="zone" aria-label="筛选区域"><option value="">全部区域</option></select><select id="kind" aria-label="筛选类别"><option value="">全部类别</option></select></div>
-      <div class="fast"><button data-preset="tower">水塔</button><button data-preset="axis">图文楼</button><button data-preset="east">东段</button><button data-preset="mall">扶梯</button><button data-preset="zodiac">生肖</button><button data-preset="pending">待核 8</button><button data-preset="all">重置</button></div>
+      <div class="fast"><button data-preset="tower">水塔</button><button data-preset="park">一教停车</button><button data-preset="stand">看台</button><button data-preset="hui">荟庐</button><button data-preset="axis">图文楼</button><button data-preset="east">东段</button><button data-preset="mall">扶梯</button><button data-preset="zodiac">生肖</button><button data-preset="pending">待核 8</button><button data-preset="all">重置</button></div>
     </div>
     <div id="rows" class="scroll" aria-label="分项列表"></div>
-    <div class="sourceFoot"><a href="05_核对/v08/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/07_道路清单.csv">道路清单 ↗</a></div>
+    <div class="sourceFoot"><a href="05_核对/v09/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/v09/07_道路清单.csv">道路清单 ↗</a></div>
   </aside>
   <div id="mapStage">
     <div class="mapTop">
-      <div class="tabs surface" id="maps"><button data-layer="main" class="on">模型</button><button data-layer="white">白模</button></div>
+      <div class="tabs surface" id="maps"><button data-layer="main" class="on">模型</button><button data-layer="white" title="本版去除树冠和色彩">白模</button><button data-layer="trace" title="比对建筑、道路、场地和校界的原始轮廓">叠图</button></div>
       <div class="checks surface"><label><input id="ghost" type="checkbox">底图线</label><label><input id="labels" type="checkbox" checked>地名</label></div>
     </div>
     <svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="正北俯视，滚轮缩放，按住拖动，小圆点或轮廓可选择" role="application" tabindex="0">
-      <image id="plan" x="0" y="0" width="1800" height="3000" preserveAspectRatio="none" href="04_预览/v08/A01_两区正北俯视.png"></image>
-      <g id="boundary"></g><g id="raw" hidden></g><g id="hits"></g><g id="pins"></g><g id="highlight"></g>
+      <image id="plan" x="0" y="0" width="1800" height="3000" preserveAspectRatio="none" href="04_预览/v09/A01.jpg"></image>
+      <g id="boundary"></g><g id="raw" hidden></g><g id="hits"></g><g id="pins"></g><g id="highlight"></g><g id="rulerPath" pointer-events="none"></g>
     </svg>
     <div id="north" aria-label="上北"><b>N</b><svg viewBox="0 0 18 27"><path d="M9 0 18 27 9 20 0 27Z" fill="#183f36"/><path d="M9 3V19L16 24Z" fill="#f4eee2"/></svg></div>
     <div id="scale"><span>100 m</span><i></i></div>
     <div id="zoom" class="surface"><button title="放大" aria-label="放大地图" data-zoom="1.45">＋</button><button title="缩小" aria-label="缩小地图" data-zoom=".69">−</button><button title="显示全校" data-zoom="fit" aria-label="显示全校">⛶</button></div>
-    <div id="zoneFocus" class="surface"><button data-zoom="south">南区</button><button data-zoom="north">北区</button></div>
+    <div id="zoneFocus" class="surface"><button data-zoom="south">南区</button><button data-zoom="north">北区</button><button id="ruler" aria-pressed="false" title="量取模型中两点的水平距离">量距</button></div>
+    <div id="measureNote" hidden role="status"><strong id="measureLength"></strong><span id="measureDelta"></span></div>
     <div id="mapNote" hidden>橙 · 建筑　蓝 · 道路　青 · 场地及水域　玫红 · 校界</div>
     <div id="attribution">局部米制坐标 · 范围估计　© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
     <div id="tip" hidden></div>
@@ -68,15 +69,15 @@
 </section>
 <section id="views" class="page panelPage" hidden>
   <div class="pageHead"><div><div class="eyebrow">模型出图 / <span id="cameraTotal"></span> 个视角</div><h1>镜头图库</h1></div>
-    <div class="lrow"><a class="outline" href="商街与生肖.html">商街与生肖对照 ↗</a><label class="search"><span class="magnify"></span><input id="camQuery" placeholder="搜索名称或镜号" type="search" autocomplete="off" aria-label="筛选机位"></label>
-    <select id="camArea" aria-label="镜头分组"><option value="">全部分组</option><option value="A">A · 总图与鸟瞰</option><option value="B">B · 校园中轴</option><option value="C">C · 片区总览</option><option value="D">D · 地标与场地</option><option value="E">E · 建筑与街道</option><option value="F">F · 构件与校园生活</option><option value="J">J · 中庭与生活区精修</option><option value="K">K · 商街与生肖</option><option value="Q">Q · 商业街东段</option><option value="X">X · 高位核查</option><option value="Y">Y · 重点补查</option></select></div>
+    <div class="lrow"><a class="outline" href="09_实地核对.html#stores/E">两层店招 ↗</a><label class="search"><span class="magnify"></span><input id="camQuery" placeholder="搜索名称或镜号" type="search" autocomplete="off" aria-label="筛选机位"></label>
+    <select id="camArea" aria-label="镜头分组"><option value="">全部分组</option><option value="A">A · 总图与鸟瞰</option><option value="B">B · 校园中轴</option><option value="C">C · 片区总览</option><option value="D">D · 地标与场地</option><option value="E">E · 建筑与街道</option><option value="F">F · 构件与校园生活</option><option value="J">J · 中庭与生活区精修</option><option value="K">K · 商街与生肖</option><option value="Q">Q · 商业街东段</option><option value="G">G · 校门与门卫</option><option value="H">H · 荟庐入口</option><option value="M">M · 明德广场植坛</option><option value="P">P · 停车与银杏</option><option value="R">R · 楼宇近景</option><option value="S">S · 商业街门面</option><option value="T">T · 至善广场</option><option value="W">W · 田径看台</option><option value="X">X · 高位核查</option><option value="Y">Y · 重点补查</option></select></div>
   </div>
-  <div class="gallerybar"><div class="fast"><button data-theme="" class="on">全部</button><button data-theme="东段">东街入口</button><button data-theme="精修">商街与生肖</button><button data-theme="全校">全校鸟瞰</button><button data-theme="塔">水塔与林地</button><button data-theme="核心">中轴与教学</button><button data-theme="运动">文体</button><button data-theme="生活">生活区</button><button data-theme="湖">湖岸</button><button data-theme="北区">北区</button><button data-theme="对照">有参考对照</button></div><span class="count" id="camCount"></span></div>
+  <div class="gallerybar"><div class="fast"><button data-theme="" class="on">全部</button><button data-theme="现场">本次重点</button><button data-theme="对位">新增对位</button><button data-theme="东段">东街入口</button><button data-theme="精修">商街与生肖</button><button data-theme="全校">全校鸟瞰</button><button data-theme="塔">水塔与林地</button><button data-theme="核心">中轴与教学</button><button data-theme="运动">文体</button><button data-theme="生活">生活区</button><button data-theme="湖">湖岸</button><button data-theme="北区">北区</button><button data-theme="对照">有参考对照</button></div><span class="count" id="camCount"></span></div>
   <div id="gallery"></div>
 </section>
 <section id="archive" class="page panelPage" hidden>
   <div class="pageHead"><div><div class="eyebrow">江西财经大学 · 麦庐园南北区</div><h1>资料与版本</h1></div>
-    <div class="lrow"><a class="outline" href="商街与生肖.html">商街与生肖对照 ↗</a><a class="outline" href="README.md">工程说明 ↗</a><a class="outline" href="https://github.com/ywu761010-art/jxufe-mailu-campus" target="_blank" rel="noopener">GitHub 公开仓库 ↗</a></div>
+    <div class="lrow"><a class="outline" href="09_实地核对.html#stores/E">两层店招 ↗</a><a class="outline" href="README.md">工程说明 ↗</a><a class="outline" href="https://github.com/ywu761010-art/jxufe-mailu-campus" target="_blank" rel="noopener">GitHub 公开仓库 ↗</a></div>
   </div>
   <div id="editionList"></div>
   <div class="reading">
@@ -85,7 +86,7 @@
     <div><h3>证据范围</h3><p>校图用于认名和位置关系，影像用于校核，外观按不同时期的照片组合。重点楼有立面参照，遮挡面和配套建筑仍有估计。数据不适用于测绘或施工。</p></div>
   </div>
   <div class="files">
-    <a href="05_核对/01_白模检查.md">白模复查 ↗</a><a href="05_核对/02_水塔复核.md">水塔视线 ↗</a><a href="05_核对/04_修订量级.csv">面积差异 ↗</a><a href="05_核对/v08/05_照片投影点.csv">逐点投影 ↗</a><a href="05_核对/06_底图逐项覆盖.csv">地图对应 ↗</a><a href="05_核对/v08/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/v08/东段复查.md">东段复查 ↗</a><a href="05_核对/v08/10_预览清单.csv">镜头清单 ↗</a><a href="05_核对/v07/商街与生肖复查.md">扶梯与生肖 ↗</a><a href="打开麦庐园_v07.html">v07 图册 ↗</a><a href="打开麦庐园_v06.html">v06 图册 ↗</a><a href="打开麦庐园_v05.html">v05 原图册 ↗</a><a href="05_核对/09_几何检查与版本.md">前五版检查 ↗</a><a href="05_核对/v08/底图_轮廓叠加.png">底图复查 ↗</a><a href="05_核对/v08/视口_全校实体模式.png">实体视口 ↗</a>
+    <a href="05_核对/v09/全校定位索引.svg">全校编号 ↗</a><a href="05_核对/v09/正北_去树白模.png">全校白模 ↗</a><a href="05_核对/v09/底图_轮廓叠加.png">轮廓叠图 ↗</a><a href="05_核对/v09/视口_全校实体模式.png">实体视口 ↗</a><a href="01_白模/A01_两区正北俯视.png">v01 白模 ↗</a><a href="05_核对/01_白模检查.md">白模复查 ↗</a><a href="05_核对/02_水塔复核.md">水塔视线 ↗</a><a href="05_核对/04_修订量级.csv">面积差异 ↗</a><a href="05_核对/v09/现场与模型.md">现场补正 ↗</a><a href="05_核对/v09/照片对位点.csv">本版逐点投影 ↗</a><a href="05_核对/v08/05_照片投影点.csv">历次逐点投影 ↗</a><a href="05_核对/v09/店招定位.csv">店招编号 ↗</a><a href="05_核对/v09/建筑近景.csv">建筑细部 ↗</a><a href="05_核对/06_底图逐项覆盖.csv">地图对应 ↗</a><a href="05_核对/v09/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/v08/东段复查.md">v08 东段 ↗</a><a href="05_核对/v09/预览检查.csv">预览清单 ↗</a><a href="打开麦庐园_v08.html">v08 图册 ↗</a><a href="05_核对/v07/商街与生肖复查.md">v07 扶梯与生肖 ↗</a><a href="打开麦庐园_v07.html">v07 图册 ↗</a><a href="打开麦庐园_v06.html">v06 图册 ↗</a><a href="打开麦庐园_v05.html">v05 原图册 ↗</a><a href="05_核对/09_几何检查与版本.md">前五版检查 ↗</a><a href="05_核对/v08/底图_轮廓叠加.png">v08 底图复查 ↗</a><a href="05_核对/v08/视口_全校实体模式.png">v08 实体视口 ↗</a>
   </div>
   <div class="pageHead subHead"><div><div class="eyebrow">2026.12.27 查阅 · <span id="refTotal"></span> 个来源 / <span id="photoTotal"></span> 份图像记录</div><h2>参考资料索引</h2></div><div class="lrow"><label class="search"><span class="magnify"></span><input type="search" id="refQuery" placeholder="搜索来源、日期或区域" aria-label="搜索参考资料"></label><a class="outline" href="00_资料/逐图索引.csv">逐图清单 ↗</a></div></div>
   <p class="quiet">各日期以网页发布或图像时相为准，同一图片多次刊登仅作一次观测。原始图文留在研究用本机目录。离线副本缺少照片时可通过出处查看。</p>
@@ -93,7 +94,7 @@
   <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 派生地理数据采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>。公开图文著作权归各自权利人。模型为校园外景研究，非校方发布。</footer>
 </section>
 </main>
-<dialog id="viewer"><div id="viewTop"><div id="shotInfo"></div><div class="lrow"><button id="flipVersion" hidden>上一版</button><button id="toPair">参考对照</button><a id="original" target="_blank" rel="noopener">原图 ↗</a><button class="close" aria-label="关闭预览" id="closeView">×</button></div></div><div id="viewCanvas"><img id="large" alt=""></div><button class="arr prev" aria-label="上一张">‹</button><button class="arr next" aria-label="下一张">›</button><div id="viewFoot"></div></dialog>
+<dialog id="viewer"><div id="viewTop"><div id="shotInfo"></div><div class="lrow"><button id="flipVersion" hidden>上一版</button><a id="toField" hidden>本次核对 ↗</a><button id="toPair">参考对照</button><a id="original" target="_blank" rel="noopener">原图 ↗</a><button class="close" aria-label="关闭预览" id="closeView">×</button></div></div><div id="viewCanvas"><img id="large" alt=""></div><button class="arr prev" aria-label="上一张">‹</button><button class="arr next" aria-label="下一张">›</button><div id="viewFoot"></div></dialog>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>@@JS@@</script>
 </body>

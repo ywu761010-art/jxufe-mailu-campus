@@ -9,7 +9,7 @@ def read(p):return json.loads((root/p).read_text('utf8'))
 def reference_index(data,latest=False):
     data['photos']={r['图片ID']:dict(label=r['对应区域'],local='00_资料/'+r['本地'],dimensions=r['宽高'],src=r['出处ID']) for r in table('00_资料/逐图索引.csv')}
     data['refs']={r['ID']:dict(name=r['来源'],date=r['时间'],region=r['区域'],url=r['URL'].removeprefix('../') if r['ID'].startswith('U') else r['URL'],note=r['用途与限制'],retrieved=r['查阅日UTC'])for r in table('00_资料/来源表.csv')}
-    if latest!=8:
+    if latest not in (8,9):
         for code in ('E81','E82','E83','E94','U04'):data['refs'].pop(code,None)
         data['photos']={k:p for k,p in data['photos'].items()if p['src'] in data['refs']}
     if not latest:
@@ -48,9 +48,8 @@ def collect():
         assert k in data['cams'] and r['ref'] in data['photos'],k
     return data
 def main():
-    from 第八版 import collect8,ledger
-    d=collect8()
-    ledger(d)
+    from 第九版 import collect9
+    d=collect9()
     values={'@@CSS@@':'<style>'+ (base/'图册.css').read_text('utf8')+'</style>','@@DATA@@':json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),'@@JS@@':(base/'图册.js').read_text('utf8')}
     s=(base/'图册.html').read_text('utf8')
     for k,v in values.items():

@@ -48,7 +48,13 @@ def paths():
     for i,(name,(p,w,k,ident)) in enumerate(roads.items()):
         g=Mesh();a=spans(p,2.5)
         z={'city':.015,'path':.081,'campus':.126}[k]+(i%10)*.0026
+        if STAGE>=9 and name=='南北区过街轴线':
+            # 菊圃路车行面上已有独立斑马线。旧走道会盖住道路，将路基收到路面之下。
+            z=-.052
         m=('claypath' if k=='path' else 'clayroad') if WHITE else ('walk' if k=='path' else 'asphalt')
+        if STAGE>=9:
+            if name=='北区南大道':a=[(2,425.61)]+[q for q in a if q[1]>425.62]
+            if name=='北区北大道':a=[q for q in a if q[1]<782.53]+[(23.87,782.55)]
         if k!='path':
             g.stripe(a,w+(3.8 if k=='city' else 2.75),z-.029,'claypath' if WHITE else 'walk',1.6 if k=='city' else .24,True)
         g.stripe(a,w,z,m,.25,True)

@@ -86,9 +86,13 @@ def leafbed(g,x,y,w,d,h,a,m,z=None,density=.32):
         s=F.uniform(.62,1.33)
         g.ball(*p(u,v,h*.67),s*min(.79,w*.27),s*min(.73,d*.36),h*.45+F.uniform(-.068,.133),m if F.random()<.94 else ('maroon' if m in ['wine','chocolate'] else 'privet'),6,4,.26,.18,F)
 def flanks(gr):
-    # P21_07 左右不呈镜像。边缘和远端依航拍可见的彩叶分布简化。
+    # v09 据 F91 和完整俯视影像分件，早期版本仍可复建
+    if STAGE>=9:
+        import mapbeds9
+        mapbeds9.build()
     for s in [-1,1]:
-        if s<0:
+        if STAGE>=9:pass
+        elif s<0:
             for x,y,w,d,h,a,m in [(68,-213,19,8,.82,12,'wine'),(62,-211,9,4,.83,-26,'leaf'),(75,-222,33,9,.81,41,'wine'),(82,-226,28,6,.78,40,'hedge'),(86,-237,14,9,.64,2,'chocolate'),(76,-238,8,5,.68,14,'bush'),(73,-234,7,4,.64,14,'lime'),(75,-246,23,7,.76,-35,'wine'),(61,-252,12,4,.57,-21,'lime'),(58,-223,7,4,.72,26,'bush'),(89,-207,17,5,.71,11,'chocolate')]:
                 leafbed(gr,x*s,y,w,d,h,a,m)
         else:

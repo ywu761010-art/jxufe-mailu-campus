@@ -24,16 +24,68 @@ const uniq=a=>[...new Set(a)];
 const limit=(x,l,u)=>Math.min(Math.max(x,l),u);
 const viewsFor=r=>r.views.trim().split(/\s+/).filter(k=>cams[k]);
 let detailPoint=-1;
-let selected='S7.T1', chosen='D02', pair='Q05',mode='side', theme='',pointOn=true, line=50,viewQueue=[],current='', currentPage='';
+let selected='S7.T1', chosen='D02', pair='H12',mode='side', theme='',pointOn=true, line=50,viewQueue=[],current='', currentPage='';
 const origin=cams.A01.p,F=3000/cams.A01.scale;
 const coords=([x,y])=>[900+(x-origin[0])*F,1500+(origin[1]-y)*F];
 const points=arr=>arr.map(p=>coords(p).map(x=>x.toFixed(1)).join(',')).join(' ');
-const chart=$('#chart'), white='01_白模/A01_两区正北俯视.png';
+const chart=$('#chart'), white='05_核对/v09/正北_去树白模.png',trace='05_核对/v09/底图_轮廓叠加.png';
 const clusters=[['N3.M','文化园'],['N1.01','三教'],['N2.04','北区宿舍'],['S5.11','静庐'],['S7.P','十二生肖广场'],['S4.T','田径场'],['S1.02','图文楼'],['S4.01','活动中心'],['S1.P1','明德广场'],['S1.01','南门'],['S2.L','西湖'],['S3.L','东湖'],['N4.01','实训楼方案'],['S4.W','篮球场'],['S7.01','商业街西段'],['S7.02','商业街东段'],['S6.02','和庐'],['N1.02','中至大楼'],['N3.P','问鼎'],['S4.03','体育馆'],['S2.01','一教'],['S3.01','二教'],['S2.02','荟庐'],['S3.02','英庐'],['S3.03','群庐'],['S2.03','萃庐'],['S4.02','大礼堂'],['S5.03','一食堂'],['S6.04','二食堂'],['S7.T1','水塔'],['S1.P2','至善广场'],['S7.03','校医院']];
 let ox=900,oy=1500,zoom=1,kpx=1,fitK=1,stageW=0,stageH=0;
 let layer='main';
+// 在 A01 米制平面中储存落点。图层、缩放和屏幕像素密度均不参与长度计算。
+let measuring=false;
+const rulers=[];
+function measurePlan(){
+ const nodes=$('#rulerPath');
+ nodes.replaceChildren();
+ if(!measuring)return;
+ const [a,b]=rulers,fmt=n=>(Math.abs(n)<.05?0:n).toFixed(1);
+ function svg(tag,attributes,value){
+   const e=document.createElementNS('http://www.w3.org/2000/svg',tag);
+   for(const [key,v]of Object.entries(attributes))e.setAttribute(key,v);
+   if(value)e.textContent=value;
+   nodes.appendChild(e)
+ }
+ const out=$('#measureLength');
+ out.removeAttribute('data-metres');
+ if(!a){out.textContent='点选起点和终点';t('#measureDelta','放大后点图更准确 · 只量模型平面');return}
+ if(!b){
+  out.textContent='A　X '+fmt(a[0])+'　Y '+fmt(a[1])+' m';
+  t('#measureDelta','再选一点，可先缩放或拖动')
+ }else{
+  const x=b[0]-a[0],y=b[1]-a[1],metres=Math.hypot(x,y);
+  const [x1,y1]=coords(a),[x2,y2]=coords(b);
+  out.dataset.metres=metres.toFixed(4);
+  out.textContent='模型平距　'+fmt(metres)+' m';
+  t('#measureDelta','ΔX '+fmt(x)+'　ΔY '+fmt(y)+' m · 点图重测');
+  for(const [stroke,width]of [['#fff',5],['#ac3823',2.7]])svg('line',{x1,y1,x2,y2,stroke,'stroke-width':width,'vector-effect':'non-scaling-stroke'})
+ }
+ for(const [i,pt]of rulers.entries()){
+  const [cx,cy]=coords(pt);
+  svg('circle',{cx,cy,r:4.7/kpx,fill:'#a83e21',stroke:'#fff','stroke-width':2/kpx});
+  svg('text',{x:cx+(i?11:-11)/kpx,y:cy-8/kpx,'text-anchor':'middle','paint-order':'stroke',stroke:'#fff','stroke-width':3.5/kpx,'font-size':13/kpx,'font-weight':'700',fill:'#542313'},i?'B':'A')
+ }
+}
+function measurePoint(x,y){
+ const px=ox+(x-stageW/2)/kpx,py=oy+(y-stageH/2)/kpx;
+ if(px<0||py<0||px>1800||py>3000)return;
+ if(rulers.length===2)rulers.length=0;
+ rulers.push([origin[0]+(px-900)/F,origin[1]+(1500-py)/F]);
+ measurePlan()
+}
+function toggleMeasure(){
+ measuring=!measuring;rulers.length=0;
+ $('#mapStage').classList.toggle('measureOn',measuring);
+ $('#ruler').setAttribute('aria-pressed',String(measuring));
+ t('#ruler',measuring?'结束':'量距');
+ $('#measureNote').hidden=!measuring;
+ $('#tip').hidden=true;
+ measurePlan()
+}
+$('#ruler').onclick=toggleMeasure;
+window.addEventListener('keydown',e=>{if(measuring&&!$('#map').hidden&&e.key==='Escape')toggleMeasure()});
 function boost(){
- if(layer==='white'||!stageH){$('#higher').innerHTML='';return}
+ if(layer!=='main'||!stageH){$('#higher').innerHTML='';return}
  const ids=['A03','A04','Y11','B07'].filter(id=>{
    const c=cams[id],a=coords(c.p);
    return zoom>=(id[0]==='A'?1.52:2.36)&&Math.abs(a[0]-ox)<(c.scale*F+stageW/kpx)/2&&Math.abs(a[1]-oy)<(c.scale*F+stageH/kpx)/2;
@@ -68,7 +120,7 @@ function draw(){
  ox=limit(ox,Math.min(w*.23,900),Math.max(1800-w*.23,900));
  oy=limit(oy,Math.min(H*.24,1500),Math.max(3000-H*.24,1500));
  chart.setAttribute('viewBox',[ox-w/2,oy-H/2,w,H].join(' '));
- boost();
+ boost();measurePlan();
  const metres=[1,2,5,10,20,25,50,100,200,500].reduce((a,b)=>Math.abs(b*kpx*F-77)<Math.abs(a*kpx*F-77)?b:a);
  t('#scale span',metres+' m');$('#scale i').style.width=(metres*kpx*F)+'px';
  const active=byId[selected], used=[];
@@ -134,7 +186,7 @@ chart.onpointerdown=e=>{
 chart.onpointermove=e=>{
  const [x,y]=local(e);
  if(!fingers.has(e.pointerId)){
-  const id=e.target.closest('[data-id]')?.dataset.id,tip=$('#tip');tip.hidden=!id||e.pointerType==='touch';
+  const id=e.target.closest('[data-id]')?.dataset.id,tip=$('#tip');tip.hidden=measuring||!id||e.pointerType==='touch';
   if(!tip.hidden){tip.textContent=id+'　'+byId[id].title;tip.style.left=Math.max(6,Math.min(x+12,stageW-tip.offsetWidth-8))+'px';tip.style.top=Math.max(5,y-53)+'px'}
   return
  }
@@ -144,13 +196,13 @@ chart.onpointermove=e=>{
  if(c>4&&w>4)zoomAt(w/c,u,v);else draw()
 };
 chart.onpointerleave=()=>$('#tip').hidden=true;
-chart.onpointerup=e=>{fingers.delete(e.pointerId);if(tap?.id){filterReset();go('map/'+tap.id)}tap=null};
+chart.onpointerup=e=>{fingers.delete(e.pointerId);if(tap&&measuring)measurePoint(...tap.p);else if(tap?.id){filterReset();go('map/'+tap.id)}tap=null};
 chart.onpointercancel=e=>{tap=null;fingers.delete(e.pointerId)};
 chart.onkeydown=e=>{const a={ArrowUp:[0,-55],ArrowDown:[0,55],ArrowLeft:[-55,0],ArrowRight:[55,0]}[e.key];if(a){e.preventDefault();ox+=a[0]/kpx;oy+=a[1]/kpx;draw()}else if('+-=0'.includes(e.key))action(e.key==='0'?'fit':e.key==='-' ? 0.7 : 1.42)};
 $$('[data-zoom]').forEach(b=>b.onclick=()=>action(b.dataset.zoom));
-$$('[data-layer]').forEach(b=>b.onclick=()=>{toggle('[data-layer]',q=>b===q);layer=b.dataset.layer;$('#plan').setAttribute('href',layer==='main'?cams.A01.img:white);boost()});
+$$('[data-layer]').forEach(b=>b.onclick=()=>{toggle('[data-layer]',q=>b===q);layer=b.dataset.layer;$('#plan').setAttribute('href',layer==='main'?cams.A01.img:layer==='trace'?trace:white);$('#ghost').disabled=layer==='trace';$('#ghost').onchange();boost()});
 $('#labels').onchange=draw;
-$('#ghost').onchange=()=>{$('#raw').toggleAttribute('hidden',!$('#ghost').checked);$('#mapNote').hidden=!$('#ghost').checked};
+$('#ghost').onchange=()=>{$('#raw').toggleAttribute('hidden',layer==='trace'||!$('#ghost').checked);$('#mapNote').hidden=layer!=='trace'&&!$('#ghost').checked};
 new ResizeObserver(resizeMap).observe(chart);
 
 function makeRow(id,name,note,on,flag=''){
@@ -162,7 +214,7 @@ function reveal(zone){
  if(b.top<a.top||b.bottom>a.bottom)parent.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
  if(b.left<a.left||b.right>a.right)parent.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
 }
-const quickList={'S7.T1':'tower','S1.02':'axis','S7.02':'east','S7.01':'mall','S7.P':'zodiac'};
+const quickList={'SB13':'park','S4.04':'stand','S2.02':'hui','S7.T1':'tower','S1.02':'axis','S7.02':'east','S7.01':'mall','S7.P':'zodiac'};
 const mapFilters=['#zone','#kind','#query'];
 function filterReset(){mapFilters.forEach(s=>$(s).value='')}
 function showRows(){
@@ -200,7 +252,8 @@ function detail(reset=true){
  const strip=views.length>1?'<div class="filmstrip">'+views.map(k=>'<button data-film="'+k+'" class="'+(chosen===k?'on':'')+'" title="'+h(cams[k].n)+'">'+preview(k,true)+'<span>'+k+'</span></button>').join('')+'</div>':'';
  const related=views.filter(k=>pairs[k]), rel=related.includes(chosen)?chosen:related[0];
  const more=related.length&&!pairs[chosen]?'相关对照':'参考对照';
- const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button><a class="gl-link" href="三维浏览.html#'+h(selected)+'">三维查看 ↗</a>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.01'||selected==='S7.02'||selected==='S7.P'?'<a href="商街与生肖.html#'+(selected==='S7.P'?'K04':selected==='S7.02'?'Q01':'K02')+'">前后对照 ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/v08/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">查看山体 ↗</a>':'')+'</div>';
+ const field=views.find(k=>k===chosen&&data.field.includes(k))||views.find(k=>data.field.includes(k));
+ const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button><a class="gl-link" href="三维浏览.html#'+h(selected)+'">三维查看 ↗</a>':'')+(field?'<a href="09_实地核对.html#'+field+'">实地核对 ↗</a>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.01'||selected==='S7.02'?'<a href="09_实地核对.html#stores/'+(selected==='S7.01'?'E':'A')+'">分层店招 ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/v08/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">v08 山体 ↗</a>':'')+'</div>';
  const coordsBox=ready?'<div class="coords">'+cell('东向 X · m',fmt(r.xy[0]))+cell('北向 Y · m',fmt(r.xy[1]))+cell('地坪 Z · m',fmt(r.z))+'</div>':'';
  const meta=[r.levels,r.parts?r.parts+' 组成体块':'',r.path?'路径约 '+fmt(r.metres)+' m':''].filter(Boolean);
  const context=selected==='S7.T1'?'<p class="detailSec">校内商业街以南、大学生活动中心以北的假山。按使用者补充定位，塔顶再与和庐、图文楼航拍比对。</p>':'';
@@ -259,15 +312,16 @@ function compareImages(){
  const p=pairs[pair],photo=photos[p.ref],c=cams[pair],src=refs[photo.src];
  const original=tab(src.url,'出处 ↗');
  let reference;
+ $('#pairOptions').hidden=false;$('#pairOptions [data-mode=slide]').disabled=false;
  if(photo.local)reference='<img class="comparisonImg" data-photo="'+h(p.ref)+'" alt="'+h(photo.label)+'" src="'+h(p.still||photo.local)+'">'+overlay(pair,false);
  else{
   mode='side';$('#pairOptions').hidden=true;$('#pairOptions [data-mode=slide]').disabled=true;
   const refMarks=overlay(pair,false);
-  reference=refMarks?refMarks+'<div class="ghostTarget">仅示原图测点　'+tab(src.url,'查阅照片 ↗')+'</div>':'<div class="miss"><div>便携包未附第三方照片<br>'+tab(src.url,'查看出处 ↗')+'</div></div>';
+  reference=refMarks?refMarks+'<div class="ghostTarget">仅示原图测点　'+tab(src.url,'查阅照片 ↗')+'</div>':'<div class="miss"><div>本页未附第三方照片<br>'+tab(src.url,'查看出处 ↗')+'</div></div>';
  }
  const rendering='<img class="comparisonImg" data-view="'+pair+'" alt="'+h(c.n)+'" src="'+h(c.img)+'">'+overlay(pair,true);
  const side=mode==='side';
- const left='<strong>参考 · '+p.ref+(p.still?' 帧 69':'')+'</strong>',right='<strong>'+c.edition+' 模型 · '+pair+'</strong>';
+ const left='<strong>参考 · '+p.ref+(p.still?' 帧 '+(p.frame??69):'')+'</strong>',right='<strong>'+c.edition+' 模型 · '+pair+'</strong>';
  const title=(a,b)=>'<div class="lab">'+a+b+'</div>';
  if(side){
   html('#juxtapose','<div class="sides"><div>'+title(left,original)+'<div class="frame">'+reference+'</div></div><div>'+title(right,tab(c.img,'原图 ↗'))+'<div class="frame">'+rendering+'</div></div></div>')
@@ -285,14 +339,14 @@ function compareShow(k){
  detailPoint=-1;
  const q=pairs[pair],ph=photos[q.ref],c=cams[pair],src=refs[ph.src],s=stats[pair];
  if(!s)$('#pointsOnly').checked=false;
- t('#pairEyebrow',c.edition+'　·　'+pair+' / '+q.how+'　·　'+(s?'含图面测点':'定性对照'));t('#pairName',c.n);
+ t('#pairEyebrow',c.edition+'　·　'+pair+' / '+q.how+'　·　'+(s?(s.validation?'本版留点复查':'含历史测点'):'定性对照'));t('#pairName',c.n);
  pairRows();reveal('#pairList');compareImages();
  const table=!s?'':'<div class="metrics">'+cell('参照点 / 另查',s.n+' / '+s.check.length)+cell('参照中位差',s.median+' px')+cell('参照均方根',s.rms+' px')+cell('中位差占图宽',s.median_perc+' %')+'</div>'+
  '<p class="quiet"><span style="color:#a84220">●  参考</span> 和 <span style="color:#08795c">●  模型</span> 的同号点对应。差值按参考原图 '+s.w+' × '+s.h+' 像素计算。上方统计只含参照点。另查点包含留出、构件、环缘及视线复核，均不等同于独立测量。</p>'+
  '<details><summary>展开 '+marks[pair].length+' 个点的坐标与偏差</summary><div class="compareTable"><table><thead><tr><th>序</th><th>点位</th><th>用途</th><th>参考 (u, v)</th><th>模型 (u, v)</th><th>相距 px</th></tr></thead><tbody>'+marks[pair].map((m,i)=>'<tr data-mark="'+i+'"><td>'+(i+1)+'</td><td>'+h(m.name)+'</td><td>'+m.tag+'</td><td>'+m.u+', '+m.v+'</td><td>'+m.x+', '+m.y+'</td><td>'+m.d+'</td></tr>').join('')+'</tbody></table></div></details>';
  const nouns=records.filter(r=>r.kind!=='道路'&&viewsFor(r).includes(pair)).slice(0,12);
  html('#annotation','<div class="checkText"><strong>核对记录　</strong>'+h(q.note)+'</div>'+table+'<p class="quiet">参考　'+tab(src.url,src.name+' ↗')+'　·　'+h(src.date)+'　·　'+h(ph.label)+'　·　'+ph.dimensions+'<br>模型　'+h(c.layer)+'　·　'+c.w+' × '+c.h+'　·　相机 '+c.baseW+' × '+c.baseH+' 的 '+c.pct+'%　·　'+(c.projection==='ORTHO'?'正交画幅 '+fmt(c.scale)+' m':'焦距 '+fmt(c.lens)+' mm')+'。'+(s?'测点是近似对应，不能换算成实地误差。':'选取接近的观察方向或相同构件，保留原画幅。滑动仅供观察，不代表已做几何配准。')+'</p>'+
- '<div class="refGroup"><button data-view="'+pair+'" class="refTag">放大模型 ↗</button><a class="refTag" href="#archive/'+ph.src+'">查看资料记录</a>'+nouns.map(r=>'<a class="refTag" href="#map/'+r.id+'">'+h(r.title)+'</a>').join('')+'</div>');
+ '<div class="refGroup"><button data-view="'+pair+'" class="refTag">放大模型 ↗</button><a class="refTag" href="#archive/'+ph.src+'">查看资料记录</a>'+(data.field.includes(pair)?'<a class="refTag" href="09_实地核对.html#'+pair+'">选本机照片对照 ↗</a>':'')+nouns.map(r=>'<a class="refTag" href="#map/'+r.id+'">'+h(r.title)+'</a>').join('')+'</div>');
  if(s){
   $('#annotation .metrics').insertAdjacentHTML('beforebegin','<select id="focusPoint" aria-label="单独显示一个点">'+tag(-1,'显示全部 '+marks[pair].length+' 个测点')+marks[pair].map((m,i)=>tag(i,(i+1)+' · '+m.name+' · '+m.d+' px')).join('')+'</select>');
   const choose=i=>{if(!pointOn){pointOn=true;compareImages()}isolateMark(i)};
@@ -313,6 +367,10 @@ document.addEventListener('error',e=>{
  if(b.dataset.full){const img=b.dataset.full;delete b.dataset.full;b.src=img;return}
  if(!b.dataset.photo||!b.isConnected)return;
  const ph=photos[b.dataset.photo],url=refs[ph.src].url;
+ if(pairs[pair]?.ref===b.dataset.photo&&pairs[pair].still){
+  delete pairs[pair].still;delete pairs[pair].frame;b.src=ph.local;return
+ }
+ ph.local=null;
  if(b.closest('.sliderBox')){mode='side';compareImages();return}
  const panel=b.parentNode;
  b.remove();
@@ -323,16 +381,18 @@ document.addEventListener('error',e=>{
 function themeTest(k){
  const n=cams[k].n;
  switch(theme){
- case '东段':return k.startsWith('Q');
- case '精修':return k.startsWith('Q')||k.startsWith('K')||['E02','E03','J06','E04','Y09','Y10','B08'].includes(k);
+ case '现场':return data.field.includes(k);
+ case '对位':return !!stats[k]?.validation;
+ case '东段':return k.startsWith('Q')||['S07','S08','S16','S17'].includes(k);
+ case '精修':return k.startsWith('S')||k.startsWith('Q')||k.startsWith('K')||['E02','E03','J06','E04','Y09','Y10','B08'].includes(k);
  case '对照':return !!pairs[k];
  case '全校':return /^(A|C|E24|X11)/.test(k);
  case '塔':return /水塔|林地|塔冠/.test(n)||['B01','E01','Y12'].includes(k);
  case '核心':return /图文|中庭|装饰灯|门柱|南门|号门正面|教学|中轴|明德|至善|校徽|一教|二教|英庐|群庐|萃庐|荟庐|学院|法庭/.test(n);
- case '运动':return /球场|八道|体育|文体|田径|看台|活动中心|礼堂|跑道/.test(n);
+ case '运动':return k.startsWith('W')||/球场|八道|体育|文体|田径|看台|活动中心|礼堂|跑道/.test(n);
  case '生活':return /宿舍|庐|商|林荫|医院|食堂|公寓|新民|钟|生肖/.test(n);
  case '湖':return /湖|折桥|罗盘|石拱/.test(n);
- case '北区':return /北区|问鼎|文化|三教|第三|中至|工商|实训|教学区与|环岛/.test(n);
+ case '北区':return ['P34','P35','P36','P37'].includes(k)||/北区|问鼎|文化|三教|第三|中至|工商|实训|教学区与|环岛/.test(n);
  default:return true
  }
 }
@@ -361,6 +421,7 @@ function showLarge(k,lineup,old=false){
  t('#viewFoot',(pos+1)+' / '+lineup.length+'　·　'+(c?c.w+' × '+c.h+'　'+(c.projection==='ORTHO'?'正交 '+fmt(c.scale)+' m':fmt(c.lens)+' mm')+'　·　'+c.p.map(fmt).join(', ')+' m':ph.dimensions+'　·　'+refs[ph.src].name)+'　·　点击缩放　← → 翻页　Esc 关闭');
  $$('.arr').forEach(e=>e.hidden=lineup.length<2);
  if(!dialog.open)dialog.showModal();
+ const fld=$('#toField');fld.hidden=!data.field.includes(k)||old;if(!fld.hidden)fld.href='09_实地核对.html#'+k;
  $('#viewCanvas').scrollTo(0,0)
 }
 function step(n){showLarge(viewQueue[(viewQueue.indexOf(current)+n+viewQueue.length)%viewQueue.length],viewQueue)}
@@ -376,7 +437,7 @@ $('#toPair').onclick=()=>{dialog.close();go('compare/'+current)};
 let gesture;
 $('#viewCanvas').onpointerdown=e=>gesture=[e.clientX,e.clientY];
 $('#viewCanvas').onpointerup=e=>{if(!gesture||e.pointerType!=='touch'||$('#large').classList.contains('native'))return;const d=e.clientX-gesture[0];if(Math.abs(d)>60&&Math.abs(e.clientY-gesture[1])<50)step(d>0?-1:1);gesture=null};
-html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v08'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v08'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
+html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v09'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v09'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
 function sourceList(){
  const q=$('#refQuery').value;
  html('#refList',Object.entries(refs).filter(([k,v])=>match([k,v.name,v.date,v.region,v.note,...Object.keys(photos).filter(pk=>photos[pk].src===k)].join(' '),q)).map(([k,v])=>{

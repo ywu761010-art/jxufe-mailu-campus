@@ -51,3 +51,22 @@ dialog{background:#10201b;color:white;border:none;max-width:none;max-height:none
 @media(max-width:930px) and (min-width:820px){nav{gap:10px}nav a{font-size:13px}.brand strong{font-size:20px}}
 @media(max-width:819px){nav{gap:8px;justify-content:space-between}}
 @media(max-width:490px){nav a{font-size:clamp(11px,3.14vw,13px);padding-inline:0}nav{gap:4px}header{padding-inline:10px}}
+
+/* 第九版，手机保持一行，旧版从资料页进入。 */
+#fieldlink{color:var(--green);font-weight:650}
+@media(min-width:1311px){#editionList{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:1240px) and (min-width:820px){nav{gap:clamp(11px,1.65vw,20px)}header{gap:13px}.brand small{display:none}}
+@media(max-width:1040px) and (min-width:820px){.project>span{display:none}.brand strong{font-size:20px}header{padding-inline:14px;gap:10px}.solid{padding:8px 11px}.brand{gap:9px}.brand .sign{width:38px}nav a{font-size:13px}}
+@media(max-width:420px){nav a{font-size:clamp(10.5px,2.94vw,12.2px);letter-spacing:0}header{padding-inline:9px}}
+@media(max-width:365px){nav{overflow-x:auto;scrollbar-width:none;gap:8px}nav a{font-size:11px}}
+@media(max-width:780px){#viewTop>.lrow{gap:7px;flex-wrap:wrap;justify-content:flex-end}#viewTop a,#viewTop button{font-size:11px;white-space:nowrap}#viewTop .lrow button.close{font-size:23px}}
+
+/* 模型平距。切换 A01、去树白模或底图叠合时，保留同一对坐标。 */
+#zoneFocus #ruler{border-left:1px solid #d7dcd4;white-space:nowrap}
+#zoneFocus #ruler[aria-pressed="true"]{background:var(--green);color:white}
+.measureOn #chart,.measureOn #chart *{cursor:crosshair}
+.measureOn #pins,.measureOn #highlight{visibility:hidden}
+#measureNote{pointer-events:none;position:absolute;bottom:86px;left:14px;width:max-content;max-width:calc(100% - 82px);border-radius:7px;background:#fffffcf2;border:1px solid #d8ddd7;box-shadow:0 2px 5px #24322e1c;padding:8px 12px;font-size:12px}
+#measureNote strong{display:block;font-size:13px;color:#973b20}
+#measureDelta{font-size:11px;color:#425649}
+@media(max-width:440px){#zoneFocus button{padding:6px 8px}#scale{left:12px}#measureNote{left:9px;max-width:calc(100% - 69px);padding:7px 9px}}

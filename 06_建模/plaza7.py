@@ -26,6 +26,9 @@ def storefront(m,f,x,w,z,j,index):
         metal=mat('门把不锈钢').node_tree.nodes.get('Principled BSDF')
         metal.inputs['Metallic'].default_value=.75;metal.inputs['Roughness'].default_value=.31
     F=f.sub(x,0,z)
+    if STAGE>=9 and F.x<0:
+        from signs9 import storefront9
+        return storefront9(m,F,w,j,index)
     C=['商铺象牙牌','商铺暖板','商铺冷牌','商铺灯贴']
     F.box(m,0,-.034,.01,w-.21,.05,3.48,'商铺深色台' if index%3 else '商铺亚光')
     F.box(m,0,-.105,2.69,w-.45,.05,.331,'商铺灯罩')
@@ -44,6 +47,9 @@ def storefront(m,f,x,w,z,j,index):
         F.box(m,sign*.558,-.126,.145,.856,.078,2.182,'shopGlass' if index%5 else '商铺冷牌')
         F.box(m,sign*.60,-.263,1.13,.749,.037,.136,C[(index+j)%4])
         F.box(m,sign*.927,-.455,3.033,.471,.647,.098,'商铺筒灯')
+    if STAGE>=9:
+        from signs9 import doors9
+        return doors9(m,F,w,j,index)
     F.box(m,0,-.385,.114,w-.23,.04,2.962,'商铺透明门')
     for shift in (-(w-.269)*.5,-1.069,0,1.069,(w-.269)*.5):
         F.box(m,shift,-.409,.081,.053,.117,3.023,'商铺铜框')
@@ -63,9 +69,9 @@ def shop_roof(f,w,g,name):
     # P24_14、15、16 显示两条深灰色檐带与局部三角山墙。沿内街分段，
     # 拐角、山墙深度及伸出距离依同类外形估计。没有向屋顶添加假定的商标。
     palette.update({'檐带墨灰':'414044','檐瓦':'474952','檐口琥珀':'cf8436','檐托灰':'737168'})
-    for z in [8.09,8.735]:f.box(g,0,-3.11,z,w+.281,.091,.033,'商铺灯罩')
-    for j in range(7):
-        f.box(g,0,-2.98-j*.015,8.22+j*.12,w+.23,.081,.028,'檐带墨灰')
+    for z in ([8.604,8.914] if STAGE>=9 else [8.09,8.735]):f.box(g,0,-3.11,z,w+.281,.091,.033,'商铺灯罩')
+    for j in range(5 if STAGE>=9 else 7):
+        f.box(g,0,-2.98-j*.015,8.604+j*.11 if STAGE>=9 else 8.22+j*.12,w+.23,.081,.028,'檐带墨灰')
     for j in (-1,1):
         if name[0] in 'CD' and (f.xy(j*w*.48,0)[0]>-48):continue
         # 薄封檐、两侧压瓦与脊瓦
@@ -180,6 +186,7 @@ def cameras7(camera,cams):
 def guide(sc,readme):
     sc['商街修订']='K01 全段，K02 西段中桥，J06 扶梯迎面，K04 生肖半圆，K05 马蛇龙。'
     readme.write('v07 · '+sc['商街修订']+'\n')
-    readme.write('商街西段只保留中间横桥一处双向扶梯。U03 确认从新民广场走来先遇上行入口，向西升至中桥。左右分工未核，标高和落脚点为估计。\n')
+    if STAGE>=9:readme.write('U13 从钟楼往一食堂看，中桥右侧上行、左侧下行，按使用者回忆表示。U14 东段二楼沿街只有窗户。\n')
+    readme.write('商街西段只保留中间横桥一处双向扶梯。U03 确认从新民广场走来先遇上行入口，向西升至中桥。标高和落脚点为估计。\n')
     readme.write('S7 → 02 商业街广场 → S7.P 十二生肖。十二座各自带动物子网格，移动方座可连同雕像调整。开口向西钟楼，弧顶靠东段。\n')
     readme.write('共享材质“生肖表面”的节点“铜色比例”取 0 为 P25_06 浅灰外观，取 1 为旧铜试色。主体成分未鉴定。\n')

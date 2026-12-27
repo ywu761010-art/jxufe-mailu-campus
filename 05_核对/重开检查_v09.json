@@ -1,0 +1,131 @@
+{
+  "path": "03_全校/麦庐园_v09_店招校门与建筑细部.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 09 店招校门与建筑细部",
+  "sha256": "eba6f40a17cd2d397ff09f10f4035873399173367c3fe20b4d3e09154522cc76",
+  "MB": 79.925,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 5497,
+  "meshObjects": 5100,
+  "meshData": 1235,
+  "visibleMeshes": 5096,
+  "polygons": 2810372,
+  "instancePolygons": 14421149,
+  "vertices": 4877347,
+  "collections": 236,
+  "groups": 56,
+  "materials": 386,
+  "cameras": 230,
+  "camera": "E24",
+  "lights": 14,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      53.24
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {
+    "name": "S7.T1 │ 假山水塔",
+    "base": [
+      -96.0,
+      180.0,
+      13.449999809265137
+    ],
+    "box": [
+      [
+        -100.925,
+        175.075,
+        13.065
+      ],
+      [
+        -91.075,
+        184.925,
+        41.45
+      ]
+    ],
+    "visible": true
+  },
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": [],
+    "guides": [],
+    "layers": [],
+    "atrium": []
+  },
+  "guide": {
+    "count": 97,
+    "hidden": true,
+    "renderOff": true
+  },
+  "layers": [
+    {
+      "name": "01 综合外景 · G34 装饰灯",
+      "render": true,
+      "visibleMeshes": 5096,
+      "G34": 4,
+      "P21": 0,
+      "sign": 2,
+      "flag": 1
+    },
+    {
+      "name": "02 P21 航拍 · 横臂灯",
+      "render": false,
+      "visibleMeshes": 5093,
+      "G34": 0,
+      "P21": 4,
+      "sign": 0,
+      "flag": 0
+    }
+  ],
+  "atrium": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 45.306,
+      "name": "S1.02 │ 采光顶 · 环梁与放射肋"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": -2,
+      "y": -1,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    }
+  ],
+  "pass": true
+}

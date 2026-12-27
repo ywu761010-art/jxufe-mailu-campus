@@ -19,6 +19,10 @@ def dorm(u,b,g,t,r,z):
     f.box(g,0,0,h-.2,w+.23,d+.35,.41,'ivory',b.roof)
     for i,(fr,length) in enumerate(front(x,y,w,d,a,z)):
         if i%2==1:
+            if STAGE>=9 and cold and i==1:
+                # 和庐面向看台的一端按 P21_23 另做开窗、雨棚和外挑格架。
+                fr.box(g,0,.38,0,d-.16,.84,h,'ivory')
+                continue
             # 端墙与小型楼梯窗
             fr.box(g,0,.38,0,d-.16,.84,h,'jingpink' if STAGE>=5 and isblue else 'aqua' if isblue else 'ivory' if north else 'stone2')
             for j in range(n):
@@ -38,7 +42,17 @@ def dorm(u,b,g,t,r,z):
         for j in range(n):
             z0=j*fh
             fr.box(g,0,.86,z0,w,1.9,.25,'ivory','stone2')
-            if (not north) or i==2:
+            if STAGE>=9 and j==0 and i==0 and not new:
+                # 人行入口与静庐一层门面须有净空，避免整排栏杆穿过首层门扇。
+                if not (isblue and u.key in ('S5.11','S5.12')):
+                    for side in (-1,1):
+                        run=w*.5-4.04;px=side*(2.02+w*.25)
+                        fr.box(g,px,.032,.18,run,.22,.34,'white')
+                        if not north:railing(t,fr,px,0,.42,run-.242,.88,'slate' if cold else 'silver',1.84,3,.054)
+                        else:
+                            fr.box(t,px,0,.2,run-.16,.12,.84,'glass2')
+                            fr.box(t,px,-.06,1.06,run,.14,.061,'slate')
+            elif (not north) or i==2:
                 fr.box(g,0,.032,z0+.18,w,.22,.34,'white')
                 if not (innerHe and j in [2,3,4]):railing(t,fr,0,0,z0+.42,w-.4,.88,'slate' if STAGE>=5 and cold else 'silver' if not isblue else 'blueRail',1.84,3,.054)
             else:
@@ -57,7 +71,7 @@ def dorm(u,b,g,t,r,z):
                     if (k*7+j)%4!=1 and not new and not innerHe:
                         fr.box(t,xx+pitch*.34,1.13,z0+1.52,.77,.59,.51,'silver')
                         fr.box(t,xx+pitch*.34,.825,z0+1.59,.65,.046,.36,'steel')
-                if north or k%2==0:
+                if (north or k%2==0) and not (STAGE>=9 and j==0 and i==0 and (abs(xx)<4 or (isblue and u.key in ('S5.11','S5.12')))):
                     fr.box(t,xx,.015,z0+.24,.055,.19,.88,'steel')
                 if cold and i==2 and not innerHe:fr.box(t,xx,.038,z0+1.05,pitch,.09,.18,'greyBlue')
         for k in range(bays+1):
@@ -131,6 +145,12 @@ def college(u,b,g,t,r,z):
     f.box(g,0,0,0,w,d,h,b.mat,b.roof)
     for i,(fr,L) in enumerate(front(x,y,w,d,a,z)):
         longface=(i%2==0)==side
+        if STAGE>=9 and hui:
+            if b.name=='西楼' and i==1:
+                from hui9 import west_face
+                west_face(g,t,r,fr,L,h);continue
+            if b.name=='北楼' and i==0:continue
+            if b.name in ('北楼','南楼') and i==1:continue
         if not longface:
             modular_windows(t,fr,L,0,h,n,grid=5.2,style='utility')
             if (hui or ying) and i in [1,3]:
@@ -156,7 +176,7 @@ def college(u,b,g,t,r,z):
             # 学院内的外廊
             for j in range(n):
                 fr.box(g,0,-.91,fh*j+.1,L+1.13,2.09,.28,'wall')
-                railing(t,fr,0,-1.89,fh*j+.35,L,1.02,'silver',2.07,4,.05)
+                if STAGE<9 or j>0:railing(t,fr,0,-1.89,fh*j+.35,L,1.02,'silver',2.07,4,.05)
             fr.box(g,0,-.85,h-.18,L+1.11,2.68,.63,'white')
         if hui or (ying and i==2) or qun or cui or u.key=='S4.01':
             count=max(3,round(L/(4.08 if hui else 5.32)))
@@ -172,7 +192,7 @@ def college(u,b,g,t,r,z):
         for k in [-1,1]:
             f.box(r,w*.35*k,1,h,5.45,4.19,1.56,'stone2','roofDark')
             hvac(r,f.sub(w*.18*k,-.7),8,4,h+.06,3)
-    if b.name in ['南楼','北翼','北楼'] and w>50:
+    if b.name in ['南楼','北翼','北楼'] and w>50 and (STAGE<9 or not qun):
         fr=f.sub(0,-d/2-.3)
         porch(t,fr,min(10,w*.24),depth=3.2,h=4.14)
     if ying and STAGE<5:
@@ -230,6 +250,9 @@ def shop(u,b,g,t,r,z):
     if b.form=='clock':return clocktower(u,g,t,r,x,y,z)
     foundation(b,g,z)
     if b.form=='turret':
+        if STAGE>=9:
+            from signs9 import westtower
+            return westtower(f,w,d,h,g,t,r)
         f.box(g,0,0,0,w,d,h,'brick','stone')
         for i,(ff,L) in enumerate(front(x,y,w,d,0,z)):
             for j in [-1,1]:ff.box(g,j*(L/2-.31),-.19,0,.84,.58,h,'stone')
@@ -340,12 +363,17 @@ def clocktower(u,g,t,r,x,y,z):
                 for bot,w,h,m in [(.21,1.23,.18,'stone'),(.39,1.02,.61,'granite'),(.99,1.06,.09,'silver'),(1.07,.735,3.39,'limestone'),(4.45,.91,.19,'stone2'),(4.63,1.12,.14,'warm')]:
                     ft.box(g,0,0,bot,w,w,h,m)
                 for v in range(5):ft.box(t,0,0,1.62+v*.59,.749,.749,.025,'stone')
+    if STAGE>=9:
+        from signs9 import square_portico
+        square_portico(u,x,y,z)
+        return
     g.arcb(x,y,22.3,27.54,150,210,z+7.26,.66,'stone2')
     for a in [157,164,196,203]:g.cylinder(*polar(x,y,24,a),z,.38,7.33,'stone2')
 def unit_mesh(u):
     for b in u.blocks:
         g=Mesh();t=Mesh();r=Mesh();z=u.base+b.z
         k=b.form
+        if STAGE>=9 and k=="huiDoor":continue
         if STAGE>=4 and k in ['opengallery','dayroof','passhall','oculus','foyer','pergola2']:
             from civic import halls
             halls(u,b,g,t,r,z)
@@ -599,6 +627,7 @@ def typical(u,b,g,t,r,z):
             panelgrid(t,fr,0,-.093,.61,L-.31,h-1.13,max(2,int(L/1.63)),max(1,2*b.n),'sky')
             wallframe(g,fr,0,-.19,.03,L+.24,h,.37,.56,'stone2')
         elif b.form=='canteen':
+            if STAGE>=9 and u.key=='S5.03' and j==1:continue
             if STAGE>=5 and u.key=='S6.04' and j==3:continue
             for k in range(b.n):
                 glazing(t,fr,0,-.088,h*k/b.n+1.09,L-2.32,2.02,'glass2',max(4,int(L/1.82)),2,'silver',.093)
@@ -608,7 +637,9 @@ def typical(u,b,g,t,r,z):
             modular_windows(t,fr,L,0,h,b.n,grid=3.5,style='campus' if L>15 else 'utility')
             if j==0 and L>13:porch(t,fr,6.31,depth=1.57,h=3.76)
     if b.form=='canteen':
-        if STAGE>=5 and u.key=='S6.04':
+        if STAGE>=9 and u.key in ('S5.03','N1.03'):
+            pass  # 东门改用 P20_08 的非对称入口，北区主入口放在弧形外缘
+        elif STAGE>=5 and u.key=='S6.04':
             import living
             living.second(u,g,t,r,f,w,d,h)
         else:
@@ -632,6 +663,7 @@ def typical(u,b,g,t,r,z):
         panelgrid(t,f.sub(w/2,0,0,90),0,-.16,0,d-.12,h-2,6,3,'normal')
         glyph('萃庐 · 面向东入口','艺术学院',f.pt(w/2+.43,0,h-1.11),6.41,1.05,.095,'gold',*unitgroup(u),yaw=90,font='STKAITI.TTF')
 def stand(u,b,g,t,r,z):
+    if STAGE>=9:return  # 改由 stand9 分段实体安装
     x,y,w,d,a=b.ab;f=Frame(x,y,z,a)
     if b.form=='canopy':
         f.box(g,0,0,0,w,d,.52,'silver','metalBlue')

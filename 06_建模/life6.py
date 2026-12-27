@@ -109,7 +109,12 @@ def escalator(u,x,y,z,a,*,landing=None):
     for y0 in [-.19,-.79,-1.4,run+.336]:f.box(g,0,y0,bottom+.003 if y0<0 else top+.006,3.814,.013,.005,'扶梯沟槽')
     for i in range(31):f.box(g,(i-15)*.067,-.398,bottom+.006,.003,1.545,.003,'梳齿银灰')
     f.box(g,0,-.98,bottom+.003,.022,2.01,.009,'防擦带')
+    split=STAGE>=9 and landing is not None
+    tracks=[]
     for sign in [-1,1]:
+        if split:
+            t=Mesh()
+            tracks.append((t,'踏板梳齿与玻璃 · '+('右上行' if sign>0 else '左下行')))
         xc=.87*sign
         f.beam(g,(xc,-.076,bottom-.34),(xc,run+.094,top-.37),1.64,.632,'aluminum')
         for j in range(24):
@@ -171,11 +176,20 @@ def escalator(u,x,y,z,a,*,landing=None):
         ob=glyph('扶梯 │ 估计警示 '+ch,ch,f.pt(0,y0,1.006+y0*.515),.129,.129,.009,'警示红',c,pa,yaw=a,flat=True,font='msyhbd.ttc')
         ob.rotation_euler.x=.475
     suffix='中桥' if landing is not None else '西端' if a>0 else '东端'
-    for m,name in [(g,'桁架与衔接板'),(t,'踏板梳齿与玻璃'),(r,'四路扶手与机头'),(w,'警示与面板')]:
+    for m,name in [(g,'桁架与衔接板'),*(tracks if split else [(t,'踏板梳齿与玻璃')]),(r,'四路扶手与机头'),(w,'警示与面板')]:
         ob=m.finish('商街'+suffix+' │ '+name,c,pa,prop={'依据':'P24_16 · 双向扶梯','限制':'轴向、步数、机械构造与提示字样为估计'})
         if landing is not None:
             ob['依据']='U03 中桥及从广场先遇上行入口，P24_14–16 玻璃栏板与两路扶梯，I01 形态参照'
             ob['限制']='从新民广场一侧起步向西上到中桥。左右分工未核，级数、坡角和进深为估计。两端旧扶梯已撤。'
+            if split:
+                ob['依据']+='，U13 面向一食堂时右侧暂按上行'
+                ob['限制']='左右分工依使用者回忆，现场运行方向可能变化。级数、坡角及进深估放。'
+                if '踏板' in name:
+                    going_up='右上' in name
+                    ob['模型方向']='上行' if going_up else '下行'
+                    pair=[list(f.pt(.87,0,bottom)),list(f.pt(.87,run,top))] if going_up else [list(f.pt(-.87,run,top)),list(f.pt(-.87,0,bottom))]
+                    ob['入口坐标'],ob['出口坐标']=pair
+                    ob['观察方向']='从钟楼往一食堂，右手对应北侧一列'
             ob['扶梯组']='S7.01 · 中桥'
             ob['上口中心']=list(f.pt(0,run,top));ob['下口中心']=list(f.pt(0,0,bottom))
 

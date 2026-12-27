@@ -23,6 +23,8 @@ materials={};groups={};parents={};cache={};records=[];lights=[];cameras={}
 def mat(k):
     if type(k)!=str:return k
     if k in materials:return materials[k]
+    if STAGE>=9 and k not in palette and (len(k)!=6 or any(c not in '0123456789abcdefABCDEF' for c in k)):
+        raise KeyError('装配时未注册材质 '+k)
     col=rgbhex(palette.get(k,k if len(k)==6 else 'ff00ff'))
     m=bpy.data.materials.new(k+' · '+palette.get(k,k))
     m.diffuse_color=col;m.use_nodes=True

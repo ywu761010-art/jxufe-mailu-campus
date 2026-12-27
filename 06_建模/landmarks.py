@@ -26,7 +26,7 @@ def library(u):
             shell.cylinder(s*(4.2+j*4.9),60.33,z,.42 if j<2 else .79,9.94,'porcelain',20)
         shell.box(16.8*s,81.7,z+34.5,5.5,20,1.2,'concrete')
     panelgrid(fac,Frame(0,62.47,z),0,0,.18,33.95,9.38,19,4,'dark',4,'steel',.11)
-    for s in [-1,1]:
+    for s in ([] if STAGE>=9 else [-1,1]):
         glazing(fac,Frame(0,62.27,z),8.88*s,-.08,.23,3.2,3.25,'glass',2,2,'silver',.1)
         for v in [1,2]:fac.box(s*(7.7+v*.78),62.04,z+1.05,.09,.12,.87,'metal')
     # 七排办公外窗，边缘细窗，挑出的小方窗。按照片分列，背面简化。
@@ -92,9 +92,12 @@ def library(u):
             steps.box(s*4.43,y,z+h,1.38,3.13,.64,'hedge')
         stair(steps,Frame(s*12.2,54.4,z),6.1,6.2,0,1.18,8)
         steps.box(s*12.2,61.4,z,6.16,1.66,1.18,'marble')
-    for i in range(2):
+    for i in range(0 if STAGE>=9 else 2):
         glazing(fac,Frame(0,62.2,z),0,-i*.14,4.56,7.6,4.36,'glass5',4,2,'metal',.11)
-    for s in [-1,1]:fac.box(s*.19,61.89,z+5.41,.08,.08,1.39,'gold')
+    if STAGE>=9:
+        import facade9
+        facade9.atrium(u)
+    for s in ([] if STAGE>=9 else [-1,1]):fac.box(s*.19,61.89,z+5.41,.08,.08,1.39,'gold')
     steps.box(0,45.9,z,24,3.45,.19,'marble')
     asset(u,'01 中央九层与双门架',shell,.073);asset(u,'02 南窗格 · 横肋 · 幕墙',fac)
     asset(u,'03 天窗 · 屋架 · 设备',cap,.024);asset(u,'04 入口三股台阶',steps,.04);asset(u,'05 入口扶手',rails)

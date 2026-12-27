@@ -1,5 +1,5 @@
-"""从已重开核验的 v08 原件离线导出浏览用副本。使用原始网格，不求值倒角，不复制实景照片。
-Blender 4.5 后台打开 v08 后运行。本脚本不会修改或保存当前 .blend。
+"""从已重开核验的 v08 / v09 原件离线导出浏览用副本。使用原始网格，不求值倒角，不复制实景照片。
+Blender 4.5 后台打开相应版本后运行。本脚本不会修改或保存当前 .blend。
 """
 import bpy,numpy as np
 from pathlib import Path
@@ -7,7 +7,8 @@ import math,re,json,hashlib,base64,gzip,io,collections,sys,csv,time
 root=Path(__file__).resolve().parents[1]
 def read(name):return json.loads((root/name).read_text('utf8'))
 def compact(data):return json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)
-check=read('05_核对/重开检查_v08.json')
+ver='v09' if ' · 09 ' in bpy.context.scene.name else 'v08'
+check=read('05_核对/重开检查_'+ver+'.json')
 assert check['pass'] and Path(bpy.data.filepath).resolve()==(root/check['path']).resolve()
 assert hashlib.sha256((root/check['path']).read_bytes()).hexdigest()==check['sha256']
 dest=root/'07_三维'
@@ -16,7 +17,11 @@ sc=bpy.context.scene
 start=time.time()
 index=read('06_建模/数据/导览数据.json')
 basis={v['id']:v for v in index['records'] if isinstance(v['xy'][0],(float,int)) and isinstance(v['xy'][1],(float,int))}
+if ver=='v09':
+    basis['SB13']=dict(basis['TB01'],id='SB13',xy=[-145.42,-145.54],z=4.8)
 def lookup(ob):
+    if ver=='v09' and ob.name.startswith(('SB13','R39 ','MDC','MDW')):
+        return 'SB13' if ob.name.startswith('SB13') else 'R39' if ob.name.startswith('R39 ') else 'S1.P1'
     if ob.parent and ob.parent.get('编号') in basis:return ob.parent['编号']
     for n in [ob.name]+[x.name for x in ob.users_collection]:
         prefix=re.split('[ │·]',n)[0]
@@ -29,7 +34,7 @@ def lookup(ob):
         ('和庐字圃','S6.01'),('天窗','S1.02'),('中庭 │','S1.02'),('南门 │','S1.01')]:
         if term in ob.name:return key
     return ''
-with (root/'06_建模/数据/树点_v08.csv').open(encoding='utf-8-sig')as f:
+with (root/f'06_建模/数据/树点_{ver}.csv').open(encoding='utf-8-sig')as f:
     trees={r['对象名']for r in csv.DictReader(f)}
 def gamma(x):return max(0,min(255,round(255*(12.92*x if x<.0031308 else 1.055*x**(1/2.4)-.055))))
 palette=[];mats={}
@@ -73,7 +78,7 @@ for o in sc.objects:
             extents[key][1]=np.maximum(extents[key][1],w.max(0))
     allObjects.append(o.name)
 print('BROWSER_SOURCE',len(allObjects),len(objlist),len(named),len(trees),nTree,nGrove,flush=True)
-assert len(allObjects)==check['meshObjects'] and nTree==3389
+assert len(allObjects)==check['meshObjects'] and nTree==len(trees)
 def fetch(b,n,typ,prop):
     a=np.empty(len(b)*n,dtype=typ)
     b.foreach_get(prop,a)
@@ -132,14 +137,14 @@ for i,(name,items)in enumerate(objlist.items()):
     payload.append(info)
     if i%160==0:print('BROWSER_PART',i,'MB',round(binout.tell()/1e6,1),flush=True)
 # 读精修台账而非重新生成。位置沿用 Blender 建模基准。
-with (root/'05_核对/v08/07_分项台账.csv').open(encoding='utf-8-sig') as f:updated={r['编号']:r for r in csv.DictReader(f)}
+with (root/f'05_核对/{ver}/07_分项台账.csv').open(encoding='utf-8-sig') as f:updated={r['编号']:r for r in csv.DictReader(f)}
 targets={}
 for key,a in basis.items():
     row=updated[key]
-    z=a['z']
+    z=float(row['基底或点位地表相对Z米']) if row['基底或点位地表相对Z米'] else a['z']
     if not isinstance(z,(int,float)):z=5.0
     views=row['建议镜号'].split()
-    targets[key]=dict(x=a['xy'][0],y=a['xy'][1],z=z,
+    targets[key]=dict(x=float(row['局部X米']),y=float(row['局部Y米']),z=z,
         title=row['名称'],zone=a['zone'],region=a['region'],kind=a['kind'],views=views,
         status=row['证据限度'],note=row['未核与待完成'],done=row['已建或已记录'],
         bounds=extents[key].round(3).tolist() if key in extents else None,count=named.get(key,0))
@@ -150,7 +155,14 @@ signs=sorted([[int(o['序位估计']),o['生肖'],*[round(t,5)for t in o.matrix_
 assert len(signs)==12
 stair=next(o for o in sc.objects if '扶梯组' in o)
 landing={k:[round(t,4)for t in stair[k]] for k in ('上口中心','下口中心')}
-meta={'tag':'v08','bronzeSlot':bronze,'signs':signs,'stair':landing,'sha':check['sha256'],'colors':palette,'levels':levels.tolist(),'meshes':payload,'features':targets,'groups':len(named),'trees':nTree,'grove':nGrove,'instances':len(allObjects),'bytes':binout.tell(),'bounds':check['bounds']}
+meta={'tag':ver,'bronzeSlot':bronze,'signs':signs,'stair':landing,'sha':check['sha256'],'colors':palette,'levels':levels.tolist(),'meshes':payload,'features':targets,'groups':len(named),'trees':nTree,'grove':nGrove,'instances':len(allObjects),'bytes':binout.tell(),'bounds':check['bounds']}
+if ver=='v09':
+    with (root/'05_核对/v09/店招定位.csv').open(encoding='utf-8-sig')as f:panels=list(csv.DictReader(f))
+    meta['shops']=[dict(id=r['牌号'],title=r['可读内容'],read=r['识读'],level=r['层位'],face=r['立面'],ref=r['资料ID'],note=r['说明'],
+        xy=[float(r[k])for k in ('中心X','中心Y','中心Z')],w=float(r['牌宽']),h=float(r['牌高']),angle=float(r['朝向角'])) for r in panels]
+    assert len(meta['shops'])==84 and all(targets[q]['count']>0 for q in ['S7.01','S7.02','SB13','R39','S4.04','S1.P1','S1.P2','S7.T1'])
+    meta['stair']['上行侧']='暂按面向一食堂右侧上行'
+    for key in targets:targets[key]['sources']=updated[key]['资料ID']
 # 本地 HTML 无需服务端。分段 gzip 数据只能解出顶点、索引和元数据，不执行解压后的内容。
 encoded=jsonb=compact(meta).encode('utf8')
 blob=len(jsonb).to_bytes(4,'little')+jsonb
@@ -160,11 +172,11 @@ zipped=gzip.compress(data,compresslevel=5,mtime=0)
 chunks=[base64.b64encode(zipped[j:j+589824]).decode('ascii')for j in range(0,len(zipped),589824)]
 out=dest/'校区数据.js'
 with out.open('w',encoding='utf-8',newline='\n')as w:
-    w.write('/* 江西财经大学 · 麦庐园 v08 | 几何来自离线主工程 | 地理数据 © OpenStreetMap contributors，ODbL 1.0 */\nwindow.MAILU_PACK=[\n')
+    w.write('/* 江西财经大学 · 麦庐园 '+ver+' | 几何来自离线主工程 | 地理数据 © OpenStreetMap contributors，ODbL 1.0 */\nwindow.MAILU_PACK=[\n')
     w.write(',\n'.join(json.dumps(k)for k in chunks))
     w.write('\n];\n')
 assert gzip.decompress(b''.join(base64.b64decode(k,validate=True)for k in chunks))==data
 assert out.stat().st_size<95*1024*1024
-result=dict(版本='v08',网页材质数=len(palette),扶梯位置=landing,十二生肖=signs,主工程=check['path'],原件SHA256=check['sha256'],浏览数据SHA256=hashlib.sha256(out.read_bytes()).hexdigest(),数据文件字节=out.stat().st_size,未压缩几何字节=binout.tell(),网格数=len(payload),原始几何对象=len(allObjects),默认层=len(ids[0]),早期照片层=len(ids[1]),基础三角形=nIndex,实例三角形总数=nTris,基础顶点=nVert,零面积或量化后退化三角形=nDropped,网格局部顶点最大量化位移米=round(maxError,6),可定位项目=len(targets),可直选号=len(named),树木=nTree,隐去山顶遮挡时涉及对象=nGrove,各项可直选号=named,说明='原件两层共享网格。浏览副本为无倒角基础三角网，按画幅与视距简化，材质为近似色卡，不含贴图或参考照片。局部量化位移是编码误差，不能代表实地精度。')
-(root/'05_核对/v08/三维浏览数据.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')
+result=dict(版本=ver,网页材质数=len(palette),扶梯位置=landing,十二生肖=signs,主工程=check['path'],原件SHA256=check['sha256'],浏览数据SHA256=hashlib.sha256(out.read_bytes()).hexdigest(),数据文件字节=out.stat().st_size,未压缩几何字节=binout.tell(),网格数=len(payload),原始几何对象=len(allObjects),默认层=len(ids[0]),早期照片层=len(ids[1]),基础三角形=nIndex,实例三角形总数=nTris,基础顶点=nVert,零面积或量化后退化三角形=nDropped,网格局部顶点最大量化位移米=round(maxError,6),可定位项目=len(targets),可直选号=len(named),树木=nTree,隐去山顶遮挡时涉及对象=nGrove,各项可直选号=named,说明='原件两层共享网格。浏览副本为无倒角基础三角网，按画幅与视距简化，材质为近似色卡，不含贴图或参考照片。局部量化位移是编码误差，不能代表实地精度。')
+(root/f'05_核对/{ver}/三维浏览数据.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')
 print('BROWSER_OK',len(payload),nTris,len(targets),out.stat().st_size,round(time.time()-start,2),flush=True)

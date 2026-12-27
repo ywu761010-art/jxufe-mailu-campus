@@ -122,6 +122,9 @@ def athletics_extra():
         if i:
             pt=polar(250.2,-57.4,1.99,a-21.21)
             for zz in [0.44,2.61,4.32]:g.rod((*pt,z+zz),(u,v,z+zz),.022,'wiregreen',5)
+    if STAGE>=9:
+        g.finish('独立足球场 │ 跳远及投掷示意',group('S4','04 田径与足球'),prop={'口径':'A20 仅支持两种设施存在，具体方位、器材和尺寸估计。'})
+        return
     # 水泥看台平台口、分段栏杆及中央遮棚下立柱
     for j in range(3):
         y=210+(j-1)*23.31

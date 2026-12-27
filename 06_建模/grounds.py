@@ -38,6 +38,11 @@ def okay(x,y,ignore=()):
     return True
 def margins():
     for u in units.values():
+        if STAGE>=9 and u.key=='S4.04':
+            # 保持全校树点取样次序，新增的南北阶座占位在 streets9.update_trees 中统一扣除。
+            avoid(rect(173.08,210,8.66,80),2.68,'楼')
+            avoid(rect(172.97,210,12.05,35.1),2.68,'楼')
+            continue
         for b in u.blocks:avoid(b.poly,2.68 if b.form!='bridge' else 1.4,'楼')
     for p,w,k,i in roads.values():avoidway(p,w+(1.33 if k=='path' else 3.4))
     for name,x,y,w,d,a,n,m in sports:avoid(rect(x,y,w,d,a),1.24,'球')
@@ -89,7 +94,11 @@ def passages():
     way('S2',[(-300,-65),(-267,-62),(-234,-58)],5.9)
     way('S2',[(-216,-36),(-214,-23),(-212,-5)],4.7)
     way('S2',[(-184,-56),(-164,-56)],7.66)
-    for i in range(3):bed(beds['S2'],-263+14*i,-188,4.94,10.3,5.22,.67,'hedge')
+    if STAGE>=9:
+        # P20_14 f68–101 是通到门厅前的铺地，红叶灌木和棕榈靠北翼一侧，入口不横设绿篱
+        for i in range(3):bed(beds['S2'],-270+4.91*i,-180.998,4.938,4.214,1.452,.49,('bush','wine','bush')[i])
+    else:
+        for i in range(3):bed(beds['S2'],-263+14*i,-188,4.94,10.3,5.22,.67,'hedge')
     # 东侧学院
     way('S3',[(160,-211),(184,-211),(195,-210)],7.6)
     way('S3',[(163,-176),(231,-176),(253,-168)],4.9)

@@ -29,7 +29,14 @@ body.wide .layout{grid-template-columns:1fr}body.wide #panel{display:none}
 @media(max-width:360px){.tools button{padding:6px 4px;font-size:11px}#readout{display:none}}
 @media(prefers-reduced-motion:reduce){svg,button{transition:none!important}}
 .pin.zoo{border-radius:24px;padding:3px 6px;font-size:12px;color:#fff;background:#795235;box-shadow:0 2px 6px #30230833}
+.zodiacList{margin-top:13px}.zodiacList summary{cursor:pointer;color:var(--jade);font-size:13px;font-weight:600}
+.zodiacList div{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:9px 0 4px}
+.zodiacList div button{font-weight:600;border:1px solid #d8ded7;background:#faf9f2;color:#6c422e;min-height:34px;border-radius:5px}
+.zodiacList div button:hover,.zodiacList div button[aria-pressed=true]{background:var(--jade);color:white}
 .pin.zoo:after{border-top-color:#795235}
+.zodiac-link{position:absolute;display:block;pointer-events:none;background:#fefcf1;box-shadow:0 0 2px #442e26;transform-origin:0 50%;height:1.5px}
+.pin.zoo.linked{padding:0;transform:translate(-50%,-50%);width:25px;height:25px;line-height:23px;text-align:center;box-shadow:0 0 0 1px #fff8e9,0 1px 6px #38231554}
+.pin.zoo.linked:after{display:none}
 .pin.zoo:hover,.pin.zoo:hover:after{background:var(--jade);border-top-color:var(--jade)}
 #links button.on{background:#155946;color:white}
 @media(min-width:981px) and (max-width:1310px){
@@ -56,3 +63,12 @@ body.wide .layout{grid-template-columns:1fr}body.wide #panel{display:none}
  header{padding-inline:6px}.tools button{font-size:11px;padding-inline:2px}
 }
 
+
+#fieldNav{display:flex;gap:8px;align-items:center;margin:0 18px 4px}
+#fieldNav select{font:inherit;font-size:13px;font-weight:600;padding:9px 7px;border-radius:6px;color:#135442;background:#edf5ef;border:1px solid #c9dbd0;flex:1;min-width:0;max-width:100%;text-overflow:ellipsis;cursor:pointer}
+#fieldNav a{font-size:13px;font-weight:650;text-decoration:none;white-space:nowrap;color:#135442}
+.sourceLine,.cutstate{display:block;color:#6c6444;font-size:12px;line-height:1.62;padding:6px 0 0}
+.rowGrid{margin-top:14px}.rowGrid summary{font-size:13px;color:#466456;padding:7px 0;cursor:pointer}
+.rowGrid button{display:flex;align-items:center;background:transparent;color:#2c4138;width:100%;border:0;border-top:1px solid #dde6df;text-align:left;gap:9px;font:inherit;font-size:13px;line-height:1.5;padding:9px 6px;cursor:pointer}
+.rowGrid button i{font:11px Consolas,monospace;min-width:52px;color:#647469}.rowGrid button:hover,.rowGrid button.picked{background:#e1eee6;color:#124431}
+@media(max-width:800px){#fieldNav{margin-inline:16px}#panelHead{padding-bottom:9px}#fieldNav select{font-size:14px}}

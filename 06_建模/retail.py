@@ -18,7 +18,13 @@ def shops(u,b,g,t,r,z):
     # 面向内街的二层悬挑和深色腰线
     south=y<298;inside=f.sub(0,(-1 if not south else 1)*d/2,0,180 if south else 0)
     external=f.sub(0,(-1 if south else 1)*d/2,0,0 if south else 180)
-    g.box(x,y,z+.12,w,d,h-.08,'shopB',top='roofDark')
+    if STAGE>=9:
+        # 改为约 2.7 m 的橱窗进深。两端固定立面挡住剖切线。
+        inside.box(g,0,(d+2.71)/2,.12,w,d-2.71,h-.08,'shopB','roofDark')
+        inside.box(g,0,1.322,h-.41,w,2.798,.453,'shopB','roofDark')
+        inside.box(g,0,1.33,4.09,w,2.84,.421,'shopB','shopTile')
+        for s in (-1,1):inside.box(g,s*(w*.5-.061),1.321,.21,.128,2.809,h-.26,'shopB')
+    else:g.box(x,y,z+.12,w,d,h-.08,'shopB',top='roofDark')
     g.box(x,y,z+.12,w+.22,d+.29,.24,'concrete')
     for side in [-1,1]:
         ff=f.sub(w*.5*side,0,0,90*side)
@@ -41,8 +47,8 @@ def shops(u,b,g,t,r,z):
     ff=inside
     if b.name.startswith(('D','C')):ff.box(g,0,-1.4,h-.07,w+1.1,3.7,.49,'shopB')
     ff.box(g,0,-1.51,.11,w+.35,3.11,.231,'shopTile')
-    ff.box(g,0,-1.49,4.05,w+.51,3.1,.48,'shopB','shopTile')
-    ff.box(g,0,-1.15,8.19,w+.72,3.43,.98,'shopB')
+    ff.box(g,0,-1.49,4.339 if STAGE>=9 else 4.05,w+.51,3.1,.191 if STAGE>=9 else .48,'shopB','shopTile')
+    ff.box(g,0,-1.15,8.584 if STAGE>=9 else 8.19,w+.72,3.43,.589 if STAGE>=9 else .98,'shopB')
     for hh,clr in [(3.36,'shopB'),(4.26,'shopB'),(4.39,'shopStrip'),(8.72,'shopTrim'),(9.11,'shopTrim')]:
         ff.box(t,0,-3.02,hh,w+.68,.128,.094,clr)
     if STAGE>=7:
@@ -50,6 +56,9 @@ def shops(u,b,g,t,r,z):
         shop_roof(ff,w,r,b.name)
     else:gr(t,ff,0,-2.99,4.51,w)
     count=round(w/6.12);step=w/count
+    if STAGE>=9:
+        from signs9 import western
+        western(u,b,ff,w,count)
     for k in range(count):
         xx=(k+.5)*step-w/2
         for j in range(2):
@@ -60,6 +69,10 @@ def shops(u,b,g,t,r,z):
                 glazing(t,ff,xx,-.145,el+.046,step-.39,3.19,['glass2','shopGlass','glass5'][(k+j)%3],4,2,'bronze',.097)
                 ff.box(t,xx+.18,-.268,el+.57,.061,.134,1.33,'silver')
                 ff.box(t,xx-.18,-.268,el+.57,.061,.134,1.33,'silver')
+            if STAGE>=9:
+                ff.box(t,xx,-1.68 if j==0 else -.44,el+3.88,step-.09,2.92 if j==0 else .89,.13,'shopCeil')
+                ff.box(t,xx,-1.47 if j==0 else -.6,el+3.79,step*.81,.15,.08,'led')
+                continue
             y0=-3.11 if j==0 else (-1.51 if STAGE>=7 else -1.1)
             sign=['shopCherry','red','board','shopDark','brick','cream','warm','shopB','orange','glass2'][(k+j*4+int(abs(x)))%10]
             ff.box(t,xx,y0+.052,el+3.04,step-.088,.25,.98,sign)

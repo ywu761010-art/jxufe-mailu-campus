@@ -74,7 +74,10 @@ def zhishan():
             x,y=polar(0,cy,25.66,a)
             bush.arcb(0,cy,21.7,29.3,a-9.42,a+9.42,z+.227,.18,'stone2')
             bush.arcb(0,cy,21.88,29.1,a-9.14,a+9.14,z+.4,.17,'grass')
-            glyph('至善 · '+ch,ch,(x,y,z+1.07),6.34,5.68,1.04,'bush',c,yaw=a-90+(180 if STAGE>=5 and k==0 else 0),flat=True,font='msyhbd.ttc')
+            letter=glyph('至善 · '+ch,ch,(x,y,z+1.07),6.34,5.68,1.04,'bush',c,yaw=a-90+(180 if 5<=STAGE<9 and k==0 else 0),flat=True,font='msyhbd.ttc')
+            if STAGE>=9:
+                from hedge9 import label_detail
+                label_detail(letter,k,j,a,c)
     for j in range(12):
         a=j*30+15
         fr=Frame(0,cy,z,a-90)
@@ -86,6 +89,7 @@ def zhishan():
                         u=2.77*l
                         if (j in [2,8] and l==1) or (j in [3,9] and l==-1):continue
                         uu,vv=fr.xy(u,36.39+4.12*k)
+                        if STAGE>=9 and j in (2,3):uu,vv=(12.36+1.41*k)*(1 if j==2 else -1),45.65+4.05*k
                         bed(bush,uu,vv,z+.226,2.73,2.72,.66,'bush',a-90)
                         continue
                     u=(2.83 if j in (0,5,6,11) else 3.02)*l
@@ -104,6 +108,7 @@ def zhishan():
                     x,y=fr.xy(l*2.3,v)
                     bed(bush,x,y,z+.22,3.1,2.33,.6,'lime',a-90)
     for i in [-1,1]:
+        if STAGE>=9 and i>0:continue  # 校核正阶穿插，移除压在中轴踏步上的两块篱
         bed(bush,0,cy+i*36.7,z+.224,3.31 if STAGE>=5 else 5.05,2.61,.65,'hedge' if STAGE<5 else 'wine')
         palette['红梢篱']='615030'
         bed(bush,0,cy+i*41.1,z+.223,3.31 if STAGE>=5 else 5.05,2.83,.8,'红梢篱' if STAGE>=5 and i<0 else 'wine')
@@ -315,7 +320,7 @@ def entrance():
             if STAGE>=4:continue
             yard.box(s*(3+j*2.2),-348.29,.23,.54,.33,.33,'steel')
             yard.box(s*(3+j*2.2),-348.3,.56,.53,.32,.064,'led')
-        for j in range(9):
+        for j in range(9 if STAGE<9 else 0):
             yard.cylinder(s*(.91+j*1.36),-311,.26,.16,.75,'granite',12,.15)
             yard.cylinder(s*(.91+j*1.36),-311,.82,.165,.063,'gold',12)
         for i in range(4):

@@ -44,7 +44,11 @@ def tree_model(kind,num,fidelity=0):
                     cross=Vector((-sin(a1),cos(a1),leaf_rng.uniform(-.33,.33)))*L*.336
                     mid=base+tip*.49
                     p,p1,p2,p3=base,mid+cross,base+tip,mid-cross
-                    g.plane([tuple(obj) for obj in (p,p1,p2,p3)],col(k+leaf_rng.choice([-1,0,0,1,1])))
+                    if STAGE>=9 and kind=='银杏':
+                        fan=(base,base+tip*.65+cross*1.28,base+tip*.914+cross,base+tip+cross*.26,base+tip*.807,base+tip-cross*.23,base+tip*.914-cross,base+tip*.65-cross*1.291)
+                        g.plane([tuple(obj) for obj in fan],col(k+leaf_rng.choice([-1,0,0,1,1])))
+                    else:
+                        g.plane([tuple(obj) for obj in (p,p1,p2,p3)],col(k+leaf_rng.choice([-1,0,0,1,1])))
             else:
                 g.plane([tuple(v-u*.632),tuple(v+w*.77),tuple(v+u*.632),tuple(v-w*.595)],col(k+pick([0,0,1,-1])))
     if kind=='棕榈':
@@ -102,6 +106,11 @@ def tree_model(kind,num,fidelity=0):
     mesh=buildmesh(name,g.v,g.f,g.mi,list(g.keys),g.sm);models[(kind,num,fidelity)]=mesh
     return mesh
 def plant(zone,x,y,h=9,kind='香樟',z=None,aspect=1,sep=2.65,cat='05 乔木'):
+    if STAGE>=9 and abs(x-1.5)<13.44 and (382<y<401 or 421<y<443.5):
+        # 6、7 号门只清出已有示意树与进出通道重叠的窄带。保持其余树的随机序列。
+        R.randrange(10 if kind=='香樟' else 3)
+        for _ in range(5):R.random()
+        return
     if STAGE>=5 and 111<y<118 and abs(x)<9:
         # C11_09 北门中间可见整幅玻璃，停放区两侧保留树木。
         R.randrange(10 if kind=='香樟' else 3)
@@ -128,6 +137,8 @@ def plant(zone,x,y,h=9,kind='香樟',z=None,aspect=1,sep=2.65,cat='05 乔木'):
     name=zone+' · '+kind+' '+str(counts[zone,kind]).zfill(3)
     mesh=tree_model(kind,num)
     o=locate(bpy.data.objects.new(name,mesh),group(zone,cat),(x,y,surface_h(x,y)-.09 if z is None else z))
+    # 商业街西口一株示意树的枝端贴到 E 排上层，保留树干位置，略收树冠。
+    if STAGE>=9 and zone=='S7' and abs(x+154.59)<.05 and abs(y-288.87)<.05:aspect*=.73
     scale=h/10
     o.scale=(scale*aspect*R.uniform(.85,1.05),scale*aspect*R.uniform(.91,1.11),scale)
     o.rotation_euler=(R.uniform(-.042,.042),R.uniform(-.042,.042),R.uniform(-pi,pi))

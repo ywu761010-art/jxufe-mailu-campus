@@ -12,5 +12,8 @@ def run():
         if STAGE>=4:
             import improvements
             improvements.run()
+    if STAGE>=9:
+        import streets9
+        streets9.update_trees()
     trees.export_plants()
-    releasefonts()
+    if STAGE<9:releasefonts()

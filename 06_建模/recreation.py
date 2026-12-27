@@ -1,12 +1,12 @@
 """体育场地采用常用比赛净尺寸作为比例约束。非场馆认证数据。"""
 from modules import *
 from axis import light
-def line_rect(g,f,x,y,w,d,z,m='line',s=.097):
+def line_rect(g,f,x,y,w,d,z,m='line',s=.097,h=.018):
     for sign in [-1,1]:
-        f.box(g,x+sign*w*.5,y,z,s,d+s,.018,m)
-        f.box(g,x,y+sign*d*.5,z,w,s,.018,m)
-def circleline(g,f,x,y,r,z,a=0,b=360,s=.094,m='line'):
-    g.arcb(*f.xy(x,y),r-s/2,r+s/2,a+f.a,b+f.a,f.z+z,.022,m,max(12,round((b-a)/5)))
+        f.box(g,x+sign*w*.5,y,z,s,d+s,h,m)
+        f.box(g,x,y+sign*d*.5,z,w,s,h,m)
+def circleline(g,f,x,y,r,z,a=0,b=360,s=.094,m='line',h=.022):
+    g.arcb(*f.xy(x,y),r-s/2,r+s/2,a+f.a,b+f.a,f.z+z,h,m,max(12,round((b-a)/5)))
 def fence(g,fr,L,h=3.8,spacing=3.21,col='wiregreen',wire=True):
     n=round(L/spacing)
     for j in range(n+1):
@@ -107,47 +107,107 @@ def goal(t,fr):
 def soccer(g,t,x,y,w,d,z):
     f=Frame(x,y,z)
     for j in range(14):f.box(g,0,-d/2+(j+.5)*d/14,0,w,d/14+.004,.046,'pitch' if j%2 else 'pitch2')
-    line_rect(t,f,0,0,w,d,.059,s=.163)
-    f.box(t,0,0,.065,w,.145,.021,'line')
-    circleline(t,f,0,0,9.15,.073,s=.152)
-    f.cyl(t,0,0,.076,.238,.024,'line',14)
+    if STAGE>=9:
+        line_rect(t,f,0,0,w,d,.0469,s=.114,h=.0022)
+        f.box(t,0,0,.047,w,.106,.0023,'line')
+        circleline(t,f,0,0,9.15,.0472,s=.113,h=.0023)
+        f.cyl(t,0,0,.0474,.18,.0024,'line',18)
+    else:
+        line_rect(t,f,0,0,w,d,.059,s=.163)
+        f.box(t,0,0,.065,w,.145,.021,'line')
+        circleline(t,f,0,0,9.15,.073,s=.152)
+        f.cyl(t,0,0,.076,.238,.024,'line',14)
     for a in [0,180]:
         fr=f.sub(0,d/2 if a==0 else -d/2,0,a)
         goal(t,fr)
         for wid,dep in [(18.32,5.5),(40.32,16.5)]:
-            line_rect(t,fr,0,-dep*.5,wid,dep,.064,s=.145)
-        circleline(t,fr,0,-11,9.15,.069,217,323,.149)
-        fr.cyl(t,0,-11,.063,.195,.024,'line',14)
+            if STAGE>=9:line_rect(t,fr,0,-dep*.5,wid,dep,.047,s=.106,h=.0022)
+            else:line_rect(t,fr,0,-dep*.5,wid,dep,.064,s=.145)
+        if STAGE>=9:
+            circleline(t,fr,0,-11,9.15,.0473,217,323,.105,h=.0025)
+            fr.cyl(t,0,-11,.0474,.159,.0025,'line',16)
+        else:
+            circleline(t,fr,0,-11,9.15,.069,217,323,.149)
+            fr.cyl(t,0,-11,.063,.195,.024,'line',14)
         for k in [-1,1]:
-            circleline(t,fr,w/2*k,0,1,.071,180 if k>0 else 270,270 if k>0 else 360,.125)
-            fr.cyl(t,w/2*k,0,.073,.043,1.6,'line',8)
+            if STAGE>=9:circleline(t,fr,w/2*k,0,1,.0472,180 if k>0 else 270,270 if k>0 else 360,.099,h=.0023)
+            else:circleline(t,fr,w/2*k,0,1,.071,180 if k>0 else 270,270 if k>0 else 360,.125)
+            fr.cyl(t,w/2*k,0,.046 if STAGE>=9 else .073,.043,1.6,'line',8)
             fr.box(t,w/2*k+.19,0,1.27,.43,.054,.37,'orange')
+def track_marks9(g,t,x,y,z):
+    # S4.T 直段面 +0.1768，弯道面 +0.176。薄漆线与底面相差不超过毫米级。
+    # 与 v08 共用 8 道参考尺寸。标位按常见形式估排，非这块场地的放样数据。
+    g.box(x-42.29,y-3,z+.135,11.48,129,.0418,'running')
+    straight=84.39
+    for i in range(9):
+        r=36.5+i*1.22
+        # 向西侧延长段采用一条连续直线，取消原来两层重复的道线。
+        t.box(x-r,y-3,z+.1772,.053,129,.0022,'line')
+        t.box(x+r,y,z+.1764,.053,straight,.0022,'line')
+        for k in (-1,1):
+            # 内圈绿地略高。仅把边界设为低沿，其他分道线全部贴地。
+            a,b=(0,180) if k==1 else (180,360)
+            t.arcb(x,y+k*straight*.5,r-.0265,r+.0265,a,b,z+.1774,.0023,'line',167)
+        if i==0:
+            t.arcb(x,y+straight*.5,r-.038,r+.022,0,180,z+.177,.016,'line',167)
+            t.arcb(x,y-straight*.5,r-.038,r+.022,180,360,z+.177,.016,'line',167)
+            for k in (-1,1):t.box(x+k*r,y,z+.177,.058,straight,.016,'line')
+        if i<8:
+            a=180-i*1.22*360/(r+.6)
+            f=Frame(*polar(x,y+42.195,r+.61,a),z,a-90)
+            f.box(t,0,0,.178,.065,1.22,.002,'line')
+            for p0 in (y-55,y-42.195,y+42.195):
+                for side in (-1,1):
+                    t.box(x-r-.61+side*.402,p0-.372,z+.1774,.166,.039,.0024,'line')
+            for side in (-1,1):
+                # P21_23 可见的分道短标，位置按直弯道交接处估放。
+                t.box(x-r-.61+side*.336,y+49.83,z+.1775,.209,.045,.0025,'line')
+    for p0 in (y-55,y-42.195,y+42.195):
+        t.box(x-41.38,p0,z+.1777,9.813,.059,.0024,'white')
+    t.box(x+41.38,y-42.195,z+.1777,9.81,.067,.0022,'white')
+    for k in (-1,1):
+        g.arcb(x,y+k*42.195,4,35.88,15 if k>0 else 195,165 if k>0 else 345,z+.187,.008,'running',97)
+    # 看台基部到跑道之间连续铺装。铺装及分段排水槽样式为估建。
+    for s,end in ((-1,58),(1,54)):
+        span=end-15.9
+        g.box(175.77,210+s*(15.9+span/2),z+.019,2.52,span,.182,'pitch3')
+        for k in range(int(span*1.38)):
+            v=210+s*(16.01+(k+.5)*.717)
+            t.box(174.736,v,z+.201,.175,.701,.014,'silver')
+            for j in range(5):t.box(174.736,v+(j-2)*.13,z+.215,.132,.02,.004,'slate')
 def athletics():
+    if STAGE>=9:palette['running']='b74142'
     c=group('S4','04 田径与足球')
     x,y=track;z=height(x,y)
     g=Mesh();t=Mesh();h=Mesh();p=Mesh()
     g.box(x+2,y,z-.15,101,181,.24,'pitch3')
     g.prism(capsule(x,y,47.85,84.39,72),z+.04,.136,'running')
-    g.prism(capsule(x,y,36.5,84.39,72),z+.16,.075,'pitch3')
-    # 外加直道延长段
-    g.box(x-42.29,y-3,z+.135,11.48,129,.034,'running')
-    for i in range(9):
-        r0=36.5+i*1.22
-        for k in [-1,1]:
-            t.box(x+k*r0,y,z+.249,.092,84.39,.018,'line')
-            t.arcb(x,y+k*42.195,r0-.045,r0+.045,0 if k==1 else 180,180 if k==1 else 360,z+.25,.016,'line',80)
-        t.box(x-r0,y-3,z+.197,.08,129,.018,'line')
-        if i<8:
-            a=180-i*1.22*360/(r0+.6)
-            f=Frame(*polar(x,y+42.195,r0+.61,a),z,a-90)
-            f.box(t,0,0,.253,.138,1.22,.026,'line')
-    for p0 in [y-55,y-42.2,y+42.2]:t.box(x-41.38,p0,z+.26,9.85,.125,.028,'white')
-    t.box(x+41.38,y-42.2,z+.26,9.85,.142,.024,'white')
-    g.arcb(x,y+42.195,4,35.88,15,165,z+.221,.017,'running',65)
-    g.arcb(x,y-42.195,4,35.88,195,345,z+.222,.017,'running',65)
-    soccer(p,t,x,y,66,104,z+.266)
+    g.prism(capsule(x,y,36.48 if STAGE>=9 else 36.5,84.39,144 if STAGE>=9 else 72),z+.16,.029 if STAGE>=9 else .075,'pitch3')
+    if STAGE>=9:
+        track_marks9(g,t,x,y,z)
+    else:
+        # 外加直道延长段
+        g.box(x-42.29,y-3,z+.135,11.48,129,.034,'running')
+        for i in range(9):
+            r0=36.5+i*1.22
+            for k in [-1,1]:
+                t.box(x+k*r0,y,z+.249,.092,84.39,.018,'line')
+                t.arcb(x,y+k*42.195,r0-.045,r0+.045,0 if k==1 else 180,180 if k==1 else 360,z+.25,.016,'line',80)
+            t.box(x-r0,y-3,z+.197,.08,129,.018,'line')
+            if i<8:
+                a=180-i*1.22*360/(r0+.6)
+                f=Frame(*polar(x,y+42.195,r0+.61,a),z,a-90)
+                f.box(t,0,0,.253,.138,1.22,.026,'line')
+        for p0 in [y-55,y-42.2,y+42.2]:t.box(x-41.38,p0,z+.26,9.85,.125,.028,'white')
+        t.box(x+41.38,y-42.2,z+.26,9.85,.142,.024,'white')
+        g.arcb(x,y+42.195,4,35.88,15,165,z+.221,.017,'running',65)
+        g.arcb(x,y-42.195,4,35.88,195,345,z+.222,.017,'running',65)
+    soccer(p,t,x,y,66,104,z+(.161 if STAGE>=9 else .266))
     for s in [-1,1]:
-        for j in range(4):light(h,x+s*49.6,y-80.5+j*53.3,z+.15,13.6,'road')
+        for j in range(4):
+            # W81_07、N93_01、P21_23 在台口至跑道的近侧带没有这两根估放场灯。
+            if STAGE>=9 and s<0 and j in (1,2):continue
+            light(h,x+s*49.6,y-80.5+j*53.3,z+.15,13.6,'road')
     for j,(fr,L) in enumerate(front(x+2,y,101,181,0,z+.14)):
         if j!=3:fence(h,fr,L,2.67,4.8,'wiregreen',False)
     g.finish('田径 │ 直道与双半圆',c,prop={'半径':36.5,'直段':84.39,'分道':'8 条推定','第1道理论长度_m':2*84.39+2*pi*36.8})
