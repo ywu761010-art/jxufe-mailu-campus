@@ -118,8 +118,12 @@ def zhishan():
     art.ball(0,cy,z+20.66,.15,.15,.15,'gold',10,6)
     if STAGE>=4:planting.flag()
     art.ball(0,33.8,z+1.04,3.9,1.08,1.38,'brown',15,7,.4,.103)
-    for d in [37,143,217,323]:
-        x,y=polar(0,cy,19.92,d);light(furn,x,y,z+.25,7.27)
+    if STAGE>=6:
+        from detail6 import lights6
+        lights6()
+    else:
+        for d in [37,143,217,323]:
+            x,y=polar(0,cy,19.92,d);light(furn,x,y,z+.25,7.27)
     for a in [5,22,158,175,186,201,219,238,302,321,339,354]:
         x,y=polar(0,cy,48.5,a)
         light(furn,x,y,z+.2,4.2,'park')

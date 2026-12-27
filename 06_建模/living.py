@@ -40,7 +40,7 @@ def second(u,g,t,r,f,w,d,h):
     # 门店名、布篷和临时条幅未复现
     a.box(g,1.23,-2.43,.03,35.21,5.1,.35,'granite','marble')
     stair(t,a,35.17,.84,.18,.213,2,'stair',1.21,-5.82)
-def helou(gr,t,r,f,w,d,h,bays,pitch):
+def helou(gr,t,r,f,w,d,h,bays,pitch,is_inner=False):
     # 成排空调之外可辨顶层通风口、立管和最高层的深色隔窗
     for i in range(bays):
         x=(i+.5-bays/2)*pitch
@@ -48,7 +48,7 @@ def helou(gr,t,r,f,w,d,h,bays,pitch):
         f.box(t,x,-.239,h-2.35,pitch*.344,.085,1.78,'slate')
         for v in range(13):
             f.box(t,x,-.301,h-2.33+v*.134,pitch*.364,.108,.057,'silver')
-        if i%2==1:
+        if i%2==1 and not is_inner:
             f.rod(t,(x+.779,-.213,.22),(x+.779,-.213,h-.17),.061,'metal',7)
             for j in range(1,int(h/3.05)):
                 f.rod(t,(x+.779,-.215,j*3.05+.4),(x+.779,-.215,j*3.28+.52),.075,'steel',8)

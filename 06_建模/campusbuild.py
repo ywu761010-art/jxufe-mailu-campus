@@ -31,6 +31,7 @@ def dorm(u,b,g,t,r,z):
                 awning(r,fr,0,-.31,h+.98,d+1.2,3.72,'steel',1.27,.17)
                 for j in [-1,1]:fr.box(r,j*(d*.5-.65),.44,h,.33,.37,1.16,'stone2')
             continue
+        innerHe=STAGE>=6 and cold and ((u.key!='S6.01' and i==0) or (u.key!='S6.03' and i==2))
         # 真实凹入式阳台，南区做水平连廊；北区用密竖框
         bays=max(9,round((w-1.1)/(3.69 if not new else 3.87)))
         pitch=(w-1.1)/bays
@@ -39,7 +40,7 @@ def dorm(u,b,g,t,r,z):
             fr.box(g,0,.86,z0,w,1.9,.25,'ivory','stone2')
             if (not north) or i==2:
                 fr.box(g,0,.032,z0+.18,w,.22,.34,'white')
-                railing(t,fr,0,0,z0+.42,w-.4,.88,'slate' if STAGE>=5 and cold else 'silver' if not isblue else 'blueRail',1.84,3,.054)
+                if not (innerHe and j in [2,3,4]):railing(t,fr,0,0,z0+.42,w-.4,.88,'slate' if STAGE>=5 and cold else 'silver' if not isblue else 'blueRail',1.84,3,.054)
             else:
                 fr.box(t,0,0,z0+.2,w-.57,.12,.84,'glass2')
                 fr.box(t,0,-.06,z0+1.06,w-.51,.14,.061,'slate')
@@ -53,12 +54,12 @@ def dorm(u,b,g,t,r,z):
                     fr.box(t,xx-.31,1.525,z0+.35,pitch*.60,.18,2.42,colr)
                     fr.box(t,xx-.49,1.403,z0+.35,.064,.065,2.43,'metal')
                     fr.box(t,xx-.31,1.413,z0+2.45,pitch*.6,.11,.061,'metal')
-                    if (k*7+j)%4!=1 and not new:
+                    if (k*7+j)%4!=1 and not new and not innerHe:
                         fr.box(t,xx+pitch*.34,1.13,z0+1.52,.77,.59,.51,'silver')
                         fr.box(t,xx+pitch*.34,.825,z0+1.59,.65,.046,.36,'steel')
                 if north or k%2==0:
                     fr.box(t,xx,.015,z0+.24,.055,.19,.88,'steel')
-                if cold and i==2:fr.box(t,xx,.038,z0+1.05,pitch,.09,.18,'greyBlue')
+                if cold and i==2 and not innerHe:fr.box(t,xx,.038,z0+1.05,pitch,.09,.18,'greyBlue')
         for k in range(bays+1):
             xx=(k-bays/2)*pitch
             if north:
@@ -72,7 +73,11 @@ def dorm(u,b,g,t,r,z):
                 fr.box(t,xx,.69,.08,.147,1.72,h-.16,'panel')
         if STAGE>=5 and (cold or isblue):
             import living
-            if cold:living.helou(g,t,r,fr,w,d,h,bays,pitch)
+            if cold:
+                living.helou(g,t,r,fr,w,d,h,bays,pitch,innerHe)
+                if innerHe:
+                    import life6
+                    life6.hecourt(u,fr,w,h,n,bays,pitch,i)
             else:living.jinglou(g,t,r,u,f,w,h,n,fr,i==0)
         if north:
             wallframe(g,fr,0,-.58,.07,w+.36,h+.64,.72,.77,'ivory')

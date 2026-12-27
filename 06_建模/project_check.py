@@ -19,6 +19,11 @@ cams={o['镜号']:o for o in sc.objects if o.type=='CAMERA' and '镜号' in o}
 ids={'B01':'P21_18','B02':'G34_07','B03':'P21_07','B04':'P21_05','E01':'H01_01'}
 if 'Y08' in cams:ids.update({'Y08':'C11_09','B08':'P21_10'})
 if 'Y06' in cams:ids.update({'Y06':'P21_24','Y05':'C08_03'})
+v6='J01' in cams
+if v6:
+    ids.update({'J01':'P21_19','J04':'P21_18','J06':'P24_16'})
+    dest=dest/'v06'
+    dest.mkdir(exist_ok=True)
 labels={
 'B01':'门架西上角 门架东上角 门架西脚 门架东脚 西侧门楣 东侧门楣 旗杆基座 内圆西缘 内圆东缘 铺地南内缘 铺地南外缘 铭石中心 门前阶脚',
 'B02':'门架西上角 门架东上角 门架西脚 门架东脚 门前阶脚 旗杆基座 校名中心 门楣西角 门楣东角',
@@ -36,7 +41,27 @@ for view,src in ids.items():
     sc.render.resolution_y=cam['建议高']
     sc.render.resolution_percentage=100
     bpy.context.view_layer.update()
-    if view in ('Y08','B08'):
+    if view=='J01':
+        # 特征为以 (496,670) 为中心的中值亮度环半径。统一在右上 45° 标注，非单像素量取。
+        w,h=991,1288
+        r=7.56;xyz=r/math.sqrt(2)
+        ring=[('环缘半径 %02d'%(i+1),-xyz,85+xyz,7.8+1.05*(34.1-4.07475055*i),round(496+d/math.sqrt(2),3),round(670-d/math.sqrt(2),3)) for i,d in enumerate((153,177,207,248,312,413))]
+        pts=ring[:5];checks=ring[5:]
+    elif view=='J04':
+        w,h=1080,810
+        # P21 航拍层与 B01 同机位。灯位经该照片调整，不作独立验证。
+        pts=[('横臂西南',-14.08,-.08,15.2,390,516),('横臂东南',14.08,-.08,15.2,672,516),
+             ('横臂西北',-13.14,29.04,15.2,435,464),('横臂东北',13.14,29.04,15.2,643,461)]
+        checks=[('西南灯脚',-14.08,-.08,8.052,392,586),('东南灯脚',14.08,-.08,8.052,672,586)]
+    elif view=='J06':
+        w,h=700,467
+        def stairpt(name,x,y,z,u,v):return (name,-141.049-y,298.52+x,5.55+z,u,v)
+        pts=[stairpt('下端踏步左',-1.489,0,.32,145,397),stairpt('下端踏步右',1.489,0,.32,557,397),
+             stairpt('上端踏步左',-1.489,7.496,4.53,307,165),stairpt('上端踏步右',1.489,7.496,4.53,393,165),
+             stairpt('上扶手左',-1.579,7.701,5.596,303,138),stairpt('上扶手右',1.579,7.701,5.596,390,138),
+             stairpt('内扶手左',-.161,-1.024,1.388,312,249),stairpt('内扶手右',.161,-1.024,1.388,390,249)]
+        checks=[stairpt('左中线底座',-.263,-1.143,.323,295,451),stairpt('右中线底座',.263,-1.143,.323,414,451)]
+    elif view in ('Y08','B08'):
         (w,h),pts,checks=local_compare.controls(view,.78)
     elif view=='E01':
         w,h=640,364
@@ -65,6 +90,9 @@ for view,src in ids.items():
         checks=[('水塔帽中心',X,Y,top,153,250 if 'Y06' in cams else 253)] if view=='B01' else []
     if view=='B01' and 'Y06' in cams:pts+=checks;checks=[]
     if view=='B02' and 'Y08' in cams:pts+=local_compare.hedges;checks=local_compare.hedge_checks
+    if view=='B02' and v6:
+        pts.extend([('近篱西侧灯',-13.114,-1.09,12.87,278,365),('近篱东侧灯',13.114,-1.09,12.87,671,365)])
+        checks=[checks[0],('远场西灯',-13.114,29.09,12.87,376,388),('远场东灯',13.114,29.09,12.87,580,388)]
     def project(x,y,z):
         a,b,d=world_to_camera_view(sc,cam,Vector((x,y,z)))
         assert d>0
@@ -82,6 +110,9 @@ for view,src in ids.items():
         dx=a-u;dy=b-v
         err=math.hypot(dx,dy)
         reference=(('端墙参照' if view=='Y06' else '平面参照' if view=='Y05' else '拟合参照') if i<len(pts) else ('视线复核' if view=='Y06' else '轮廓复核' if view=='Y05' else '修订复核' if view in ['B01','E01'] and 'Y06' in cams and i==len(pts) else '留出检查'))
+        if v6 and view in ('J04','J06') and i>=len(pts):reference='构件复核'
+        if v6 and view=='J01':reference='环缘半径参照' if i<len(pts) else '环缘半径复核'
+        if v6 and view=='B02' and i>len(pts):reference='构件复核'
         data=[view,src,n,reference,w,h,round(x,3),round(y,3),round(z,3),u,v,round(a,2),round(b,2),round(dx,2),round(dy,2),round(err,2)]
         records.append(data)
         if i<len(pts):errors.append((err,n))

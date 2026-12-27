@@ -112,7 +112,12 @@ def bridges():
                 f.box(t,xx,pos,el+.89,.157,.98,.115,'rubber')
         f.box(g,0,-1.37,.235,3.4,2.91,.09,'metal')
     palette['aluminum']='989e9e'
-    escalator(-141.86,298.52,90);escalator(-55.24,298.49,-90)
+    if STAGE>=6:
+        from life6 import escalator as detailed
+        detailed(u,-141.86,298.52,z,90)
+        detailed(u,-55.24,298.49,z,-90)
+    else:
+        escalator(-141.86,298.52,90);escalator(-55.24,298.49,-90)
     # 两色石材错缝，沿中线留深色方格
     R=random.Random(817)
     for x0,x1 in [(-155,-41),(27,67)]:

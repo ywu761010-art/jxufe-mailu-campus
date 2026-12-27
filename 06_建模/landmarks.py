@@ -5,7 +5,11 @@ def library(u):
     z=u.base
     shell=Mesh();fac=Mesh();cap=Mesh();steps=Mesh();rails=Mesh()
     # 高层主体、空透雨廊、左右门框与中庭。正门朝南。
-    shell.box(0,83.6,z,41.8,33.8,34.5,'stone2',top='roof')
+    if STAGE>=6:
+        import detail6
+        detail6.shellwing(shell,z)
+    else:
+        shell.box(0,83.6,z,41.8,33.8,34.5,'stone2',top='roof')
     shell.box(0,64.8,z,34.4,4.6,9.65,'glass2')
     shell.box(0,63.5,z+9.7,28.4,6.9,25,'ivory',top='roof')
     f=Frame(0,60,z)
@@ -49,15 +53,21 @@ def library(u):
     f.box(fac,0,-.14,9.4,28.64,.47,.67,'warm')
     f.box(fac,0,-.06,34.61,28.55,.4,.27,'metal')
     # 校名见学校官网 G34，P21 的较早航拍中未见
-    for i in range(29):cap.box((i-14)*.938,59.72,z+34.7,.066,.095,8.5,'steel')
-    for i in range(10):cap.box(0,59.72,z+34.75+i*.94,26.36,.095,.066,'steel')
-    for i in range(7):cap.beam((-12+i*4,59.72,z+42),(-12+i*4,68,z+35),.088,.088,'steel')
-    glyph('S1.02 │ 屋顶校名','江西财经大学',(0,59.38,z+40.9),23.5,3.68,.24,'red',col,pa,font='STXINGKA.TTF',spacing=1.17)
+    title=cap if STAGE<6 else Mesh()
+    titlecol=col if STAGE<6 else subgroup('S1.02.sign',detail6.SIGN,col)
+    for i in range(29):title.box((i-14)*.938,59.72,z+34.7,.066,.095,8.5,'steel')
+    for i in range(10):title.box(0,59.72,z+34.75+i*.94,26.36,.095,.066,'steel')
+    for i in range(7):title.beam((-12+i*4,59.72,z+42),(-12+i*4,68,z+35),.088,.088,'steel')
+    glyph('S1.02 │ 屋顶校名','江西财经大学',(0,59.38,z+40.9),23.5,3.68,.24,'red',titlecol,pa,font='STXINGKA.TTF',spacing=1.17)
+    if STAGE>=6:title.finish('S1.02 │ 校名钢架',titlecol,pa,bevel=.016,prop={'参考':'G34_07 · 钢构估计'})
     # 中庭顶棚
-    cap.cylinder(0,85,z+34.44,8.55,1.4,'silver',48)
-    cap.cylinder(0,85,z+35.83,7.92,.32,'glass3',48)
-    for r in [1.1,2.9,4.7,6.45,7.99]:cap.arcb(0,85,r-.087,r+.087,0,360,z+36.16,.16,'metal',64)
-    for a in range(0,360,15):cap.beam((0,85,z+36.22),(*polar(0,85,8,a),z+36.22),.12,.12,'silver')
+    if STAGE>=6:
+        detail6.atrium(u)
+    else:
+        cap.cylinder(0,85,z+34.44,8.55,1.4,'silver',48)
+        cap.cylinder(0,85,z+35.83,7.92,.32,'glass3',48)
+        for r in [1.1,2.9,4.7,6.45,7.99]:cap.arcb(0,85,r-.087,r+.087,0,360,z+36.16,.16,'metal',64)
+        for a in range(0,360,15):cap.beam((0,85,z+36.22),(*polar(0,85,8,a),z+36.22),.12,.12,'silver')
     for s in [-1,1]:
         hvac(cap,Frame(s*11.9,95.7,z),7,4,34.5,4)
         cap.box(s*14,89.9,z+34.45,5.6,7,3.19,'granite',top='roofDark')
@@ -89,7 +99,7 @@ def library(u):
     asset(u,'01 中央九层与双门架',shell,.073);asset(u,'02 南窗格 · 横肋 · 幕墙',fac)
     asset(u,'03 天窗 · 屋架 · 设备',cap,.024);asset(u,'04 入口三股台阶',steps,.04);asset(u,'05 入口扶手',rails)
     # 校正主楼和双翼相对比例。相对于白模中央门架东西加宽约 6%，竖向加高 5%。
-    for obj in list(col.objects):
+    for obj in list(col.all_objects if STAGE>=6 else col.objects):
         if obj.parent==pa:
             obj.location.x*=1.06;obj.scale.x*=1.06
             obj.location.z*=1.05;obj.scale.z*=1.05

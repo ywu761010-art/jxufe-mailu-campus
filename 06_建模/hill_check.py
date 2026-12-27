@@ -5,6 +5,9 @@ from mathutils import Vector
 root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 d=root/'05_核对'
+if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
+    d=d/'v06'
+    d.mkdir(exist_ok=True)
 objs={o.name[:5]:o for o in sc.objects if o.name.startswith('S7.T')}
 tower=objs['S7.T1'];mound=objs['S7.T2']
 pts=[tower.matrix_world@v.co for v in tower.data.vertices]
@@ -33,6 +36,6 @@ cam['建议宽']=2440;cam['建议高']=1780
 info.update({'仅检查图隐藏对象数':len(trees),'说明':'图中临时关闭部分林木，重开工程仍保留。数值都是模型内部尺寸。'})
 (d/'林地_地形复查.json').write_text(json.dumps(info,ensure_ascii=False,indent=2),'utf8')
 print('MOUND_CHECK',info,flush=True)
-sys.argv=[sys.argv[0],'--','05_核对','100','36','D02']
+sys.argv=[sys.argv[0],'--',d.relative_to(root).as_posix(),'100','36','D02']
 runpy.run_path(str(root/'06_建模'/'render.py'),run_name='__main__')
 

@@ -35,6 +35,10 @@ for name in names:
     if name=='cpu':continue
     c=cams[name]
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
+    if len(sc.view_layers)==2 and '建议视图层' in cams.get('J04',{}):
+        which=c.get('建议视图层',sc.view_layers[0].name)
+        for vl in sc.view_layers:vl.use=vl.name==which
+        if bpy.context.window:bpy.context.window.view_layer=sc.view_layers[which]
     sc.camera=c;sc.render.resolution_x=c['建议宽'];sc.render.resolution_y=c['建议高']
     fn=c.name.replace(' · ','_')+'.png';sc.render.filepath=str(path/fn)
     t=time.time()

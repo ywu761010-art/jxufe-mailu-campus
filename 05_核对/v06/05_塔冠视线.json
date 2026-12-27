@@ -1,0 +1,107 @@
+[
+ {
+  "view": "B01",
+  "belowTip": 0.06,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 304.474
+ },
+ {
+  "view": "B01",
+  "belowTip": 0.9,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 300.849
+ },
+ {
+  "view": "B01",
+  "belowTip": 1.6,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 300.856
+ },
+ {
+  "view": "B01",
+  "belowTip": 2.35,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 300.906
+ },
+ {
+  "view": "B01",
+  "belowTip": 3.43,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 301.172
+ },
+ {
+  "view": "E01",
+  "belowTip": 0.06,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 453.533
+ },
+ {
+  "view": "E01",
+  "belowTip": 0.9,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 453.075
+ },
+ {
+  "view": "E01",
+  "belowTip": 1.6,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 452.886
+ },
+ {
+  "view": "E01",
+  "belowTip": 2.35,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 453.457
+ },
+ {
+  "view": "E01",
+  "belowTip": 3.43,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 453.149
+ },
+ {
+  "view": "Y06",
+  "belowTip": 0.06,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 224.601
+ },
+ {
+  "view": "Y06",
+  "belowTip": 0.9,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 220.909
+ },
+ {
+  "view": "Y06",
+  "belowTip": 1.6,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 220.816
+ },
+ {
+  "view": "Y06",
+  "belowTip": 2.35,
+  "clear": true,
+  "first": "S7.T1 │ 假山水塔",
+  "range": 220.834
+ },
+ {
+  "view": "Y06",
+  "belowTip": 3.43,
+  "clear": false,
+  "first": "S6.01 │ 西端窗墙与过厅 · 屋面与设备",
+  "range": 95.933
+ }
+]

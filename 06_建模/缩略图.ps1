@@ -1,16 +1,18 @@
 # 为离线导览生成轻量图像缓存，仅转换本项目的渲染成果。
 [CmdletBinding()]
-param([int]$MaxWidth=780)
+param([int]$MaxWidth=780,[switch]$V06)
 $ErrorActionPreference='Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
-$thumbdir = Join-Path $root '04_预览\导览缩图'
+$images = Join-Path $root '04_预览'
+if ($V06){$images = Join-Path $images 'v06'}
+$thumbdir = Join-Path $images '导览缩图'
 if (-not (Test-Path -LiteralPath $thumbdir)){ New-Item -Path $thumbdir -ItemType Directory |Out-Null }
 $codec = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object MimeType -eq 'image/jpeg'
 $cfg = [System.Drawing.Imaging.EncoderParameters]::new(1)
 $cfg.Param[0] = [System.Drawing.Imaging.EncoderParameter]::new([System.Drawing.Imaging.Encoder]::Quality, [long]90)
 $changed=0
-$inputs=Get-ChildItem -LiteralPath (Join-Path $root '04_预览') -File -Filter '*.png'
+$inputs=Get-ChildItem -LiteralPath $images -File -Filter '*.png'
 foreach($file in $inputs){
     if ($file.Name -notmatch '^([A-Z]\d{2})_'){continue}
     $path=Join-Path $thumbdir ($Matches[1]+'.jpg')

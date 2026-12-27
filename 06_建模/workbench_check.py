@@ -4,12 +4,16 @@ from mathutils import Vector
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
+dest=root/'05_核对'
+if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
+    dest=dest/'v06'
+    dest.mkdir(exist_ok=True)
 area=next(a for a in bpy.context.screen.areas if a.type=='VIEW_3D')
 space=area.spaces.active;view=space.region_3d
 ss=space.shading
 note=dict(workspace=bpy.context.workspace.name,pose=view.view_perspective,centre=list(view.view_location),quaternion=list(view.view_rotation),distance=view.view_distance,mm=space.lens,solid=ss.type,colour=ss.color_type,overlays=space.overlay.show_overlays,clip=space.clip_end)
 print('SCREEN',note,flush=True)
-(root/'05_核对'/'视口参数.json').write_text(json.dumps(note,indent=1,ensure_ascii=False),'utf8')
+(dest/'视口参数.json').write_text(json.dumps(note,indent=1,ensure_ascii=False),'utf8')
 sc.render.engine='BLENDER_WORKBENCH'
 sc.render.resolution_percentage=100
 sc.display.render_aa='8'
@@ -29,7 +33,7 @@ tmp.location=view.view_location+view.view_rotation@Vector((0,0,view.view_distanc
 tmp.data.clip_end=space.clip_end
 sc.camera=tmp
 sc.render.resolution_x=2048;sc.render.resolution_y=1220
-sc.render.filepath=str(root/'05_核对'/'视口_全校实体模式.png')
+sc.render.filepath=str(dest/'视口_全校实体模式.png')
 bpy.ops.render.render(write_still=True)
 print('WB_DONE',sc.render.filepath,flush=True)
 # 单独生成带 OSM 的正北几何检查，改变只存在于该后台会话。
@@ -41,7 +45,7 @@ if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
     sc.render.resolution_x=1980;sc.render.resolution_y=3300
     sc.display.shading.light='FLAT';sc.display.shading.show_shadows=False
     sc.display.shading.show_cavity=False
-    sc.render.filepath=str(root/'05_核对'/'底图_轮廓叠加.png')
+    sc.render.filepath=str(dest/'底图_轮廓叠加.png')
     bpy.ops.render.render(write_still=True)
     print('GUIDE_DONE',sc.render.filepath,flush=True)
 

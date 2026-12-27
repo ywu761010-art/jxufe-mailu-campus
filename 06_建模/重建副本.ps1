@@ -1,6 +1,7 @@
 # 仅在独立进程里从参数生成工作副本。正式版本及手工编辑不被覆盖。
 [CmdletBinding()]
 param(
+    [ValidateSet(5,6)][int]$Stage=6,
     [string]$Blender = 'E:\Blender-Portable\blender-4.5.18-windows-x64\blender.exe'
 )
 $ErrorActionPreference='Stop'
@@ -34,11 +35,11 @@ try {
     $env:OPTIX_CACHE_PATH=Join-Path $env:TEMP 'optix'
     $env:PYTHONDONTWRITEBYTECODE='1'
     $options = @('--background','--factory-startup','--disable-autoexec','-t','10','--python-exit-code','2')
-    & $Blender @options -P '.\06_建模\build.py' -- 5 draft
+    & $Blender @options -P '.\06_建模\build.py' -- $Stage draft
     if ($LASTEXITCODE -ne 0){throw '工作副本生成失败，请查看上面的 Blender 消息。'}
-    & $Blender @options -P '.\06_建模\validate.py' -- d5
+    & $Blender @options -P '.\06_建模\validate.py' -- ("d" + $Stage)
     if ($LASTEXITCODE -ne 0){throw '工作副本未通过重开检查，请在副本下的 工作 目录查看结果。'}
-    Write-Output ('可编辑副本  ' + (Join-Path $target '工作\draft5.blend'))
+    Write-Output ('可编辑副本  ' + (Join-Path $target ("工作\draft" + $Stage + ".blend")))
 } finally {
     Pop-Location
     foreach ($k in $names){[Environment]::SetEnvironmentVariable($k,$old[$k],'Process')}

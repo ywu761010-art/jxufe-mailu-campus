@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -71,17 +71,40 @@ def inspect_file(stage):
            vertices=sum(len(m.vertices) for m in bpy.data.meshes),collections=len(bpy.data.collections),groups=len(ids),
            materials=len(bpy.data.materials),cameras=len(cams),camera=maincamera,lights=len([o for o in objs if o.type=='LIGHT']),bounds=bbox,
            externalPaths=[p.replace(str(root),'项目') for p in links],libraries=len(bpy.data.libraries),scripts=[o.name for o in bpy.data.texts if o.use_module],tower=tower,errors=errors)
-    if code==5:
+    if code>=5:
         guides=next(c for c in bpy.context.view_layer.layer_collection.children if c.name.startswith('Z9 '))
         gs=guides.collection
         r['guide']=dict(count=len(gs.objects),hidden=guides.hide_viewport,renderOff=gs.hide_render)
         wrong=[o.name for o in gs.objects if o.type!='CURVE' or 'OSM way' not in o or not o.data.splines]
         errors['guides']=wrong if len(gs.objects)==97 and gs.hide_render and guides.hide_viewport else ['校核线数量或默认状态异常']
+    if code>=6:
+        layers=[]
+        for vl in sc.view_layers:
+            visible={o.name for o in vl.objects if o.type=='MESH' and not o.hide_render and o.visible_get(view_layer=vl)}
+            counts=[]
+            for key in ('S1 │ 11 至善 · 装饰灯 G34','S1 │ 12 至善 · 横臂灯 P21','S1.02 │ 校名与钢构 G34','S1 │ 06 旗杆附件'):
+                counts.append(sum(o.name in visible for o in bpy.data.collections[key].all_objects))
+            layers.append(dict(name=vl.name,render=vl.use,visibleMeshes=len(visible),G34=counts[0],P21=counts[1],sign=counts[2],flag=counts[3]))
+        r['layers']=layers
+        errors['layers']=[]
+        if len(layers)!=2 or [k['render']for k in layers]!=[True,False] or [(k['G34'],k['P21'],bool(k['sign']),bool(k['flag']))for k in layers]!=[(4,0,True,True),(0,4,False,False)] or cams['J04'].get('建议视图层')!=layers[1]['name']:
+            errors['layers']=['视图层灯具和构架分组不符']
+        eye=cams['J01'].matrix_world.translation
+        hits=[]
+        deps=bpy.context.evaluated_depsgraph_get()
+        for x,y in ((0,0),(2,1),(-2,-1),(1,-5),(-1,5)):
+            start=eye+Vector((x,y,0))
+            ok,hit,normal,idx,ob,mat=sc.ray_cast(deps,start,Vector((0,0,1)),distance=65)
+            hits.append(dict(x=x,y=y,z=round(hit.z,3) if ok else None,name=ob.name if ok else ''))
+        r['atrium']=hits
+        errors['atrium']=[k for k in hits if k['z']==None or k['z']<43 or k['z']>47]
     r['pass']=not any(errors.values()) and not r['scripts'] and r['visibleMeshes']>0 and len(cams)>1
     (dest/f'重开检查_v0{code}.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),'utf8')
     if code>=4:
         cc=[dict(镜号=k,名称=o.name.split(' · ',1)[1],类型=o.data.type,宽=o['建议宽'],高=o['建议高'],参考=o['照片依据'],位置=list(o.location),旋转=list(o.rotation_euler),焦距mm=o.data.lens,正交画幅m=o.data.ortho_scale,偏移X=o.data.shift_x,偏移Y=o.data.shift_y,曝光补偿EV=o.get('曝光补偿EV',0)) for k,o in sorted(cams.items())]
-        (dest/'镜头.json').write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
+        if code==6:
+            for c in cc:c['视图层']=cams[c['镜号']].get('建议视图层',sc.view_layers[0].name)
+        (dest/('镜头_v06.json' if code==6 else '镜头.json')).write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
     print('REOPEN',stage,r['pass'],sc.name,'objs',len(objs),'info',str(errors)[:870],'sec',round(time.time()-t,2),flush=True)
     return r
 if __name__=='__main__':
