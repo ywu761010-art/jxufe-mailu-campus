@@ -11,7 +11,12 @@ root=base.parent
 out=root/'05_核对'
 sys.path.insert(0,str(base/'导览'))
 from 生成导览 import collect,table,read
-d=collect()
+six='--v06' in sys.argv
+if six:
+    from 第六版 import collect6,batch_settings
+    d=collect6()
+    out=out/'v06'
+else:d=collect()
 def checksum(p):
     from hashlib import file_digest
     with p.open('rb') as f:return file_digest(f,'sha256').hexdigest()
@@ -22,7 +27,7 @@ def write(n,s):(out/n).write_text(s.strip()+'\n','utf-8')
 def comparison():
     st=d['stats']
     sections=['# 机位对照与偏差记录 · v05',
-    '2026-12-27　·　[交互对照](../打开麦庐园.html#compare/B01)　·　[逐点数据](05_照片投影点.csv)　·　[汇总与复核点](05_照片投影汇总.json)　·　[图片出处](../00_资料/逐图索引.csv)',
+    '2026-12-27　·　[交互对照](../打开麦庐园_v05.html#compare/B01)　·　[逐点数据](05_照片投影点.csv)　·　[汇总与复核点](05_照片投影汇总.json)　·　[图片出处](../00_资料/逐图索引.csv)',
     '相机坐标为模型局部米制坐标。先在照片上选取跨越前后景的固定特征，再用模型中的对应点调整机位、焦距和视线。保留原画幅，单独记录参考点在模型中的投影。将原图和模型相邻显示，点击“滑动叠看”检查轮廓。校图、不同年份的照片和方案效果图分别标明。其余 38 组为定性检查，不能用叠图直接量距。',
     '## 9 组有测点的视图',
     '原图左上为坐标原点，u 向右、v 向下，单位是原图像素。距离按两坐标差的平方和开方。共 167 点，包含 109 个拟合参照、34 个端墙参照、4 个平面参照，另有 12 个留出检查、6 个轮廓复核、1 个修订复核、1 个视线复核。下表前三项偏差统计仅用前 147 点，各行独立计算。额外 20 点中有些已影响轮廓或高度选择，整组不能当作独立精度试验。',
@@ -91,8 +96,15 @@ def validate():
             self.paths=[]
         def handle_starttag(self,tag,attrs):self.paths.extend(v for k,v in attrs if k in ['href','src']and v and not v.startswith(('#','http')))
     paths=Links()
-    html=(root/'打开麦庐园.html').read_text('utf8')
+    archive=root/'打开麦庐园_v05.html'
+    html=(archive if not six and archive.exists() else root/'打开麦庐园.html').read_text('utf8')
     paths.feed(html)
+    if six:
+        paths.feed((root/'三维浏览.html').read_text('utf8'))
+        meta=read('05_核对/v06/三维浏览数据.json')
+        assert checksum(root/'07_三维/校区数据.js')==meta['浏览数据SHA256']
+        assert meta['原件SHA256']==d['editions'][-1]['sha']
+        assert meta['可定位项目']==sum(isinstance(a['xy'][0],(int,float)) and isinstance(a['xy'][1],(int,float))for a in d['records'])
     snapshot=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',html,re.S)[1])
     assert snapshot==d,'图册数据与台账不一致'
     missing=[]
@@ -100,22 +112,47 @@ def validate():
         t=s.partition('#')[0]
         if t.startswith(('https:','http:','mailto:'))or not t:return
         p=(b/unquote(t)).resolve()
-        if not p.is_relative_to(root)or not p.exists():missing.append(str(p.relative_to(root)) if p.is_relative_to(root)else '非项目路径')
+        if not p.is_relative_to(root)or not p.exists():missing.append(p.relative_to(root).as_posix() if p.is_relative_to(root)else '非项目路径')
     for p in paths.paths:lookup(root,p)
-    docs=[root/'README.md',*(out.glob('*.md')),root/'00_资料/参考资料索引.md']
+    docs=[root/'README.md',*sorted((root/'05_核对').glob('*.md')),root/'00_资料/参考资料索引.md']
+    if six:docs+=sorted(out.glob('*.md'))
     links=0
     for f in docs:
         for rel in re.findall(r'\]\(([^)]+)\)',f.read_text('utf-8-sig')):
             links+=1
             lookup(f.parent,rel)
+    # 首次运行时清单及检查结果在结尾写入。只延后检查这两个由本过程生成的文件。
+    if six:
+        later=[p for p in missing if p in ['05_核对/v06/10_预览清单.csv','05_核对/v06/11_交付复查.json']]
+        missing=[p for p in missing if p not in later]
     assert not missing,missing[:25]
     files={a.stem.split('_')[0]:a for a in (root/'04_预览').glob('*.png')}
-    assert set(files)==set(d['cams']) and len(files)==113
+    assert len(files)==113
+    if six:
+        latest={a.stem.split('_')[0]:a for a in (root/'04_预览/v06').glob('*.png')}
+        assert set(latest)==set(batch_settings())
+        for k,v in latest.items():
+            ob=d['cams'][k]
+            if k in files:assert files[k]==root/ob['previous']['img']
+        files.update(latest)
+    assert set(files)==set(d['cams'])
+    for v in d['editions']:
+        assert checksum(root/v['path'])==v['sha'],v['id']
+    if six:
+        assert checksum(root/'06_建模/数据/树点_v06.csv')==checksum(root/'06_建模/数据/树点_v05.csv')
+        checks=table('05_核对/v06/07_分项台账.csv')
+        bykey={q['id']:q for q in d['records']}
+        for q in checks:
+            row=bykey[q['编号']]
+            assert q['建议镜号']==row['views'] and q['已建或已记录']==row['done'] and q['未核与待完成']==row['left'],q['编号']
+        assert len(checks)==len(bykey)==178
     thumbs=list((root/'04_预览/导览缩图').glob('*.jpg'))
     assert len(thumbs)==113
+    if six:thumbs=[root/a['thumb']for a in d['cams'].values()]
     verified=[]
     for code,cam in sorted(d['cams'].items()):
         path=root/cam['img'];th=root/'04_预览/导览缩图'/f'{code}.jpg'
+        if six:th=root/cam['thumb']
         assert files[code]==path,(code,files[code],path)
         with Image.open(path)as im:
             assert im.format=='PNG'and im.size==(cam['w'],cam['h']),path
@@ -130,6 +167,7 @@ def validate():
             assert im.format=='JPEG' and im.width>=180 and abs(im.width/im.height-cam['w']/cam['h'])<.03,(th,im.size)
             im.verify()
         verified.append([code,cam['n'],cam['w'],cam['h'],round(info.mean[0],2),round(v,2),cam['img'],th.relative_to(root).as_posix(),path.stat().st_size,checksum(path),d['pairs'].get(code,{}).get('ref',''),cam['source'],cam['baseW'],cam['baseH'],cam['pct']])
+        if six:verified[-1]+=[cam['edition'],cam['layer'],cam.get('samples',''),cam.get('previous',{}).get('img','')]
     assert len({r[9]for r in verified})==len(verified)
     raw=table('00_资料/逐图索引.csv');local=0
     for r in raw:
@@ -140,20 +178,30 @@ def validate():
     assert local in [0,len(raw)],f'研究原图有缺项 {local} / {len(raw)}'
     assert len(d['records'])==len(set(a['id'] for a in d['records']))==178
     assert len(raw)==131 and len(d['refs'])==50
-    assert {i['镜号']for i in table('05_核对/05_照片投影点.csv')}==set(d['stats'])
-    assert sum(v['n']+len(v['check'])for v in d['stats'].values())==167
+    assert {i['镜号']for i in table((out/'05_照片投影点.csv').relative_to(root))}==set(d['stats'])
+    assert sum(v['n']+len(v['check'])for v in d['stats'].values())==(191 if six else 167)
     for k,a in d['marks'].items():
         assert all(0<=p['u']<=d['stats'][k]['w'] and 0<=p['v']<=d['stats'][k]['h'] for p in a)
     counts=Counter(r['kind']for r in d['records'])
     p=read('05_核对/重开检查_v05.json');q=read('05_核对/副本重建复查_v05.json')
+    if six:
+        p=read('05_核对/重开检查_v06.json');q=read('05_核对/v06/副本重建复查_v06.json')
+        assert p['layers']==q['layers'] and p['atrium']==q['atrium']
     for k in ['objects','meshObjects','meshData','visibleMeshes','polygons','instancePolygons','collections','groups','cameras','bounds','guide','pass']:assert p[k]==q[k],k
     with (out/'10_预览清单.csv').open('w',encoding='utf-8-sig',newline='') as f:
-        wr=csv.writer(f);wr.writerow('镜号 名称 宽 高 亮度均值 亮度标准差 正式相对路径 缩图相对路径 字节数 SHA256 对照图 机位参考 相机建议宽 相机建议高 输出倍率%'.split())
+        wr=csv.writer(f);wr.writerow('镜号 名称 宽 高 亮度均值 亮度标准差 正式相对路径 缩图相对路径 字节数 SHA256 对照图 机位参考 相机建议宽 相机建议高 输出倍率%'.split()+('出图阶段 视图层 采样上限_v06 同角度初版'.split() if six else []))
         wr.writerows(verified)
     result={'版本':'v05','查阅批次':'2026-12-27','阶段工程与重开哈希相符':len(d['editions']),'副本结构复核一致':True,'主工程':p['path'],'SHA256':p['sha256'],'图册数据与台账相符':True,'模型渲染通过解码与尺寸检查':len(verified),'不同文件哈希':len({r[9]for r in verified}),'全校PNG合计字节':sum(r[8]for r in verified),'导览缩图':len(thumbs),'来源':len(d['refs']),'逐图':len(raw),'本机研究用原图校验通过':local,'对照数':len(d['pairs']),'有点位的视图':len(d['stats']),'点数':sum(map(len,d['marks'].values())),'台账':len(d['records']),'各类条目':counts,'总图原始线':len(d['ghost']),'文档链接检查范围':[v.relative_to(root).as_posix()for v in docs],'Markdown链接总数':links,'图册静态路径':len(paths.paths),'本地失效路径':missing,'限制':'检查文件指向、尺寸、解码、亮度、记录和重开报告。不能据此证明测绘精度。外部网页未包含在离线路径检查中。'}
     assert len(d['ghost'])==97
+    if six:
+        result.update(版本='v06',本次新出图=len(latest),沿用前版=len(files)-len(latest),精修新增机位=8,同角度前后版对比=sum('previous' in c for c in d['cams'].values()),参照数=sum(a['n']for a in d['stats'].values()),另查数=sum(len(a['check'])for a in d['stats'].values()),分层=p['layers'],树点与前版一致=True)
+    if six:
+        result.update(三维浏览数据校验相符=True,三维定位条目=meta['可定位项目'],三维源网格=meta['网格数'],三维源对象=meta['原始几何对象'])
     write('11_交付复查.json',json.dumps(result,ensure_ascii=False,indent=2))
+    if six:assert all((root/p).is_file() for p in later)
+    assert (out/'10_预览清单.csv').is_file() and (out/'11_交付复查.json').is_file()
     print('OK',len(files),'preview images',len(thumbs),'thumbnail images',len(d['records']),'records',links,'links',local,'references kept locally')
 if __name__=='__main__':
-    comparison();geometry();validate()
+    if not six:comparison();geometry()
+    validate()
 

@@ -88,8 +88,8 @@ def csvfile(name,r):
     with open(base/(name+'.csv'),'w',encoding='utf-8-sig',newline='') as fp:csv.writer(fp).writerows(r)
 csvfile('逐图索引',[['图片ID','出处ID','对应区域','发布日期或时相','查阅日UTC','发布者与标题','页面','原图','本地','宽高','SHA256','边界']]+rows)
 csvfile('来源表',[['ID','时间','来源','区域','用途与限制','URL','查阅日UTC']]+[[k]+v+[url[k],date] for k,v in S.items()])
-parts=['# 麦庐园 · 证据目录','',f'查阅于 {date} UTC。{len(S)} 个来源，{len(rows)} 个本地图片或动图文件。表内时间一般是网页发布日期，卫星底图为影像日期。重复刊发的照片按各出处登记。','',
-'重点核对 [南区校图](参考/M01_05.jpg) · [北区校图](参考/M01_06.jpg) · [明德俯拍](参考/P21_07.jpg) · [至善俯拍](参考/P21_09.jpg) · [图文楼航拍](参考/P21_18.jpg) · [图文楼地面](参考/G34_07.jpg) · [新民广场](参考/P21_10.jpg) · [两翼与水塔航拍](参考/H01_01.jpg) · [改造后商业街](参考/P24_15.jpg) · [全量图片索引](逐图索引.csv)','',
+parts=['# 麦庐园 · 证据目录','',f'查阅于 {date} UTC。{len(S)} 个来源，{len(rows)} 个本地图片或动图文件。下列链接指向公开来源页。研究本机可用图片 ID 在“参考”目录查找，原始照片与网页不随公开仓库分发。表内时间一般是网页发布日期，卫星底图为影像日期。重复刊发的照片按各出处登记。','',
+'重点核对 [南区校图 M01_05](https://xyjs.jxufe.edu.cn/news-show-1823.html) · [北区校图 M01_06](https://xyjs.jxufe.edu.cn/news-show-1823.html) · [明德俯拍 P21_07](https://m.thepaper.cn/baijiahao_14362350) · [至善俯拍 P21_09](https://m.thepaper.cn/baijiahao_14362350) · [图文楼航拍 P21_18](https://m.thepaper.cn/baijiahao_14362350) · [图文楼地面 G34_07](https://www.jxufe.edu.cn/news-show-12134.html) · [新民广场 P21_10](https://m.thepaper.cn/baijiahao_14362350) · [两翼与水塔航拍 H01_01](https://software.jxufe.edu.cn/news-show-3023.html) · [改造后商业街 P24_15](https://k.sina.com.cn/article_3286179197_c3df1d7d01901g37p.html) · [全量图片索引](逐图索引.csv)','',
 '|ID|发布或时相|来源|范围|取舍|','|---|---|---|---|---|']
 for k,(d,t,r,n) in S.items():parts.append(f'|{k}|{d}|[{t}]({url[k]})|{r}|{n}|')
 parts+=['','## 范围和取舍','','南界玉屏西大街，北界枫林西大街，西侧海棠南路，东侧芙蓉路。菊圃路将两区分开。北区西南有不规则缺口，校图留白且影像中有非教学用途用地，不填为校园。边界是模型范围，不确权。','',

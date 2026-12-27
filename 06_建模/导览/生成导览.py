@@ -40,7 +40,9 @@ def collect():
         assert k in data['cams'] and r['ref'] in data['photos'],k
     return data
 def main():
-    d=collect()
+    from 第六版 import collect6,ledger
+    d=collect6()
+    ledger(d)
     values={'@@CSS@@':'<style>'+ (base/'图册.css').read_text('utf8')+'</style>','@@DATA@@':json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),'@@JS@@':(base/'图册.js').read_text('utf8')}
     s=(base/'图册.html').read_text('utf8')
     for k,v in values.items():

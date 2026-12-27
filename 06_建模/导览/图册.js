@@ -14,7 +14,7 @@ const noRows='<p class="empty">没有匹配项，请调整关键词或筛选条�
 function toggle(sel,fn){$$(sel).forEach(q=>{const on=!!fn(q); q.classList.toggle('on',on); q.setAttribute('aria-pressed',on)})}
 function go(route){if(location.hash==='#'+route)navigate();else location.hash=route}
 const tab=(url,title,cls='')=>'<a class="'+cls+'" href="'+h(url)+'" target="_blank" rel="noopener">'+h(title)+'</a>';
-const preview=(k,short=false,cls='')=>'<img class="'+cls+'" '+(short?'loading="lazy" src="04_预览/导览缩图/'+k+'.jpg" data-full="'+h(cams[k].img)+'"':'src="'+h(cams[k].img)+'"')+' alt="'+h(cams[k].n)+'" decoding="async">';
+const preview=(k,short=false,cls='')=>'<img class="'+cls+'" '+(short?'loading="lazy" src="'+h(cams[k].thumb)+'" data-full="'+h(cams[k].img)+'"':'src="'+h(cams[k].img)+'"')+' alt="'+h(cams[k].n)+'" decoding="async">';
 const uniq=a=>[...new Set(a)];
 const limit=(x,l,u)=>Math.min(Math.max(x,l),u);
 const viewsFor=r=>r.views.trim().split(/\s+/).filter(k=>cams[k]);
@@ -195,7 +195,7 @@ function detail(reset=true){
  const strip=views.length>1?'<div class="filmstrip">'+views.map(k=>'<button data-film="'+k+'" class="'+(chosen===k?'on':'')+'" title="'+h(cams[k].n)+'">'+preview(k,true)+'<span>'+k+'</span></button>').join('')+'</div>':'';
  const related=views.filter(k=>pairs[k]), rel=related.includes(chosen)?chosen:related[0];
  const more=related.length&&!pairs[chosen]?'相关对照':'参考对照';
- const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">查看山体 ↗</a>':'')+'</div>';
+ const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button><a class="gl-link" href="三维浏览.html#'+h(selected)+'">三维查看 ↗</a>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/v06/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">查看山体 ↗</a>':'')+'</div>';
  const coordsBox=ready?'<div class="coords">'+cell('东向 X · m',fmt(r.xy[0]))+cell('北向 Y · m',fmt(r.xy[1]))+cell('地坪 Z · m',fmt(r.z))+'</div>':'';
  const meta=[r.levels,r.parts?r.parts+' 组成体块':'',r.path?'路径约 '+fmt(r.metres)+' m':''].filter(Boolean);
  const context=selected==='S7.T1'?'<p class="detailSec">校内商业街以南、大学生活动中心以北的假山。按使用者补充定位，塔顶再与和庐、图文楼航拍比对。</p>':'';
@@ -256,7 +256,7 @@ function compareImages(){
  const reference='<img class="comparisonImg" data-photo="'+h(p.ref)+'" alt="'+h(photo.label)+'" src="'+h(photo.local)+'">'+overlay(pair,false);
  const rendering='<img class="comparisonImg" data-view="'+pair+'" alt="'+h(c.n)+'" src="'+h(c.img)+'">'+overlay(pair,true);
  const side=mode==='side';
- const left='<strong>参考 · '+p.ref+'</strong>',right='<strong>模型 · '+pair+'</strong>';
+ const left='<strong>参考 · '+p.ref+'</strong>',right='<strong>'+c.edition+' 模型 · '+pair+'</strong>';
  const title=(a,b)=>'<div class="lab">'+a+b+'</div>';
  if(side){
   html('#juxtapose','<div class="sides"><div>'+title(left,original)+'<div class="frame">'+reference+'</div></div><div>'+title(right,tab(c.img,'原图 ↗'))+'<div class="frame">'+rendering+'</div></div></div>')
@@ -274,13 +274,13 @@ function compareShow(k){
  detailPoint=-1;
  const q=pairs[pair],ph=photos[q.ref],c=cams[pair],src=refs[ph.src],s=stats[pair];
  if(!s)$('#pointsOnly').checked=false;
- t('#pairEyebrow',pair+' / '+q.how+'　·　'+(s?'含图面测点':'定性对照'));t('#pairName',c.n);
+ t('#pairEyebrow',c.edition+'　·　'+pair+' / '+q.how+'　·　'+(s?'含图面测点':'定性对照'));t('#pairName',c.n);
  pairRows();reveal('#pairList');compareImages();
  const table=!s?'':'<div class="metrics">'+cell('参照点 / 另查',s.n+' / '+s.check.length)+cell('参照中位差',s.median+' px')+cell('参照均方根',s.rms+' px')+cell('中位差占图宽',s.median_perc+' %')+'</div>'+
- '<p class="quiet"><span style="color:#a84220">●  参考</span> 和 <span style="color:#08795c">●  模型</span> 的同号点对应。差值按参考原图 '+s.w+' × '+s.h+' 像素计算。上方统计只含参照点。另查点包含留出、修订及视线复核，均不等同于独立测量。</p>'+
+ '<p class="quiet"><span style="color:#a84220">●  参考</span> 和 <span style="color:#08795c">●  模型</span> 的同号点对应。差值按参考原图 '+s.w+' × '+s.h+' 像素计算。上方统计只含参照点。另查点包含留出、构件、环缘及视线复核，均不等同于独立测量。</p>'+
  '<details><summary>展开 '+marks[pair].length+' 个点的坐标与偏差</summary><div class="compareTable"><table><thead><tr><th>序</th><th>点位</th><th>用途</th><th>参考 (u, v)</th><th>模型 (u, v)</th><th>相距 px</th></tr></thead><tbody>'+marks[pair].map((m,i)=>'<tr data-mark="'+i+'"><td>'+(i+1)+'</td><td>'+h(m.name)+'</td><td>'+m.tag+'</td><td>'+m.u+', '+m.v+'</td><td>'+m.x+', '+m.y+'</td><td>'+m.d+'</td></tr>').join('')+'</tbody></table></div></details>';
  const nouns=records.filter(r=>r.kind!=='道路'&&viewsFor(r).includes(pair)).slice(0,12);
- html('#annotation','<div class="checkText"><strong>核对记录　</strong>'+h(q.note)+'</div>'+table+'<p class="quiet">参考　'+tab(src.url,src.name+' ↗')+'　·　'+h(src.date)+'　·　'+h(ph.label)+'　·　'+ph.dimensions+'<br>模型　'+c.w+' × '+c.h+'　·　相机 '+c.baseW+' × '+c.baseH+' 的 '+c.pct+'%　·　'+(c.projection==='ORTHO'?'正交画幅 '+fmt(c.scale)+' m':'焦距 '+fmt(c.lens)+' mm')+'。'+(s?'测点是近似对应，不能换算成实地误差。':'选取接近的观察方向或相同构件，保留原画幅。滑动仅供观察，不代表已做几何配准。')+'</p>'+
+ html('#annotation','<div class="checkText"><strong>核对记录　</strong>'+h(q.note)+'</div>'+table+'<p class="quiet">参考　'+tab(src.url,src.name+' ↗')+'　·　'+h(src.date)+'　·　'+h(ph.label)+'　·　'+ph.dimensions+'<br>模型　'+h(c.layer)+'　·　'+c.w+' × '+c.h+'　·　相机 '+c.baseW+' × '+c.baseH+' 的 '+c.pct+'%　·　'+(c.projection==='ORTHO'?'正交画幅 '+fmt(c.scale)+' m':'焦距 '+fmt(c.lens)+' mm')+'。'+(s?'测点是近似对应，不能换算成实地误差。':'选取接近的观察方向或相同构件，保留原画幅。滑动仅供观察，不代表已做几何配准。')+'</p>'+
  '<div class="refGroup"><button data-view="'+pair+'" class="refTag">放大模型 ↗</button><a class="refTag" href="#archive/'+ph.src+'">查看资料记录</a>'+nouns.map(r=>'<a class="refTag" href="#map/'+r.id+'">'+h(r.title)+'</a>').join('')+'</div>');
  if(s){
   $('#annotation .metrics').insertAdjacentHTML('beforebegin','<select id="focusPoint" aria-label="单独显示一个点">'+tag(-1,'显示全部 '+marks[pair].length+' 个测点')+marks[pair].map((m,i)=>tag(i,(i+1)+' · '+m.name+' · '+m.d+' px')).join('')+'</select>');
@@ -312,10 +312,11 @@ document.addEventListener('error',e=>{
 function themeTest(k){
  const n=cams[k].n;
  switch(theme){
+ case '精修':return k.startsWith('J');
  case '对照':return !!pairs[k];
  case '全校':return /^(A|C|E24|X11)/.test(k);
  case '塔':return /水塔|林地|塔冠/.test(n)||['B01','E01','Y12'].includes(k);
- case '核心':return /图文|门柱|南门|号门正面|教学|中轴|明德|至善|校徽|一教|二教|英庐|群庐|萃庐|荟庐|学院|法庭/.test(n);
+ case '核心':return /图文|中庭|装饰灯|门柱|南门|号门正面|教学|中轴|明德|至善|校徽|一教|二教|英庐|群庐|萃庐|荟庐|学院|法庭/.test(n);
  case '运动':return /球场|八道|体育|文体|田径|看台|活动中心|礼堂|跑道/.test(n);
  case '生活':return /宿舍|庐|商|林荫|医院|食堂|公寓|新民|钟|生肖/.test(n);
  case '湖':return /湖|折桥|罗盘|石拱/.test(n);
@@ -328,19 +329,23 @@ function gallery(){
  galleryItems=camKeys.filter(k=>k.startsWith($('#camArea').value)&&themeTest(k)&&match(k+' '+cams[k].n+' '+cams[k].source,$('#camQuery').value));
  t('#camCount',galleryItems.length+' / '+camKeys.length);
  html('#gallery',galleryItems.map(k=>{
- const c=cams[k];return '<button class="tile" data-view="'+k+'">'+preview(k,true,c.h>c.w?'tall':'')+(pairs[k]?'<span class="badge">'+(stats[k]?'测点':'对照')+'</span>':'')+'<span class="legend"><span class="code">'+k+'</span><span>'+h(c.n)+'</span></span></button>'
+ const c=cams[k];return '<button class="tile" data-view="'+k+'">'+preview(k,true,c.h>c.w?'tall':'')+(pairs[k]?'<span class="badge">'+c.edition+' · '+(stats[k]?'测点':'对照')+'</span>':'')+'<span class="legend"><span class="code">'+k+'</span><span>'+h(c.n)+'</span></span></button>'
  }).join('')||noRows);toggle('[data-theme]',b=>b.dataset.theme===theme);
 }
 $$('[data-theme]').forEach(b=>b.onclick=()=>{theme=b.dataset.theme;if(!theme){$('#camArea').value='';$('#camQuery').value=''}gallery()});
 $('#camArea').onchange=$('#camQuery').oninput=gallery;
 $('#gallery').onclick=e=>{const k=e.target.closest('[data-view]')?.dataset.view;if(k)showLarge(k,galleryItems)};
 const dialog=$('#viewer');
-function showLarge(k,lineup){
+function showLarge(k,lineup,old=false){
  current=k;viewQueue=lineup;
- const pos=lineup.indexOf(k),c=cams[k],ph=photos[k],url=c?.img||ph.local,info=k+'　'+(c?.n||ph.label);
+ const pos=lineup.indexOf(k),active=cams[k],c=old&&active?.previous?{...active,...active.previous,edition:'v05'}:active,ph=photos[k],url=c?.img||ph.local,info=k+'　'+(c?.n||ph.label)+(c?'　·　'+c.edition:'');
+ const flip=$('#flipVersion');
+ flip.hidden=!active?.previous;
+ flip.classList.toggle('on',old);flip.textContent=old?'回到 v06':'看 v05';
+ flip.onclick=()=>showLarge(k,lineup,!old);
  t('#shotInfo',info);
  $('#large').classList.remove('native');$('#large').alt=info;$('#large').src=url;
- $('#original').href=url;$('#toPair').hidden=!pairs[k];
+ $('#original').href=url;$('#toPair').hidden=!pairs[k]||old;
  t('#viewFoot',(pos+1)+' / '+lineup.length+'　·　'+(c?c.w+' × '+c.h+'　'+(c.projection==='ORTHO'?'正交 '+fmt(c.scale)+' m':fmt(c.lens)+' mm')+'　·　'+c.p.map(fmt).join(', ')+' m':ph.dimensions+'　·　'+refs[ph.src].name)+'　·　点击缩放　← → 翻页　Esc 关闭');
  $$('.arr').forEach(e=>e.hidden=lineup.length<2);
  if(!dialog.open)dialog.showModal();
@@ -359,7 +364,7 @@ $('#toPair').onclick=()=>{dialog.close();go('compare/'+current)};
 let gesture;
 $('#viewCanvas').onpointerdown=e=>gesture=[e.clientX,e.clientY];
 $('#viewCanvas').onpointerup=e=>{if(!gesture||e.pointerType!=='touch'||$('#large').classList.contains('native'))return;const d=e.clientX-gesture[0];if(Math.abs(d)>60&&Math.abs(e.clientY-gesture[1])<50)step(d>0?-1:1);gesture=null};
-html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v05'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v05'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
+html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v06'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v06'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
 function sourceList(){
  const q=$('#refQuery').value;
  html('#refList',Object.entries(refs).filter(([k,v])=>match([k,v.name,v.date,v.region,v.note,...Object.keys(photos).filter(pk=>photos[pk].src===k)].join(' '),q)).map(([k,v])=>{
