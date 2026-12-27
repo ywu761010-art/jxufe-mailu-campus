@@ -33,7 +33,22 @@ if len(sc.view_layers)>1:
     sc.cycles.use_auto_tile=True
     sc.cycles.tile_size=1280
 cams={o['镜号']:o for o in sc.objects if o.type=='CAMERA' and '镜号' in o}
+safe='oidn' in names
+names=[name for name in names if name!='oidn']
 if 'all' in names:names=sorted(cams)
+def frame_check(path):
+    # 部分显卡在超宽画幅可能在文件写出后仍给出黑帧。抽取三行检查已写入的 PNG。
+    image=bpy.data.images.load(str(path),check_existing=False)
+    try:
+        w,h=image.size[:];n=image.channels
+        if w<4 or h<4 or n<3:return False
+        vals=[]
+        for y in [h//4,h//2,3*h//4]:
+            a=y*w*n
+            px=image.pixels[a:a+w*n]
+            vals.extend(px[1::n*20])
+        return max(vals)>.004 and max(vals)-min(vals)>.003
+    finally:bpy.data.images.remove(image)
 exposure=sc.view_settings.exposure
 for name in names:
     if name=='cpu':continue
@@ -47,11 +62,22 @@ for name in names:
     if len(sc.view_layers)>1:
         pixels=c['建议宽']*c['建议高']*(int(factor)/100)**2
         # 10 MP 以上曾有 OptiX 报完成但返回全黑。保持光线计算在 GPU，仅将大幅图的降噪改为 CPU。
-        cpu_denoise=pixels>=1.e7 or dev!='OPTIX'
+        cpu_denoise=safe or pixels>=1.e7 or dev!='OPTIX'
+        sc.cycles.use_auto_tile=cpu_denoise or pixels>7.e6
         sc.cycles.denoiser='OPENIMAGEDENOISE' if cpu_denoise else 'OPTIX'
         if hasattr(sc.cycles,'denoising_use_gpu'):sc.cycles.denoising_use_gpu=False
     fn=c.name.replace(' · ','_')+'.png';sc.render.filepath=str(path/fn)
     t=time.time()
     bpy.ops.render.render(write_still=True)
+    if not frame_check(sc.render.filepath):
+        print('RETRY_FRAME',name,flush=True)
+        # 若降噪器曾返回全黑，改为分块直接输出，避免在显存紧张时分配新的全幅缓冲。
+        sc.cycles.use_denoising=False
+        sc.cycles.use_auto_tile=True
+        sc.cycles.adaptive_threshold=.014
+        bpy.ops.render.render(write_still=True)
+        if not frame_check(sc.render.filepath):raise RuntimeError('渲染图缺失或亮度异常 '+name)
+        sc.cycles.use_denoising=True
+        sc.cycles.adaptive_threshold=.028 if int(samples)>=24 else .045
     print('VIEW_OK',fn,round(time.time()-t,2),flush=True)
 
