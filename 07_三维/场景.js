@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v06'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v07'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -121,7 +121,7 @@ if(total!==src.instances)throw Error('实例统计与网格数据不符。');
 packed=null;
 gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.DITHER);
 gl.clearColor(0,0,0,0);gl.clearDepth(1);
-const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true};
+const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true,bronze:false,animal:false};
 let current='all',name='',zoom=1,yaw=-66,elev=52,at=[6,193,12],h0=1080,aspect=1,W=1,H=1,scale=1,queued=false,timer=0,quick=false,wasFast=false;
 function drawScene(axes,center,w,h,meter,fast,pass){
  const bit=opt.early?2:1;let visible=0,tri=0;
@@ -150,17 +150,60 @@ function drawScene(axes,center,w,h,meter,fast,pass){
 }
 const refNames={
  'S1.01':'南门','S1.02':'图文信息大楼','S2.01':'一教','S3.01':'二教','S4.01':'大学生活动中心','S4.02':'大礼堂','S4.03':'体育馆','S4.T':'田径场',
- 'S7.01':'商业街西段','S7.02':'商业街东段','S7.T1':'假山水塔','S7.P':'新民广场','S6.01':'和庐 A','S6.02':'和庐 B','S6.03':'和庐 C',
+ 'S7.01':'商业街西段','S7.02':'商业街东段','S7.T1':'假山水塔','S7.P':'十二生肖广场','S6.01':'和庐 A','S6.02':'和庐 B','S6.03':'和庐 C',
  'N1.01':'三教','N1.02':'中至大楼','N4.01':'实训楼 · 方案','N3.M':'管理思想文化园','N3.R':'红色文化广场','S7.06':'6 号门','N2.07G':'7 号门','N1.08':'8 号门'
 };
 const major=['S7.T1','S4.01','S7.01','S1.02','N1.01','S4.T','S1.01','N1.02','S2.01','S3.01','N4.01','S4.03','S6.02','N3.R','N2.03','S5.11','S7.P','S2.L','S3.L','N1.08','N2.07G','S4.02','S7.02','S7.06'];
 const near=Object.keys(features).filter(k=>['校门','广场','水景','运动','建筑'].includes(features[k].kind));
 const pins=$('#pins');
+const isStair=k=>['S7.E','S7.R','S7.U'].includes(k);
+const subviews={'S7.U':'S7.01','S7.E':'S7.01','S7.A':'S7.P','S7.N':'S7.P','S7.R':'S7.01'};
+const parentKey=k=>Object.hasOwn(subviews,k)?subviews[k]:k;
+const stairEnds=[src.stair['上口中心'],src.stair['下口中心']];
+function tint(on){
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lut);
+ gl.texSubImage2D(gl.TEXTURE_2D,0,src.bronzeSlot,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array(on?[140,100,64,0]:src.colors[src.bronzeSlot]));
+ cv.dataset.toned=String(on)
+}
+function closeUp(sign){
+ at=[sign[2],sign[3],(sign[4]+sign[5])/2];h0=Math.max(9,15/aspect);zoom=1;yaw=-72;elev=26;request()
+}
 function labels(axes,width,height){
  if(!opt.tags){pins.replaceChildren();return}
  const boxes=[],list=new Set([name,...major,...(height<390?near:[])]),children=[];
+ if(isStair(current)&&width<135){
+  // 两个点始终跟随 Blender 上下口，刻意不标单侧运行方向。
+  const pos=stairEnds.map(v=>{
+    const p=sub(v,at);
+    return [W*(.5+dot(axes[0],p)/width),H*(.5-dot(axes[1],p)/height)]
+  });
+  const span=Math.hypot(pos[0][0]-pos[1][0],pos[0][1]-pos[1][1]);
+  if(span>8)pos.forEach(([x,y],idx)=>{
+    if(x<9||x>W-9||y<21||y>H-10)return;
+    const [dx,dy]=pos[1-idx],s=(Math.abs(x-dx)>6?Math.sign(x-dx):idx?1:-1);
+    const tx=clamp(x+s*(W<620?48:65),43,W-43),ty=clamp(y+(y-dy>12?1:-1)*(W<620?35:44),46,H-57);
+    if(ty<86&&tx<230||ty>H-120&&tx>W-76)return;
+    const node=el('div',null,'landing'+(idx?' start':''));
+    node.style.left=x+'px';node.style.top=y+'px';
+    const line=el('i',node);line.style.width=Math.hypot(tx-x,ty-y)+'px';line.style.transform='rotate('+Math.atan2(ty-y,tx-x)+'rad)';
+    const lab=el('span',node,'',idx?'上行入口':'中桥上口');
+    lab.style.left=tx-x+'px';lab.style.top=ty-y+'px';
+    children.push(node);boxes.push([tx,ty,42]);
+  })
+ }
+ if(opt.animal&&width<117){
+  for(const q of src.signs){
+   const p=sub([q[2],q[3],q[5]+.1],at),x=W*(.5+dot(axes[0],p)/width),y=H*(.5-dot(axes[1],p)/height)-3;
+   if(x<16||x>W-17||y<39||y>H-19||(y<85&&x<250)||(x>W-79&&y>H-145))continue;
+   if(boxes.some(([a,b])=>Math.abs(a-x)<26&&Math.abs(b-y)<29))continue;
+   const btn=el('button',null,'pin zoo',q[1]);btn.style.left=x+'px';btn.style.top=y+'px';
+   btn.title='近看'+q[1]+' · 排序为估计';btn.onclick=()=>closeUp(q);children.push(btn);boxes.push([x,y,15]);
+  }
+ }
  for(const k of list){
   const a=features[k];if(!a)continue;
+  if(isStair(current)&&k==='S7.01')continue;
+  if((current==='S7.N'||current==='S7.A'||width<44)&&k==='S7.P')continue;
   const z=k==='S7.T1'?42:(a.bounds&&a.kind!=='道路'?Math.min(a.bounds[1][2],54):a.z+2);
   const p=sub([a.x,a.y,z],at);
   let x=W*(.5+dot(axes[0],p)/width),y=H*(.5-dot(axes[1],p)/height)-6;
@@ -225,6 +268,18 @@ function fit(){
 }
 function camera(key){
  const f=features[key];
+ if(['S7.U','S7.E','S7.P','S7.A','S7.N','S7.R'].includes(key)){
+  zoom=1;
+  if(isStair(key)){
+   at=stairEnds[0].map((v,i)=>(v+stairEnds[1][i])*.5);
+   if(key==='S7.E'){yaw=-55;elev=69;h0=Math.max(27,44/aspect);at[2]=8.6}
+   else if(key==='S7.U'){yaw=87;elev=28;h0=Math.max(14,22/aspect);at[2]=8.3}
+   else{yaw=0;elev=90;h0=Math.max(20,34/aspect)}
+  }else if(key==='S7.N'){at=[-3,298.55,7];yaw=0;elev=90;h0=Math.max(42,63/aspect)}
+  else if(key==='S7.A'){at=[18.1,298.52,7.27];yaw=-51;elev=20;h0=Math.max(6.1,10.2/aspect)}
+  else{at=[-1.5,298.55,8];yaw=-102;elev=47;h0=Math.max(52,65/aspect)}
+  return
+ }
  let bounds=[-372,-440,0,403,867,52];yaw=aspect>=1.12?-69:-12;elev=56;
  if(key==='south'){bounds=[-372,-440,0,403,376,50];yaw=-18;elev=61}
  if(key==='north'){bounds=[-303,348,0,295,867,52];yaw=-16;elev=60}
@@ -251,17 +306,34 @@ function camera(key){
 function link(host,title,url){let a=el('a',host,'',title);a.href=url;return a}
 function action(host,label,fn){let b=el('button',host,'',label);b.onclick=fn;return b}
 function explain(key){
+ const raw=key;key=parentKey(key);
  const f=features[key],node=$('#info');node.replaceChildren();name=f?key:'';
  $('#back').href='打开麦庐园.html#map'+(f?'/'+key:'');
  if(f){
   el('div',node,'id',key+'　/　'+f.region+'　·　'+f.kind);
-  el('h2',node,'',f.title);
+  el('h2',node,'',isStair(raw)?'西段中桥双扶梯':f.title);
   el('p',node,'',key==='S7.T1'?'据位置补充记录 U01，水塔位于商业街与大学生活动中心之间的假山上。塔高约 28 m，山体高差约 5.65 m。高度和具体坐标均为估算。':f.done);
-  el('div',node,'','X '+f.x+'　Y '+f.y+'　Z '+Number(f.z).toFixed(2)+' m').id='coord';
+  const stepView=isStair(raw);
+  el('div',node,'',stepView?'模型标高　上口 '+stairEnds[0][2]+' m　下口 '+stairEnds[1][2]+' m':'X '+f.x+'　Y '+f.y+'　Z '+Number(f.z).toFixed(2)+' m').id='coord';
   el('p',node,'note',key==='S7.T1'?'点“查看三者关系”从西侧看全景。勾选“移开山顶树冠”可直接查看塔基、山石和上山踏步。':f.note||f.status);
   const l=el('div',node);l.id='links';
   if(key==='S7.T1')action(l,'查看三者关系',()=>{camera('S7.G');at=[-94,178,17];yaw=-89;elev=45;h0=Math.max(234,385/aspect);zoom=1;request()});
   if(key==='S7.T1'||key==='S7.T2')action(l,'近看塔基',()=>{camera('S7.T2');$('#hill').checked=true;opt.hill=true;request()});
+  if(key==='S7.01'){
+   if(raw!=='S7.E')action(l,'中桥扶梯',()=>goto('S7.E'));
+   if(raw!=='S7.U')action(l,'从广场看上行',()=>goto('S7.U'));
+   if(raw!=='S7.R')action(l,'俯视上下口',()=>goto('S7.R'));
+   if(raw!=='S7.01')action(l,'看商业街西段',()=>goto('S7.01'));
+   action(l,'十二生肖广场',()=>goto('S7.P'))
+  }
+  if(key==='S7.P'){
+   if(raw!=='S7.N')action(l,'俯视半圆',()=>goto('S7.N'));
+   if(raw!=='S7.P')action(l,'从钟楼看',()=>goto('S7.P'));
+   if(raw!=='S7.A')action(l,'近看马与蛇',()=>goto('S7.A'));
+   action(l,'中桥扶梯',()=>goto('S7.E'));
+   link(l,'生肖照片对照 ↗','打开麦庐园.html#compare/K05')
+  }
+  if(key==='S7.P'||key==='S7.01')link(l,'前后对照 ↗','商街与生肖.html#'+(key==='S7.P'?'K04':'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
   if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/J06');
@@ -273,11 +345,11 @@ function explain(key){
   el('p',node,'note',key==='north'?'数字经济实训大楼按公开方案建模，施工进度及落成外观没有足够依据。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
   const l=el('div',node);l.id='links';action(l,'定位假山水塔',()=>goto('S7.T1'));link(l,'正北总图 ↗','打开麦庐园.html#map');
  }
- $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===key));
+ $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true
 }
 function goto(k,move=true){
- if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,k))k='all';
+ if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
  current=k;if(move)camera(k);explain(k);
  if(location.hash.slice(1)!==k)location.hash=k;
  request()
@@ -334,21 +406,21 @@ cv.onpointercancel=()=>{points.clear();down=null;cv.classList.remove('grab');req
 cv.ondblclick=e=>{const b=cv.getBoundingClientRect();pick(e.clientX-b.left,e.clientY-b.top,true)};
 cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();magnify(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?19:1),-490,490)*.00156),e.clientX-b.left,e.clientY-b.top)},{passive:false});
 $('#mode').onclick=()=>{panning=!panning;$('#spin').classList.toggle('on',!panning);$('#pan').classList.toggle('on',panning)};
-$('#birds').onclick=()=>{yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
+$('#birds').onclick=()=>{if(current==='S7.P'&&zoom===1){goto('S7.N');return}if(isStair(current)&&zoom===1){goto('S7.R');return}yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
 $('#compass').onclick=()=>{yaw=0;request()};
 $('#reset').onclick=()=>goto(current);
 $('#plus').onclick=()=>magnify(1.45);$('#minus').onclick=()=>magnify(1/1.45);
 $('#expand').onclick=()=>{document.body.classList.toggle('wide');$('#expand').title=document.body.classList.contains('wide')?'展开侧栏':'收起侧栏';fit();request()};
 for(const k in opt){
  const b=$('#'+k);b.checked=opt[k];b.onchange=()=>{
-  opt[k]=b.checked;if(k==='leaves')$('#hill').disabled=!b.checked;request()
+  opt[k]=b.checked;if(k==='bronze')tint(opt[k]);if(k==='leaves')$('#hill').disabled=!b.checked;request()
  }
 }
 const search=$('#find'),results=$('#matches');
 function find(){
  const norm=v=>v.replace(/\s/g,'').toLowerCase(),s=norm(search.value);
  const rank=Array.from(new Set([...major,...keys.slice(1)])).filter(k=>{
-  const a=features[k];return a&&norm([k,a.title,a.kind,a.region,refNames[k]||''].join(' ')).includes(s)
+  const a=features[k];return a&&norm([k,a.title,a.kind,a.region,refNames[k]||'',k==='S7.01'?'横桥双扶梯自动扶梯电梯上行入口中桥':k==='S7.P'?'铜像雕像新民广场生肖十二生肖广场':''].join(' ')).includes(s)
  });
  results.replaceChildren();
  for(const k of rank.slice(0,28)){

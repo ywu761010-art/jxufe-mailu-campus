@@ -18,7 +18,7 @@
   <nav aria-label="主导航">
     <a href="#map" data-page="map">校园总图</a><a href="三维浏览.html" id="three">三维浏览</a><a href="#compare" data-page="compare">参考对照</a><a href="#views" data-page="views">镜头图库</a><a href="#archive" data-page="archive">资料与版本</a>
   </nav>
-  <div class="project"><span>v06</span><a class="solid" id="mainFile" href="03_全校/麦庐园_v06_图文楼与生活区.blend">主工程 <span aria-hidden="true">↗</span></a></div>
+  <div class="project"><span>v07</span><a class="solid" id="mainFile" href="03_全校/麦庐园_v07_商业街与生肖广场.blend">主工程 <span aria-hidden="true">↗</span></a></div>
 </header>
 <main>
 <section id="map" class="page">
@@ -27,10 +27,10 @@
       <div class="lrow"><h2>分区索引</h2><span id="rowCount" class="count"></span></div>
       <label class="search"><span class="magnify"></span><input id="query" placeholder="搜索楼名、路名或编号" type="search" autocomplete="off" aria-label="搜索台账"></label>
       <div class="lrow choices"><select id="zone" aria-label="筛选区域"><option value="">全部区域</option></select><select id="kind" aria-label="筛选类别"><option value="">全部类别</option></select></div>
-      <div class="fast"><button data-preset="tower">水塔</button><button data-preset="axis">图文楼</button><button data-preset="pending">待核 8</button><button data-preset="all">重置</button></div>
+      <div class="fast"><button data-preset="tower">水塔</button><button data-preset="axis">图文楼</button><button data-preset="mall">扶梯</button><button data-preset="zodiac">生肖</button><button data-preset="pending">待核 8</button><button data-preset="all">重置</button></div>
     </div>
     <div id="rows" class="scroll" aria-label="分项列表"></div>
-    <div class="sourceFoot"><a href="05_核对/v06/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/07_道路清单.csv">道路清单 ↗</a></div>
+    <div class="sourceFoot"><a href="05_核对/v07/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/07_道路清单.csv">道路清单 ↗</a></div>
   </aside>
   <div id="mapStage">
     <div class="mapTop">
@@ -38,7 +38,7 @@
       <div class="checks surface"><label><input id="ghost" type="checkbox">底图线</label><label><input id="labels" type="checkbox" checked>地名</label></div>
     </div>
     <svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="正北俯视，滚轮缩放，按住拖动，小圆点或轮廓可选择" role="application" tabindex="0">
-      <image id="plan" x="0" y="0" width="1800" height="3000" preserveAspectRatio="none" href="04_预览/v06/A01_两区正北俯视.png"></image>
+      <image id="plan" x="0" y="0" width="1800" height="3000" preserveAspectRatio="none" href="04_预览/v07/A01_两区正北俯视.png"></image>
       <g id="boundary"></g><g id="raw" hidden></g><g id="hits"></g><g id="pins"></g><g id="highlight"></g>
     </svg>
     <div id="north" aria-label="上北"><b>N</b><svg viewBox="0 0 18 27"><path d="M9 0 18 27 9 20 0 27Z" fill="#183f36"/><path d="M9 3V19L16 24Z" fill="#f4eee2"/></svg></div>
@@ -53,9 +53,9 @@
 </section>
 <section id="compare" class="page" hidden>
   <aside class="pairPanel">
-    <div class="filters"><div class="lrow"><h2>观察机位</h2><span class="count">55 组</span></div>
+    <div class="filters"><div class="lrow"><h2>观察机位</h2><span class="count">66 组</span></div>
     <label class="search"><span class="magnify"></span><input id="pairQuery" type="search" placeholder="搜索机位或来源" autocomplete="off" aria-label="搜索对照"></label>
-    <label class="inlineCheck"><input type="checkbox" id="pointsOnly">仅含像素测点的 12 组</label></div>
+    <label class="inlineCheck"><input type="checkbox" id="pointsOnly">仅含像素测点的 13 组</label></div>
     <div id="pairList" class="scroll"></div>
   </aside>
   <div id="comparison" class="scroll">
@@ -67,16 +67,16 @@
   </div>
 </section>
 <section id="views" class="page panelPage" hidden>
-  <div class="pageHead"><div><div class="eyebrow">模型出图 / 121 个视角</div><h1>镜头图库</h1></div>
-    <div class="lrow"><label class="search"><span class="magnify"></span><input id="camQuery" placeholder="搜索名称或镜号" type="search" autocomplete="off" aria-label="筛选机位"></label>
-    <select id="camArea" aria-label="镜头分组"><option value="">全部分组</option><option value="A">A · 总图与鸟瞰</option><option value="B">B · 校园中轴</option><option value="C">C · 片区总览</option><option value="D">D · 地标与场地</option><option value="E">E · 建筑与街道</option><option value="F">F · 构件与校园生活</option><option value="J">J · 中庭与生活区精修</option><option value="X">X · 高位核查</option><option value="Y">Y · 重点补查</option></select></div>
+  <div class="pageHead"><div><div class="eyebrow">模型出图 / 134 个视角</div><h1>镜头图库</h1></div>
+    <div class="lrow"><a class="outline" href="商街与生肖.html">商街与生肖对照 ↗</a><label class="search"><span class="magnify"></span><input id="camQuery" placeholder="搜索名称或镜号" type="search" autocomplete="off" aria-label="筛选机位"></label>
+    <select id="camArea" aria-label="镜头分组"><option value="">全部分组</option><option value="A">A · 总图与鸟瞰</option><option value="B">B · 校园中轴</option><option value="C">C · 片区总览</option><option value="D">D · 地标与场地</option><option value="E">E · 建筑与街道</option><option value="F">F · 构件与校园生活</option><option value="J">J · 中庭与生活区精修</option><option value="K">K · 商街与生肖</option><option value="X">X · 高位核查</option><option value="Y">Y · 重点补查</option></select></div>
   </div>
-  <div class="gallerybar"><div class="fast"><button data-theme="" class="on">全部</button><button data-theme="精修">本次精修</button><button data-theme="全校">全校鸟瞰</button><button data-theme="塔">水塔与林地</button><button data-theme="核心">中轴与教学</button><button data-theme="运动">文体</button><button data-theme="生活">生活区</button><button data-theme="湖">湖岸</button><button data-theme="北区">北区</button><button data-theme="对照">有参考对照</button></div><span class="count" id="camCount"></span></div>
+  <div class="gallerybar"><div class="fast"><button data-theme="" class="on">全部</button><button data-theme="精修">商街与生肖</button><button data-theme="全校">全校鸟瞰</button><button data-theme="塔">水塔与林地</button><button data-theme="核心">中轴与教学</button><button data-theme="运动">文体</button><button data-theme="生活">生活区</button><button data-theme="湖">湖岸</button><button data-theme="北区">北区</button><button data-theme="对照">有参考对照</button></div><span class="count" id="camCount"></span></div>
   <div id="gallery"></div>
 </section>
 <section id="archive" class="page panelPage" hidden>
   <div class="pageHead"><div><div class="eyebrow">江西财经大学 · 麦庐园南北区</div><h1>资料与版本</h1></div>
-    <div class="lrow"><a class="outline" href="README.md">工程说明 ↗</a><a class="outline" href="https://github.com/ywu761010-art/jxufe-mailu-campus" target="_blank" rel="noopener">GitHub 公开仓库 ↗</a></div>
+    <div class="lrow"><a class="outline" href="商街与生肖.html">商街与生肖对照 ↗</a><a class="outline" href="README.md">工程说明 ↗</a><a class="outline" href="https://github.com/ywu761010-art/jxufe-mailu-campus" target="_blank" rel="noopener">GitHub 公开仓库 ↗</a></div>
   </div>
   <div id="editionList"></div>
   <div class="reading">
@@ -85,15 +85,15 @@
     <div><h3>证据范围</h3><p>校图用于认名和位置关系，影像用于校核，外观按不同时期的照片组合。重点楼有立面参照，遮挡面和配套建筑仍有估计。数据不适用于测绘或施工。</p></div>
   </div>
   <div class="files">
-    <a href="05_核对/01_白模检查.md">白模复查 ↗</a><a href="05_核对/02_水塔复核.md">水塔视线 ↗</a><a href="05_核对/04_修订量级.csv">面积差异 ↗</a><a href="05_核对/v06/05_照片投影点.csv">逐点投影 ↗</a><a href="05_核对/06_底图逐项覆盖.csv">地图对应 ↗</a><a href="05_核对/v06/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/v06/精修复查.md">参考差异 ↗</a><a href="05_核对/v06/10_预览清单.csv">镜头清单 ↗</a><a href="打开麦庐园_v05.html">v05 原图册 ↗</a><a href="05_核对/09_几何检查与版本.md">前五版检查 ↗</a><a href="05_核对/v06/底图_轮廓叠加.png">底图复查 ↗</a><a href="05_核对/v06/视口_全校实体模式.png">实体视口 ↗</a>
+    <a href="05_核对/01_白模检查.md">白模复查 ↗</a><a href="05_核对/02_水塔复核.md">水塔视线 ↗</a><a href="05_核对/04_修订量级.csv">面积差异 ↗</a><a href="05_核对/v07/05_照片投影点.csv">逐点投影 ↗</a><a href="05_核对/06_底图逐项覆盖.csv">地图对应 ↗</a><a href="05_核对/v07/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/v07/商街与生肖复查.md">参考差异 ↗</a><a href="05_核对/v07/10_预览清单.csv">镜头清单 ↗</a><a href="打开麦庐园_v06.html">v06 图册 ↗</a><a href="打开麦庐园_v05.html">v05 原图册 ↗</a><a href="05_核对/09_几何检查与版本.md">前五版检查 ↗</a><a href="05_核对/v07/底图_轮廓叠加.png">底图复查 ↗</a><a href="05_核对/v07/视口_全校实体模式.png">实体视口 ↗</a>
   </div>
-  <div class="pageHead subHead"><div><div class="eyebrow">2026.12.27 查阅 · 50 个来源 / 131 份图像记录</div><h2>参考资料索引</h2></div><div class="lrow"><label class="search"><span class="magnify"></span><input type="search" id="refQuery" placeholder="搜索来源、日期或区域" aria-label="搜索参考资料"></label><a class="outline" href="00_资料/逐图索引.csv">逐图清单 ↗</a></div></div>
+  <div class="pageHead subHead"><div><div class="eyebrow">2026.12.27 查阅 · 53 个来源 / 132 份图像记录</div><h2>参考资料索引</h2></div><div class="lrow"><label class="search"><span class="magnify"></span><input type="search" id="refQuery" placeholder="搜索来源、日期或区域" aria-label="搜索参考资料"></label><a class="outline" href="00_资料/逐图索引.csv">逐图清单 ↗</a></div></div>
   <p class="quiet">各日期以网页发布或图像时相为准，同一图片多次刊登仅作一次观测。原始图文留在研究用本机目录。离线副本缺少照片时可通过出处查看。</p>
   <div id="refList"></div>
   <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 派生地理数据采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>。公开图文著作权归各自权利人。模型为校园外景研究，非校方发布。</footer>
 </section>
 </main>
-<dialog id="viewer"><div id="viewTop"><div id="shotInfo"></div><div class="lrow"><button id="flipVersion" hidden>看 v05</button><button id="toPair">参考对照</button><a id="original" target="_blank" rel="noopener">原图 ↗</a><button class="close" aria-label="关闭预览" id="closeView">×</button></div></div><div id="viewCanvas"><img id="large" alt=""></div><button class="arr prev" aria-label="上一张">‹</button><button class="arr next" aria-label="下一张">›</button><div id="viewFoot"></div></dialog>
+<dialog id="viewer"><div id="viewTop"><div id="shotInfo"></div><div class="lrow"><button id="flipVersion" hidden>上一版</button><button id="toPair">参考对照</button><a id="original" target="_blank" rel="noopener">原图 ↗</a><button class="close" aria-label="关闭预览" id="closeView">×</button></div></div><div id="viewCanvas"><img id="large" alt=""></div><button class="arr prev" aria-label="上一张">‹</button><button class="arr next" aria-label="下一张">›</button><div id="viewFoot"></div></dialog>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>@@JS@@</script>
 </body>

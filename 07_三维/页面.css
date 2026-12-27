@@ -28,4 +28,24 @@ body.wide .layout{grid-template-columns:1fr}body.wide #panel{display:none}
 @media(max-width:580px){header{padding:0 10px}.brand span{display:none}.brand b{font-size:21px}.links{font-size:12px;gap:9px}.tools{justify-content:space-between;gap:0}.tools button{padding:6px clamp(4px,1.8vw,11px);font-size:12px}.switches{grid-template-columns:1fr 1fr}#compass{width:42px;height:42px}#zoom button{width:34px;height:35px}.pin{font-size:11px}}
 @media(max-width:360px){.tools button{padding:6px 4px;font-size:11px}#readout{display:none}}
 @media(prefers-reduced-motion:reduce){svg,button{transition:none!important}}
+.pin.zoo{border-radius:24px;padding:3px 6px;font-size:12px;color:#fff;background:#795235;box-shadow:0 2px 6px #30230833}
+.pin.zoo:after{border-top-color:#795235}
+.pin.zoo:hover,.pin.zoo:hover:after{background:var(--jade);border-top-color:var(--jade)}
+#links button.on{background:#155946;color:white}
+@media(min-width:981px) and (max-width:1310px){
+ .tools button{padding-inline:8px}.brand span{display:none}.tools{gap:1px}
+}
+.landing{position:absolute;z-index:2;--tone:#164d42;pointer-events:none}
+.landing.start{--tone:#864416}
+.landing:after{content:"";position:absolute;left:-5px;top:-5px;width:7px;height:7px;box-sizing:content-box;border-radius:50%;border:2px solid #fff;background:var(--tone);box-shadow:0 1px 4px #1e312a50}
+.landing i{position:absolute;top:-1px;left:0;height:2px;background:#fff;box-shadow:0 0 2px #14282290;transform-origin:left center}
+.landing span{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:5px 10px;border-radius:5px;box-shadow:0 1px 7px #25302838;color:#fff;background:var(--tone);font-size:12px;font-weight:600}
+@media (max-width:620px){.landing span{font-size:11px;padding:4px 6px}}
+@media(max-width:700px){.tools button span{display:none}.tools{gap:0}.tools button{padding-inline:6px}}
+@media(max-width:470px){
+ .tools button{font-size:12px;padding-inline:3px}.tools{gap:0}
+}
+@media(max-width:374px){
+ header{padding-inline:6px}.tools button{font-size:11px;padding-inline:2px}
+}
 
