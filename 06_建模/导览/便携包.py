@@ -3,10 +3,10 @@ import json, zipfile, re, shutil, hashlib, struct
 from pathlib import Path
 from urllib.parse import quote,unquote,urlsplit
 from 生成导览 import root,base
-from 第七版 import collect7
+from 第八版 import collect8
 from 校订 import study
-folder=root/'工作/便携包_v07'
-output=root/'08_便携/Mailu-v07-3D.zip'
+folder=root/'工作/便携包_v08'
+output=root/'08_便携/Mailu-v08-3D.zip'
 repo='https://github.com/ywu761010-art/jxufe-mailu-campus/'
 def github(src):
     if not src or src.startswith(('https:','http:','#','//','mailto:')):return src
@@ -14,11 +14,11 @@ def github(src):
     assert not norm.startswith(('/','..')) and ':/' not in norm,src
     path,sep,fragment=norm.partition('#')
     assert (root/path).is_file(),path
-    link='raw/refs/tags/v07/' if path.endswith('.blend') else 'blob/v07/'
+    link='raw/refs/tags/v08/' if path.endswith('.blend') else 'blob/v08/'
     return repo+link+quote(path,safe='/')+sep+fragment
-local={'01_白模/A01_两区正北俯视.png':'views/white.jpg','04_预览/v07/A01_两区正北俯视.png':'views/A01.jpg',
-    '05_核对/v07/林地_隐去局部树冠检查.png':'views/hill.jpg',
-    '05_核对/v07/视口_全校实体模式.png':'views/solid.jpg','05_核对/v07/底图_轮廓叠加.png':'views/geo.jpg'}
+local={'01_白模/A01_两区正北俯视.png':'views/white.jpg','04_预览/v08/A01_两区正北俯视.png':'views/A01.jpg',
+    '05_核对/v08/林地_隐去局部树冠检查.png':'views/hill.jpg',
+    '05_核对/v08/视口_全校实体模式.png':'views/solid.jpg','05_核对/v08/底图_轮廓叠加.png':'views/geo.jpg'}
 files=set()
 def save(name,text):
     for src,here in local.items():text=text.replace(src,here)
@@ -44,17 +44,19 @@ def jpeg(name):
     assert min(w,h)>80
     files.add(name);return w,h
 def build():
-    d=collect7();assert len(d['cams'])==134
+    d=collect8();assert len(d['cams'])==142
     for c in d['editions']:c['path']=github(c['path'])
     for k,c in d['refs'].items():
         if c.get('url'):c['url']=github(c['url'])
     for c in d['photos'].values():c['local']=''
+    for item in d['pairs'].values():item.pop('still',None)
     for k,c in d['cams'].items():
         def use(img,key):
             img['img']='views/'+key+'.jpg'
             img['w'],img['h']=jpeg(img['img'])
         use(c,k);c['thumb']=c['img']
         if c.get('previous'):use(c['previous'],'old'+k)
+        if c.get('baseline'):use(c['baseline'],'base'+k)
     for name in ['white','geo','solid','hill','L01','L02','L03','L04']:jpeg('views/'+name+'.jpg')
     (folder/'07_三维').mkdir(exist_ok=True)
     for k in ['校区数据.js','场景.js','页面.css']:
@@ -67,18 +69,18 @@ def build():
         assert guide.count(key)==1;guide=guide.replace(key,value)
     guide=guide.replace('主工程 <span','下载工程 <span').replace('原图 ↗','大图 ↗')
     save('打开麦庐园.html',guide)
-    save('先读我.txt','''江西财经大学 · 麦庐园三维校园　v07
+    save('先读我.txt','''江西财经大学 · 麦庐园三维校园　v08
 先将整个压缩包解压到同一文件夹，保留目录结构。三个页面都可以直接在浏览器内打开。
 
-三维浏览.html　可拖动、缩放、选建筑，点“扶梯”查看商业街中桥，点“生肖广场”或切换正北俯视。
-商街与生肖.html　拖动分界线，对照新旧位置，另有两种材质试色和黄昏补拍。
-打开麦庐园.html　包括白模、南北区总图、134 个镜头、66 组参考记录及分项说明。
+三维浏览.html　可拖动、缩放、选建筑，点“东段”查看敞开街口，点“扶梯”查看西段中桥，点“生肖广场”或切换正北俯视。
+商街与生肖.html　拖动分界线，对照东段八个角度、扶梯和生肖，另有两种材质试色和黄昏补拍。
+打开麦庐园.html　包括白模、南北区总图、142 个镜头、75 组参考记录及分项说明。
 
 本包使用浏览级 JPEG，模型与图册可离线使用。若设备不支持 WebGL 2，可查看图册和对照页。
-工程下载、完整 PNG、核对文件与第三方照片出处需联网。包内没有第三方原图，参考页保留测点及来源链接。
+工程下载、核对文件与第三方照片出处需联网。完整 PNG 请在项目主页的 04_预览 查找。包内没有第三方原图，参考页保留测点及来源链接。
 项目为外景重建研究。地理数据 © OpenStreetMap contributors，派生地理数据采用 ODbL 1.0。
 模型与校方无隶属关系，边界、标高、半径、材质和其他未实测内容参见资料与版本。
-https://github.com/ywu761010-art/jxufe-mailu-campus/tree/v07
+https://github.com/ywu761010-art/jxufe-mailu-campus/tree/v08
 ''')
     for name in ('三维浏览.html','打开麦庐园.html','商街与生肖.html'):
         a=(folder/name).read_text('utf8')
@@ -90,7 +92,7 @@ https://github.com/ywu761010-art/jxufe-mailu-campus/tree/v07
     output.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(output,'w',compression=zipfile.ZIP_DEFLATED,compresslevel=7)as z:
         for f in sorted(files):
-            z.write(folder/f,'Mailu-v07/'+f,compress_type=zipfile.ZIP_STORED if f.endswith('.jpg') else zipfile.ZIP_DEFLATED)
+            z.write(folder/f,'Mailu-v08/'+f,compress_type=zipfile.ZIP_STORED if f.endswith('.jpg') else zipfile.ZIP_DEFLATED)
     with zipfile.ZipFile(output)as z:
         assert len(z.namelist())==len(files) and z.testzip() is None
     assert output.stat().st_size<99*1024**2

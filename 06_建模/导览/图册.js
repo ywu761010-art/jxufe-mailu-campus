@@ -7,6 +7,11 @@ const byId=Object.fromEntries(records.map(r=>[r.id,r]));
 const camKeys=Object.keys(cams).sort(),pairKeys=Object.keys(pairs);
 const h=str=>String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const t=(key,s)=>$(key).textContent=s, html=(key,s)=>$(key).innerHTML=s;
+t('#pairTotal',pairKeys.length+' 组');
+t('#measuredTotal',pairKeys.filter(k=>marks[k]?.length).length);
+t('#cameraTotal',camKeys.length);
+t('#refTotal',Object.keys(refs).length);
+t('#photoTotal',Object.keys(photos).length);
 const match=(v,q)=>q.toLowerCase().trim().split(/\s+/).every(word=>String(v).toLowerCase().includes(word));
 const located=r=>r && r.xy.every(Number.isFinite);
 const tag=(k,n)=>'<option value="'+h(k)+'">'+h(n)+'</option>';
@@ -19,12 +24,12 @@ const uniq=a=>[...new Set(a)];
 const limit=(x,l,u)=>Math.min(Math.max(x,l),u);
 const viewsFor=r=>r.views.trim().split(/\s+/).filter(k=>cams[k]);
 let detailPoint=-1;
-let selected='S7.T1', chosen='D02', pair='J06',mode='side', theme='',pointOn=true, line=50,viewQueue=[],current='', currentPage='';
+let selected='S7.T1', chosen='D02', pair='Q05',mode='side', theme='',pointOn=true, line=50,viewQueue=[],current='', currentPage='';
 const origin=cams.A01.p,F=3000/cams.A01.scale;
 const coords=([x,y])=>[900+(x-origin[0])*F,1500+(origin[1]-y)*F];
 const points=arr=>arr.map(p=>coords(p).map(x=>x.toFixed(1)).join(',')).join(' ');
 const chart=$('#chart'), white='01_白模/A01_两区正北俯视.png';
-const clusters=[['N3.M','文化园'],['N1.01','三教'],['N2.04','北区宿舍'],['S5.11','静庐'],['S7.P','十二生肖广场'],['S4.T','田径场'],['S1.02','图文楼'],['S4.01','活动中心'],['S1.P1','明德广场'],['S1.01','南门'],['S2.L','西湖'],['S3.L','东湖'],['N4.01','实训楼方案'],['S4.W','篮球场'],['S7.01','商业街'],['S6.02','和庐'],['N1.02','中至大楼'],['N3.P','问鼎'],['S4.03','体育馆'],['S2.01','一教'],['S3.01','二教'],['S2.02','荟庐'],['S3.02','英庐'],['S3.03','群庐'],['S2.03','萃庐'],['S4.02','大礼堂'],['S5.03','一食堂'],['S6.04','二食堂'],['S7.T1','水塔'],['S1.P2','至善广场'],['S7.03','校医院']];
+const clusters=[['N3.M','文化园'],['N1.01','三教'],['N2.04','北区宿舍'],['S5.11','静庐'],['S7.P','十二生肖广场'],['S4.T','田径场'],['S1.02','图文楼'],['S4.01','活动中心'],['S1.P1','明德广场'],['S1.01','南门'],['S2.L','西湖'],['S3.L','东湖'],['N4.01','实训楼方案'],['S4.W','篮球场'],['S7.01','商业街西段'],['S7.02','商业街东段'],['S6.02','和庐'],['N1.02','中至大楼'],['N3.P','问鼎'],['S4.03','体育馆'],['S2.01','一教'],['S3.01','二教'],['S2.02','荟庐'],['S3.02','英庐'],['S3.03','群庐'],['S2.03','萃庐'],['S4.02','大礼堂'],['S5.03','一食堂'],['S6.04','二食堂'],['S7.T1','水塔'],['S1.P2','至善广场'],['S7.03','校医院']];
 let ox=900,oy=1500,zoom=1,kpx=1,fitK=1,stageW=0,stageH=0;
 let layer='main';
 function boost(){
@@ -157,7 +162,7 @@ function reveal(zone){
  if(b.top<a.top||b.bottom>a.bottom)parent.scrollTop+=(b.top+b.bottom-a.top-a.bottom)/2;
  if(b.left<a.left||b.right>a.right)parent.scrollLeft+=(b.left+b.right-a.left-a.right)/2;
 }
-const quickList={'S7.T1':'tower','S1.02':'axis','S7.01':'mall','S7.P':'zodiac'};
+const quickList={'S7.T1':'tower','S1.02':'axis','S7.02':'east','S7.01':'mall','S7.P':'zodiac'};
 const mapFilters=['#zone','#kind','#query'];
 function filterReset(){mapFilters.forEach(s=>$(s).value='')}
 function showRows(){
@@ -195,7 +200,7 @@ function detail(reset=true){
  const strip=views.length>1?'<div class="filmstrip">'+views.map(k=>'<button data-film="'+k+'" class="'+(chosen===k?'on':'')+'" title="'+h(cams[k].n)+'">'+preview(k,true)+'<span>'+k+'</span></button>').join('')+'</div>':'';
  const related=views.filter(k=>pairs[k]), rel=related.includes(chosen)?chosen:related[0];
  const more=related.length&&!pairs[chosen]?'相关对照':'参考对照';
- const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button><a class="gl-link" href="三维浏览.html#'+h(selected)+'">三维查看 ↗</a>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.01'||selected==='S7.P'?'<a href="商街与生肖.html#'+(selected==='S7.P'?'K04':'K02')+'">前后对照 ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/v07/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">查看山体 ↗</a>':'')+'</div>';
+ const acts='<div class="inlineActions">'+(ready?'<button data-locate>放大定位</button><a class="gl-link" href="三维浏览.html#'+h(selected)+'">三维查看 ↗</a>':'')+(rel?'<a href="#compare/'+rel+'">'+more+' '+rel+' ↗</a>':'')+(selected==='S7.01'||selected==='S7.02'||selected==='S7.P'?'<a href="商街与生肖.html#'+(selected==='S7.P'?'K04':selected==='S7.02'?'Q01':'K02')+'">前后对照 ↗</a>':'')+(selected==='S7.T1'?'<a href="05_核对/v08/林地_隐去局部树冠检查.png" target="_blank" rel="noopener">查看山体 ↗</a>':'')+'</div>';
  const coordsBox=ready?'<div class="coords">'+cell('东向 X · m',fmt(r.xy[0]))+cell('北向 Y · m',fmt(r.xy[1]))+cell('地坪 Z · m',fmt(r.z))+'</div>':'';
  const meta=[r.levels,r.parts?r.parts+' 组成体块':'',r.path?'路径约 '+fmt(r.metres)+' m':''].filter(Boolean);
  const context=selected==='S7.T1'?'<p class="detailSec">校内商业街以南、大学生活动中心以北的假山。按使用者补充定位，塔顶再与和庐、图文楼航拍比对。</p>':'';
@@ -254,7 +259,7 @@ function compareImages(){
  const p=pairs[pair],photo=photos[p.ref],c=cams[pair],src=refs[photo.src];
  const original=tab(src.url,'出处 ↗');
  let reference;
- if(photo.local)reference='<img class="comparisonImg" data-photo="'+h(p.ref)+'" alt="'+h(photo.label)+'" src="'+h(photo.local)+'">'+overlay(pair,false);
+ if(photo.local)reference='<img class="comparisonImg" data-photo="'+h(p.ref)+'" alt="'+h(photo.label)+'" src="'+h(p.still||photo.local)+'">'+overlay(pair,false);
  else{
   mode='side';$('#pairOptions').hidden=true;$('#pairOptions [data-mode=slide]').disabled=true;
   const refMarks=overlay(pair,false);
@@ -262,7 +267,7 @@ function compareImages(){
  }
  const rendering='<img class="comparisonImg" data-view="'+pair+'" alt="'+h(c.n)+'" src="'+h(c.img)+'">'+overlay(pair,true);
  const side=mode==='side';
- const left='<strong>参考 · '+p.ref+'</strong>',right='<strong>'+c.edition+' 模型 · '+pair+'</strong>';
+ const left='<strong>参考 · '+p.ref+(p.still?' 帧 69':'')+'</strong>',right='<strong>'+c.edition+' 模型 · '+pair+'</strong>';
  const title=(a,b)=>'<div class="lab">'+a+b+'</div>';
  if(side){
   html('#juxtapose','<div class="sides"><div>'+title(left,original)+'<div class="frame">'+reference+'</div></div><div>'+title(right,tab(c.img,'原图 ↗'))+'<div class="frame">'+rendering+'</div></div></div>')
@@ -318,7 +323,8 @@ document.addEventListener('error',e=>{
 function themeTest(k){
  const n=cams[k].n;
  switch(theme){
- case '精修':return k.startsWith('K')||['E02','E03','J06','E04','Y09','Y10','B08'].includes(k);
+ case '东段':return k.startsWith('Q');
+ case '精修':return k.startsWith('Q')||k.startsWith('K')||['E02','E03','J06','E04','Y09','Y10','B08'].includes(k);
  case '对照':return !!pairs[k];
  case '全校':return /^(A|C|E24|X11)/.test(k);
  case '塔':return /水塔|林地|塔冠/.test(n)||['B01','E01','Y12'].includes(k);
@@ -344,7 +350,7 @@ $('#gallery').onclick=e=>{const k=e.target.closest('[data-view]')?.dataset.view;
 const dialog=$('#viewer');
 function showLarge(k,lineup,old=false){
  current=k;viewQueue=lineup;
- const pos=lineup.indexOf(k),active=cams[k],c=old&&active?.previous?{...active,...active.previous}:active,ph=photos[k],url=c?.img||ph.local,info=k+'　'+(c?.n||ph.label)+(c?'　·　'+c.edition:'');
+ const pos=lineup.indexOf(k),active=cams[k],c=old&&active?.previous?{...active,...active.previous}:active,ph=photos[k],url=c?.img||(currentPage==='compare'&&pairs[pair]?.ref===k&&pairs[pair]?.still)||ph.local,info=k+'　'+(c?.n||ph.label)+(c?'　·　'+c.edition:'');
  const flip=$('#flipVersion');
  flip.hidden=!active?.previous;
  flip.classList.toggle('on',old);flip.textContent=old?'回到 '+active.edition:'看 '+(active?.previous?.edition||'旧版')+(active?.previous?.moved?' 旧机位':'');
@@ -370,7 +376,7 @@ $('#toPair').onclick=()=>{dialog.close();go('compare/'+current)};
 let gesture;
 $('#viewCanvas').onpointerdown=e=>gesture=[e.clientX,e.clientY];
 $('#viewCanvas').onpointerup=e=>{if(!gesture||e.pointerType!=='touch'||$('#large').classList.contains('native'))return;const d=e.clientX-gesture[0];if(Math.abs(d)>60&&Math.abs(e.clientY-gesture[1])<50)step(d>0?-1:1);gesture=null};
-html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v07'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v07'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
+html('#editionList',editions.map(v=>'<a class="edition '+(v.id==='v08'?'active':'')+'" href="'+h(v.path)+'" title="SHA256 · '+v.sha+'"><span class="code">'+v.id+(v.id==='v08'?' / 主工程':'')+'</span><h3>'+v.title+'</h3><p>'+v.objects.toLocaleString('zh-CN')+' 对象　'+v.cams+' 机位</p><div>'+v.size+' MB　.blend ↗</div></a>').join(''));
 function sourceList(){
  const q=$('#refQuery').value;
  html('#refList',Object.entries(refs).filter(([k,v])=>match([k,v.name,v.date,v.region,v.note,...Object.keys(photos).filter(pk=>photos[pk].src===k)].join(' '),q)).map(([k,v])=>{
@@ -395,7 +401,10 @@ function navigate(){
   if(prev!==page&&id)$('#pairQuery').value='';
   $('#pairOptions [data-mode=slide]').disabled=false;compareShow(id);
  }
- if(page==='views'&&!$('#gallery').children.length)gallery();
+ if(page==='views'){
+  if(!$('#gallery').children.length)gallery();
+  if(Object.hasOwn(cams,id))showLarge(id,camKeys.filter(v=>v[0]===id[0]));
+ }
  if(page==='archive'){
   $('#refQuery').value=Object.hasOwn(refs,id)?id:'';sourceList();
   if(Object.hasOwn(refs,id))requestAnimationFrame(()=>$('#ref-'+id)?.scrollIntoView({block:'center'}));

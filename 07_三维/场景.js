@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v07'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v08'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -83,6 +83,7 @@ function texture(fmt,w,h,type,data=null){
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  gl.texImage2D(gl.TEXTURE_2D,0,fmt,w,h,0,fmt===gl.RGBA8?gl.RGBA:gl.DEPTH_COMPONENT,type,data);return t
 }
+if(src.colors.length>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('当前设备的色卡纹理宽度不足，请改用图册。');
 const lut=texture(gl.RGBA8,src.colors.length,1,gl.UNSIGNED_BYTE,new Uint8Array(src.colors.flat()));
 const lightSize=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)),lightAxes=basis(-38,56);
 function target(size,withColor){
@@ -157,7 +158,8 @@ const major=['S7.T1','S4.01','S7.01','S1.02','N1.01','S4.T','S1.01','N1.02','S2.
 const near=Object.keys(features).filter(k=>['校门','广场','水景','运动','建筑'].includes(features[k].kind));
 const pins=$('#pins');
 const isStair=k=>['S7.E','S7.R','S7.U'].includes(k);
-const subviews={'S7.U':'S7.01','S7.E':'S7.01','S7.A':'S7.P','S7.N':'S7.P','S7.R':'S7.01'};
+const isEast=k=>['S7.02','S7.Q2','S7.Q8'].includes(k);
+const subviews={'S7.Q2':'S7.02','S7.Q8':'S7.02','S7.U':'S7.01','S7.E':'S7.01','S7.A':'S7.P','S7.N':'S7.P','S7.R':'S7.01'};
 const parentKey=k=>Object.hasOwn(subviews,k)?subviews[k]:k;
 const stairEnds=[src.stair['上口中心'],src.stair['下口中心']];
 function tint(on){
@@ -203,6 +205,7 @@ function labels(axes,width,height){
  for(const k of list){
   const a=features[k];if(!a)continue;
   if(isStair(current)&&k==='S7.01')continue;
+  if(isEast(current)&&['S7.01','S7.02','S7.P','S6.04'].includes(k))continue;
   if((current==='S7.N'||current==='S7.A'||width<44)&&k==='S7.P')continue;
   const z=k==='S7.T1'?42:(a.bounds&&a.kind!=='道路'?Math.min(a.bounds[1][2],54):a.z+2);
   const p=sub([a.x,a.y,z],at);
@@ -268,6 +271,14 @@ function fit(){
 }
 function camera(key){
  const f=features[key];
+ if(isEast(key)){
+  // Q01 为用户旧图方向，Q02 与 Q08 分别从北向正投影和东侧复核。机位由世界坐标确定。
+  zoom=1;
+  if(key==='S7.Q2'){at=[38.6,298.54,7];yaw=0;elev=90;h0=Math.max(55.55,78.2/aspect)}
+  else if(key==='S7.Q8'){at=[41.6,298.14,9.7];yaw=115.21;elev=25.26;h0=Math.max(48.5,66./aspect)}
+  else{at=[39.5,297.18,9.63];yaw=-85.66;elev=16.03;h0=Math.max(36.24,53.88/aspect)}
+  return
+ }
  if(['S7.U','S7.E','S7.P','S7.A','S7.N','S7.R'].includes(key)){
   zoom=1;
   if(isStair(key)){
@@ -319,6 +330,18 @@ function explain(key){
   const l=el('div',node);l.id='links';
   if(key==='S7.T1')action(l,'查看三者关系',()=>{camera('S7.G');at=[-94,178,17];yaw=-89;elev=45;h0=Math.max(234,385/aspect);zoom=1;request()});
   if(key==='S7.T1'||key==='S7.T2')action(l,'近看塔基',()=>{camera('S7.T2');$('#hill').checked=true;opt.hill=true;request()});
+  if(key==='S7.02'){
+   if(raw!=='S7.02')action(l,'从钟楼看东街',()=>goto('S7.02'));
+   if(raw!=='S7.Q2')action(l,'俯视东段',()=>goto('S7.Q2'));
+   if(raw!=='S7.Q8')action(l,'从二食堂回看',()=>goto('S7.Q8'));
+   const studyCode=raw==='S7.Q2'?'Q02':raw==='S7.Q8'?'Q08':'Q01';
+   link(l,'前后对照 ↗','商街与生肖.html#'+studyCode);
+   link(l,raw==='S7.Q2'?'校图对照 ↗':'照片对照 ↗','打开麦庐园.html#compare/'+(studyCode==='Q01'?'Q05':studyCode));
+   link(l,'走进东街 ↗','打开麦庐园.html#views/Q07');
+   action(l,'生肖半圆',()=>goto('S7.N'));
+   action(l,'西段中桥',()=>goto('S7.E'));
+  }
+  if(key==='S7.P'||key==='S7.01')action(l,'商业街东段',()=>goto('S7.02'));
   if(key==='S7.01'){
    if(raw!=='S7.E')action(l,'中桥扶梯',()=>goto('S7.E'));
    if(raw!=='S7.U')action(l,'从广场看上行',()=>goto('S7.U'));
@@ -333,7 +356,7 @@ function explain(key){
    action(l,'中桥扶梯',()=>goto('S7.E'));
    link(l,'生肖照片对照 ↗','打开麦庐园.html#compare/K05')
   }
-  if(key==='S7.P'||key==='S7.01')link(l,'前后对照 ↗','商街与生肖.html#'+(key==='S7.P'?'K04':'K02'));
+  if(key==='S7.P'||key==='S7.01')link(l,'前后对照 ↗','商街与生肖.html#'+({'S7.N':'K04','S7.A':'L02','S7.P':'K08','S7.R':'K11','S7.01':'K01'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
   if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/J06');
@@ -406,7 +429,7 @@ cv.onpointercancel=()=>{points.clear();down=null;cv.classList.remove('grab');req
 cv.ondblclick=e=>{const b=cv.getBoundingClientRect();pick(e.clientX-b.left,e.clientY-b.top,true)};
 cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();magnify(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?19:1),-490,490)*.00156),e.clientX-b.left,e.clientY-b.top)},{passive:false});
 $('#mode').onclick=()=>{panning=!panning;$('#spin').classList.toggle('on',!panning);$('#pan').classList.toggle('on',panning)};
-$('#birds').onclick=()=>{if(current==='S7.P'&&zoom===1){goto('S7.N');return}if(isStair(current)&&zoom===1){goto('S7.R');return}yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
+$('#birds').onclick=()=>{if(isEast(current)&&zoom===1){goto('S7.Q2');return}if(current==='S7.P'&&zoom===1){goto('S7.N');return}if(isStair(current)&&zoom===1){goto('S7.R');return}yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
 $('#compass').onclick=()=>{yaw=0;request()};
 $('#reset').onclick=()=>goto(current);
 $('#plus').onclick=()=>magnify(1.45);$('#minus').onclick=()=>magnify(1/1.45);
@@ -420,7 +443,7 @@ const search=$('#find'),results=$('#matches');
 function find(){
  const norm=v=>v.replace(/\s/g,'').toLowerCase(),s=norm(search.value);
  const rank=Array.from(new Set([...major,...keys.slice(1)])).filter(k=>{
-  const a=features[k];return a&&norm([k,a.title,a.kind,a.region,refNames[k]||'',k==='S7.01'?'横桥双扶梯自动扶梯电梯上行入口中桥':k==='S7.P'?'铜像雕像新民广场生肖十二生肖广场':''].join(' ')).includes(s)
+  const a=features[k];return a&&norm([k,a.title,a.kind,a.region,refNames[k]||'',k==='S7.01'?'横桥双扶梯自动扶梯电梯上行入口中桥':k==='S7.02'?'东段敞开街口二食堂东街走廊商业街AB栋':k==='S7.P'?'铜像雕像新民广场生肖十二生肖广场':''].join(' ')).includes(s)
  });
  results.replaceChildren();
  for(const k of rank.slice(0,28)){

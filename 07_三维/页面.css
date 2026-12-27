@@ -35,6 +35,13 @@ body.wide .layout{grid-template-columns:1fr}body.wide #panel{display:none}
 @media(min-width:981px) and (max-width:1310px){
  .tools button{padding-inline:8px}.brand span{display:none}.tools{gap:1px}
 }
+@media(max-width:1270px) and (min-width:981px){
+ .tools button{padding-inline:7px}.brand span{display:none}.links{gap:10px}
+ .tools button[data-place="S7.02"] span{display:none}
+}
+@media(max-width:640px){.tools button{padding-inline:4px}}
+@media(max-width:475px){.tools button{padding-inline:3px;font-size:11px}}
+@media(max-width:360px){.tools button{padding-inline:1.8px;font-size:10.5px}}
 .landing{position:absolute;z-index:2;--tone:#164d42;pointer-events:none}
 .landing.start{--tone:#864416}
 .landing:after{content:"";position:absolute;left:-5px;top:-5px;width:7px;height:7px;box-sizing:content-box;border-radius:50%;border:2px solid #fff;background:var(--tone);box-shadow:0 1px 4px #1e312a50}

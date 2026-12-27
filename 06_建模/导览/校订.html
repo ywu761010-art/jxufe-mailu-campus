@@ -63,9 +63,9 @@ footer{display:flex;flex-wrap:wrap;gap:5px 21px;border-top:1px solid var(--line)
 @media(max-width:680px){header{padding:12px 4vw;font-size:13px}nav{gap:12px}.mark{font-size:20px;gap:5px}.mark svg{width:28px;height:28px}main{padding:18px 4vw}.titles{display:grid;gap:8px;margin-bottom:11px}.mode{width:max-content;font-size:13px}.mode button{padding:5px 13px}#group{gap:5px;font-size:13px}#group button{padding:5px 8px}#views{grid-template-columns:repeat(3,1fr);gap:4px}#views img{height:17vw}.stamp{top:6px;right:6px;padding:3px 7px;font-size:11px}#old .stamp{left:6px}#rule span{width:33px;line-height:33px;font-size:14px}#imageBox.both{grid-template-columns:1fr}#imageBox{min-height:0}.bar{font-size:12px}#views button{padding:4px;font-size:12px}#views button span{display:block;font-size:11px}.eyebrow{font-size:11px}header nav a:last-child{display:none}}
 </style></head>
 <body>
-<header><div><a class="mark" href="打开麦庐园.html"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M3 34h36M7 34V17l9-4v21m10 0V13l9 4v17M16 13V8h10v5M13 8l8-5 8 5M18 34v-7h6v7M8 20l8-3m10 0 8 3M21 14v5"/></svg>麦庐园</a><span class="breadcrumb">南区　/　生活区</span></div><nav><a href="三维浏览.html#S7.E">旋转模型 ↗</a><a href="打开麦庐园.html#views">全校图册</a><a href="05_核对/v07/商街与生肖复查.md">核对记录</a></nav></header>
+<header><div><a class="mark" href="打开麦庐园.html"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M3 34h36M7 34V17l9-4v21m10 0V13l9 4v17M16 13V8h10v5M13 8l8-5 8 5M18 34v-7h6v7M8 20l8-3m10 0 8 3M21 14v5"/></svg>麦庐园</a><span class="breadcrumb">南区　/　生活区</span></div><nav><a id="orbitView" href="三维浏览.html#S7.02">旋转模型 ↗</a><a href="打开麦庐园.html#views">全校图册</a><a href="05_核对/v08/东段复查.md">核对记录</a></nav></header>
 <main>
-<div class="titles"><div><div class="eyebrow">江西财经大学　·　校区重建　/　v07</div><h1>商业街与十二生肖广场</h1></div><div class="mode" role="group" aria-label="比较方式"><button data-show="onlyOld">修订前</button><button data-show="reveal">滑动对比</button><button data-show="onlyNew">修订后</button><button data-show="both">并排</button></div></div>
+<div class="titles"><div><div class="eyebrow">江西财经大学　·　校区重建　/　v08</div><h1>商业街与十二生肖广场</h1></div><div class="mode" role="group" aria-label="比较方式"><button data-show="onlyOld">修订前</button><button data-show="reveal">滑动对比</button><button data-show="onlyNew">修订后</button><button data-show="both">并排</button></div></div>
 <div id="group" role="group" aria-label="区域"></div>
 <div class="layout">
 <section>
@@ -105,7 +105,7 @@ function openStudy(){
  const id=location.hash.slice(1);current=Object.hasOwn(data,id)?id:ids[0];index=ids.indexOf(current);
  const c=data[current];$('#sub').textContent=current+'　/　'+c.source;$('#name').textContent=c.name;$('#note').textContent=c.text;$('#limit').textContent=c.limit;
  $('#imageBox').style.aspectRatio=c.ratio;
- $('#model').href='三维浏览.html#'+c.model;$('#photo').href='打开麦庐园.html#compare/'+c.pair;
+ $('#orbitView').href=$('#model').href='三维浏览.html#'+c.model;$('#photo').href='打开麦庐园.html#compare/'+c.pair;
  for(const [slot,old]of[['#old',true],['#new',false]]){
   const lab=old?c.left:c.right,path=old?c.old:c.new,img=$(slot+' img');img.src=path;img.alt=lab+' · '+c.name;
   $(slot+' .stamp').textContent=lab;$(old?'#oa':'#na').href=path;$(old?'#oa':'#na').textContent=lab+' ↗'
