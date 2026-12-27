@@ -1,0 +1,71 @@
+{
+  "path": "03_全校/麦庐园_v04_校核修订.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 04 校核修订",
+  "sha256": "421351b94e25af23b2ef34ca62c0bac96db8dc6de9af29aac9e48fefbfce62f5",
+  "MB": 49.848,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 4517,
+  "meshObjects": 4365,
+  "meshData": 717,
+  "visibleMeshes": 4365,
+  "polygons": 1714154,
+  "instancePolygons": 11851094,
+  "vertices": 3085823,
+  "collections": 147,
+  "groups": 56,
+  "materials": 166,
+  "cameras": 95,
+  "camera": "E24",
+  "lights": 1,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      53.24
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {
+    "name": "S7.T1 │ 假山水塔",
+    "base": [
+      -96.0,
+      180.0,
+      13.449999809265137
+    ],
+    "box": [
+      [
+        -100.925,
+        175.075,
+        13.195
+      ],
+      [
+        -91.075,
+        184.925,
+        32.037
+      ]
+    ],
+    "visible": true
+  },
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": []
+  },
+  "pass": true
+}
