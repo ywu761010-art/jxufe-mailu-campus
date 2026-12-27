@@ -1,0 +1,90 @@
+"""单独启动 Blender，依次重开每个文件与验证，绝不保存对 .blend 的更改。
+例: blender --background --factory-startup --disable-autoexec --python-exit-code 2 -P 06_建模/validate.py -- 1 2 3 4
+"""
+import sys,json,bpy,math,os,hashlib,time
+import numpy as np
+from mathutils import Vector
+from pathlib import Path
+base=Path(__file__).resolve().parent
+root=base.parent
+sys.path.insert(0,str(base))
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend']
+from plan import units,zones
+oldkeys=sorted(units)
+import revisions
+revisions.apply()
+keys=sorted(units)
+def name(f):return f.relative_to(root).as_posix()
+def inspect_file(stage):
+    code=int(stage[-1])
+    draft=stage.startswith('d')
+    dest=root/'工作' if draft else root/'05_核对'
+    f=root/'工作'/('draft'+str(code)+'.blend') if draft else root/paths[code]
+    t=time.time()
+    assert 'FINISHED' in bpy.ops.wm.open_mainfile(filepath=str(f),load_ui=False,use_scripts=False)
+    sc=bpy.context.scene
+    bpy.context.view_layer.update()
+    objs=list(sc.objects)
+    meshes=[o for o in objs if o.type=='MESH']
+    cams={o.get('镜号','?'):o for o in objs if o.type=='CAMERA'}
+    ids={o['编号']:o for o in objs if o.type=='EMPTY' and '编号' in o}
+    missing=[k for k in (keys if code>=4 else oldkeys) if k not in ids]
+    emptygroups=[k for k,o in ids.items() if not any(j.type=='MESH' and len(j.data.polygons)>0 and j.visible_get() and not j.hide_render for j in o.children)]
+    broken=[];badcoords=[];absent=[];nopoly=[];badmaterial=[];badcamera=[]
+    for m in bpy.data.meshes:
+        if not len(m.polygons):nopoly.append(m.name)
+        a=np.empty(len(m.vertices)*3,dtype=np.float32)
+        m.vertices.foreach_get('co',a)
+        if not np.isfinite(a).all():badcoords.append(m.name)
+        # validate 可能修复非法面；在复制出的数据块上运行，以免改变加载原件
+        check=m.copy()
+        if check.validate(verbose=False,clean_customdata=False):broken.append(m.name)
+        bpy.data.meshes.remove(check)
+    for o in objs:
+        if not np.isfinite(np.array(o.matrix_world)).all() or abs(o.matrix_world.determinant())<1.e-10:badcoords.append(o.name)
+    for m in bpy.data.materials:
+        rgb=m.diffuse_color[:3]
+        if rgb[0]>.98 and rgb[1]<.01 and rgb[2]>.98:badmaterial.append(m.name)
+    links=sorted(set(p for p in bpy.utils.blend_paths(absolute=True,packed=False,local=False) if p))
+    for p in links:
+        if not Path(p).exists():absent.append(p)
+    for k,c in cams.items():
+        if k=='?' or c.data.lens<1 or c.data.clip_end<100 or not c.get('建议高') or not c.get('建议宽'):badcamera.append(c.name)
+    limits=[]
+    for o in meshes:
+        mat=o.matrix_world
+        limits.extend(tuple(mat@Vector(v)) for v in o.bound_box)
+    bbox=[np.min(limits,axis=0).round(2).tolist(),np.max(limits,axis=0).round(2).tolist()]
+    maincamera=sc.camera.get('镜号','') if sc.camera else ''
+    if maincamera not in cams:badcamera.append('无主相机')
+    towers=[o for o in meshes if o.name.startswith('S7.T1')]
+    tower={}
+    if towers:
+        o=towers[0]; pts=np.array([tuple(o.matrix_world@Vector(v)) for v in o.bound_box])
+        tower=dict(name=o.name,base=list(o.location),box=[pts.min(axis=0).round(3).tolist(),pts.max(axis=0).round(3).tolist()],visible=o.visible_get() and not o.hide_render)
+    errors=dict(missing=missing,noModel=emptygroups,meshErrors=broken,nonfinite=badcoords,emptyMeshes=nopoly,brokenLinks=absent,pink=badmaterial,camera=badcamera)
+    errors['units']=[] if sc.unit_settings.system=='METRIC' and sc.unit_settings.scale_length==1 else ['比例不符']
+    errors['tower']=[] if code<3 or tower.get('visible',False) else ['应有水塔']
+    r=dict(path=name(f),version=bpy.app.version_string,scene=sc.name,sha256=hashlib.sha256(f.read_bytes()).hexdigest(),MB=round(f.stat().st_size/1e6,3),units=sc.unit_settings.system,metres_per_unit=sc.unit_settings.scale_length,
+           objects=len(objs),meshObjects=len(meshes),meshData=len(bpy.data.meshes),visibleMeshes=sum(o.visible_get() and not o.hide_render for o in meshes),
+           polygons=sum(len(m.polygons) for m in bpy.data.meshes),instancePolygons=sum(len(o.data.polygons) for o in meshes),
+           vertices=sum(len(m.vertices) for m in bpy.data.meshes),collections=len(bpy.data.collections),groups=len(ids),
+           materials=len(bpy.data.materials),cameras=len(cams),camera=maincamera,lights=len([o for o in objs if o.type=='LIGHT']),bounds=bbox,
+           externalPaths=[p.replace(str(root),'项目') for p in links],libraries=len(bpy.data.libraries),scripts=[o.name for o in bpy.data.texts if o.use_module],tower=tower,errors=errors)
+    if code==5:
+        guides=next(c for c in bpy.context.view_layer.layer_collection.children if c.name.startswith('Z9 '))
+        gs=guides.collection
+        r['guide']=dict(count=len(gs.objects),hidden=guides.hide_viewport,renderOff=gs.hide_render)
+        wrong=[o.name for o in gs.objects if o.type!='CURVE' or 'OSM way' not in o or not o.data.splines]
+        errors['guides']=wrong if len(gs.objects)==97 and gs.hide_render and guides.hide_viewport else ['校核线数量或默认状态异常']
+    r['pass']=not any(errors.values()) and not r['scripts'] and r['visibleMeshes']>0 and len(cams)>1
+    (dest/f'重开检查_v0{code}.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),'utf8')
+    if code>=4:
+        cc=[dict(镜号=k,名称=o.name.split(' · ',1)[1],类型=o.data.type,宽=o['建议宽'],高=o['建议高'],参考=o['照片依据'],位置=list(o.location),旋转=list(o.rotation_euler),焦距mm=o.data.lens,正交画幅m=o.data.ortho_scale,偏移X=o.data.shift_x,偏移Y=o.data.shift_y,曝光补偿EV=o.get('曝光补偿EV',0)) for k,o in sorted(cams.items())]
+        (dest/'镜头.json').write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
+    print('REOPEN',stage,r['pass'],sc.name,'objs',len(objs),'info',str(errors)[:870],'sec',round(time.time()-t,2),flush=True)
+    return r
+if __name__=='__main__':
+    reports=[inspect_file(x) for x in sys.argv[sys.argv.index('--')+1:]]
+    if not all(r['pass'] for r in reports):raise RuntimeError('部分几何需人工复核，请查阅 JSON')
+

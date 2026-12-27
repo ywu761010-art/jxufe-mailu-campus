@@ -1,0 +1,77 @@
+{
+  "path": "工作/draft5.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 05 全校整合",
+  "sha256": "c7e1eae975a7c74ba9927c3c848dc7a2a339b7eaf421fd67b713583751e62de6",
+  "MB": 55.38,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 4727,
+  "meshObjects": 4457,
+  "meshData": 754,
+  "visibleMeshes": 4457,
+  "polygons": 1903477,
+  "instancePolygons": 12538294,
+  "vertices": 3500401,
+  "collections": 148,
+  "groups": 56,
+  "materials": 192,
+  "cameras": 113,
+  "camera": "E24",
+  "lights": 4,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      53.24
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {
+    "name": "S7.T1 │ 假山水塔",
+    "base": [
+      -96.0,
+      180.0,
+      13.449999809265137
+    ],
+    "box": [
+      [
+        -100.925,
+        175.075,
+        13.065
+      ],
+      [
+        -91.075,
+        184.925,
+        41.45
+      ]
+    ],
+    "visible": true
+  },
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": [],
+    "guides": []
+  },
+  "guide": {
+    "count": 97,
+    "hidden": true,
+    "renderOff": true
+  },
+  "pass": true
+}
