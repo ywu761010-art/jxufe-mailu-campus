@@ -45,24 +45,29 @@ def shops(u,b,g,t,r,z):
     ff.box(g,0,-1.15,8.19,w+.72,3.43,.98,'shopB')
     for hh,clr in [(3.36,'shopB'),(4.26,'shopB'),(4.39,'shopStrip'),(8.72,'shopTrim'),(9.11,'shopTrim')]:
         ff.box(t,0,-3.02,hh,w+.68,.128,.094,clr)
-    gr(t,ff,0,-2.99,4.51,w)
+    if STAGE>=7:
+        from plaza7 import shop_roof,storefront
+        shop_roof(ff,w,r,b.name)
+    else:gr(t,ff,0,-2.99,4.51,w)
     count=round(w/6.12);step=w/count
     for k in range(count):
         xx=(k+.5)*step-w/2
         for j in range(2):
             el=.34+4.19*j
             ff.box(g,xx-step/2,-.34,el,.51,.67,4.25,'shopB')
-            glazing(t,ff,xx,-.145,el+.046,step-.39,3.19,['glass2','shopGlass','glass5'][(k+j)%3],4,2,'bronze',.097)
-            ff.box(t,xx+.18,-.268,el+.57,.061,.134,1.33,'silver')
-            ff.box(t,xx-.18,-.268,el+.57,.061,.134,1.33,'silver')
-            y0=-3.11 if j==0 else -1.1
+            if STAGE>=7:storefront(t,ff,xx,step,el,j,k+int(abs(y))+int(abs(x)))
+            else:
+                glazing(t,ff,xx,-.145,el+.046,step-.39,3.19,['glass2','shopGlass','glass5'][(k+j)%3],4,2,'bronze',.097)
+                ff.box(t,xx+.18,-.268,el+.57,.061,.134,1.33,'silver')
+                ff.box(t,xx-.18,-.268,el+.57,.061,.134,1.33,'silver')
+            y0=-3.11 if j==0 else (-1.51 if STAGE>=7 else -1.1)
             sign=['shopCherry','red','board','shopDark','brick','cream','warm','shopB','orange','glass2'][(k+j*4+int(abs(x)))%10]
             ff.box(t,xx,y0+.052,el+3.04,step-.088,.25,.98,sign)
-            if (k+j)%2==0 or b.name.startswith(('A','D')):
+            if STAGE>=7 or (k+j)%2==0 or b.name.startswith(('A','D')):
                 # 只用经校方列出的通用业态，排布与现营业户无关
                 lab=labels[(k*3+int(abs(x))+j*5+int(y))%len(labels)]
                 if lab=='书店':lab='打印'
-                glyph(b.name+' │ 示意店面 '+str(k)+str(j),lab,ff.pt(xx,y0-.112,el+3.52),min(step-.4,.58*len(lab)),.54,.052,'white' if sign not in ['warm','cream'] else 'brickred',*unitgroup(u),yaw=ff.a,font='msyhbd.ttc')
+                glyph(b.name+' │ 示意店面 '+str(k)+str(j),lab,ff.pt(xx,y0-.112,el+3.52),min(step-.4,.58*len(lab)),.54,.052,('商铺白字' if STAGE>=7 else 'white') if sign not in ['warm','cream'] else 'brickred',*unitgroup(u),yaw=ff.a,font='msyhbd.ttc')
             else:ff.box(t,xx,y0-.102,el+3.5,step*.56,.034,.08,'cream')
             ff.box(t,xx,-1.68 if j==0 else -.44,el+3.88,step-.09,2.92 if j==0 else .89,.13,'shopCeil')
             ff.box(t,xx,-1.47 if j==0 else -.6,el+3.79,step*.81,.15,.08,'led')
@@ -73,8 +78,12 @@ def shops(u,b,g,t,r,z):
         ff.box(t,-w/2+j*.62,-1.51,4.53,.025,3.02,.014,'joint')
 def bridges():
     u=units['S7.01'];z=5.55
+    palette['aluminum']='989e9e'
     g=Mesh();t=Mesh();a=Mesh()
-    for xx in (-150.2,-94.63,-46.54):
+    if STAGE>=7:
+        from plaza7 import connect
+        connect(u,gr)
+    for xx in (() if STAGE>=7 else (-150.2,-94.63,-46.54)):
         w=3.31
         g.box(xx,298.47,z+4.05,w,14.56,.48,'shopB',top='shopTile')
         for s in (-1,1):
@@ -85,11 +94,11 @@ def bridges():
             f.box(t,0,0,4.29,8.62,.32,.061,'shopStrip')
         for j in [-1,1]:
             g.box(xx,298.47+j*5.99,z+.19,.53,.65,3.93,'shopB')
-    for xx in [-94.63]:
+    for xx in ([] if STAGE>=7 else [-94.63]):
         for yy in [286.,311.06]:
             g.box(xx,yy,z+4.05,8.25,11.89,.46,'shopB',top='shopTile')
             gr(t,Frame(xx,yy+.16,z),0,0,4.51,6.2)
-    for j in [-1,1]:
+    for j in ([] if STAGE>=7 else [-1,1]):
         g.box(44.5+j*15.83,298.53,z+4.03,2.6,14.59,.5,'shopDark',top='shopTile')
         for s in [-1,1]:gr(t,Frame(44.5+j*15.83+s*1.2,298.53,z,90),0,0,4.52,8.72)
     # 反向的自动扶梯组，位置依据空中影像的宽斑估方位
@@ -111,12 +120,11 @@ def bridges():
                 f.box(t,xx,pos,el,.178,.84,.98,'metal')
                 f.box(t,xx,pos,el+.89,.157,.98,.115,'rubber')
         f.box(g,0,-1.37,.235,3.4,2.91,.09,'metal')
-    palette['aluminum']='989e9e'
-    if STAGE>=6:
+    if STAGE==6:
         from life6 import escalator as detailed
         detailed(u,-141.86,298.52,z,90)
         detailed(u,-55.24,298.49,z,-90)
-    else:
+    elif STAGE<6:
         escalator(-141.86,298.52,90);escalator(-55.24,298.49,-90)
     # 两色石材错缝，沿中线留深色方格
     R=random.Random(817)
@@ -127,6 +135,8 @@ def bridges():
                 cover=R.choice(['shopTile','shopT2','shopT3','shopT4','shopT4','shopTile'])
                 if abs(y-298.48)<1.88 and i%16 in range(7,12):cover='shopDark'
                 a.box(x,y,z+.22,1.17,.916,.054,cover)
-    asset(u,'商街二层连桥与双扶梯',g,.016);asset(u,'玻璃栏板和金属扶手',t);asset(u,'铺地石材',a)
+    if STAGE<7:
+        asset(u,'商街二层连桥与双扶梯',g,.016);asset(u,'玻璃栏板和金属扶手',t)
+    asset(u,'铺地石材',a)
 def run():
     bridges()

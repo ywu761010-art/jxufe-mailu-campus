@@ -203,10 +203,11 @@ def xinmin():
         for k in range(2):
             g.box(-95,298.6+side*(4.26+k*.47),z+.22,135,.11,.038,'brown')
         g.box(79,298.6,z+.09,21.1,56,.13,'walk')
-        for i in range(5):
-            bed(t,12.6,298.6+side*(9.73+i*3.46),z+.25,5.05,2.04,.61,'bush')
+        if STAGE<7:
+            for i in range(5):
+                bed(t,12.6,298.6+side*(9.73+i*3.46),z+.25,5.05,2.04,.61,'bush')
         for i in range(4):
-            light(t,-140+34*i,298.6+side*4.5,z+.23,4.49,'park')
+            if STAGE<7:light(t,-140+34*i,298.6+side*4.5,z+.23,4.49,'park')
     if STAGE>=5:
         import plaza
         plaza.add(c,z)

@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 d=root/'05_核对'
 if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
-    d=d/'v06'
+    d=d/('v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
     d.mkdir(exist_ok=True)
 objs={o.name[:5]:o for o in sc.objects if o.name.startswith('S7.T')}
 tower=objs['S7.T1'];mound=objs['S7.T2']

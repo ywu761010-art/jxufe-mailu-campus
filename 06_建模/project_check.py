@@ -22,7 +22,8 @@ if 'Y06' in cams:ids.update({'Y06':'P21_24','Y05':'C08_03'})
 v6='J01' in cams
 if v6:
     ids.update({'J01':'P21_19','J04':'P21_18','J06':'P24_16'})
-    dest=dest/'v06'
+    if 'K01' in cams:ids['K05']='P25_06'
+    dest=dest/('v07' if 'K01' in cams else 'v06')
     dest.mkdir(exist_ok=True)
 labels={
 'B01':'门架西上角 门架东上角 门架西脚 门架东脚 西侧门楣 东侧门楣 旗杆基座 内圆西缘 内圆东缘 铺地南内缘 铺地南外缘 铭石中心 门前阶脚',
@@ -55,12 +56,30 @@ for view,src in ids.items():
         checks=[('西南灯脚',-14.08,-.08,8.052,392,586),('东南灯脚',14.08,-.08,8.052,672,586)]
     elif view=='J06':
         w,h=700,467
-        def stairpt(name,x,y,z,u,v):return (name,-141.049-y,298.52+x,5.55+z,u,v)
+        from s7_layout import LOWER,AXIS
+        ox,oy=(LOWER,AXIS) if 'K01' in cams else (-141.049,298.52)
+        def stairpt(name,x,y,z,u,v):return (name,ox-y,oy+x,5.55+z,u,v)
         pts=[stairpt('下端踏步左',-1.489,0,.32,145,397),stairpt('下端踏步右',1.489,0,.32,557,397),
              stairpt('上端踏步左',-1.489,7.496,4.53,307,165),stairpt('上端踏步右',1.489,7.496,4.53,393,165),
              stairpt('上扶手左',-1.579,7.701,5.596,303,138),stairpt('上扶手右',1.579,7.701,5.596,390,138),
              stairpt('内扶手左',-.161,-1.024,1.388,312,249),stairpt('内扶手右',.161,-1.024,1.388,390,249)]
         checks=[stairpt('左中线底座',-.263,-1.143,.323,295,451),stairpt('右中线底座',.263,-1.143,.323,414,451)]
+        if 'K01' in cams:
+            pts[4:]=[stairpt('上扶手左',-1.579,7.701,5.5,303,138),stairpt('上扶手右',1.579,7.701,5.5,390,138),
+                      stairpt('内扶手左',-.2,-.96,1.29,312,249),stairpt('内扶手右',.2,-.96,1.29,390,249)]
+            checks=[stairpt('左中线底座',-.263,-1.143,.324,295,451),stairpt('右中线底座',.263,-1.143,.324,414,451)]
+    elif view=='K05':
+        from s7_layout import seats
+        w,h=1080,719;items=list(seats())
+        def qp(i,n,u,v,z=0,dy=0,dx=0):
+            _,animal,x,y,a=items[i-1];a=math.radians(a)
+            return (animal+n,x+math.cos(a)*dx-math.sin(a)*dy,y+math.sin(a)*dx+math.cos(a)*dy,6.671+z,u,v)
+        # 这是从照片辨识的近似中心与外轮廓，部分有遮挡。12 点均参与照片构图，不能当成留出样本。
+        pts=[qp(7,'前蹄',161,582,0,0,-.27),qp(7,'嘴下缘',251,177,1.046,0,-.55),qp(7,'鼻尖',293,112,1.193,0,-.66),
+             qp(7,'方座近角',266,648,-.127,.63,-.741),qp(6,'座面中点',427,614),qp(6,'头部',466,454,1.457,-.06,-.451),
+             qp(5,'座面中点',543,618),qp(4,'座面中点',636,620),qp(3,'座面中点',763,621),qp(2,'座面中点',871,623),
+             qp(1,'座面中点',994,633),qp(1,'座脚',996,695,-.836)]
+        checks=[]
     elif view in ('Y08','B08'):
         (w,h),pts,checks=local_compare.controls(view,.78)
     elif view=='E01':
@@ -111,6 +130,7 @@ for view,src in ids.items():
         err=math.hypot(dx,dy)
         reference=(('端墙参照' if view=='Y06' else '平面参照' if view=='Y05' else '拟合参照') if i<len(pts) else ('视线复核' if view=='Y06' else '轮廓复核' if view=='Y05' else '修订复核' if view in ['B01','E01'] and 'Y06' in cams and i==len(pts) else '留出检查'))
         if v6 and view in ('J04','J06') and i>=len(pts):reference='构件复核'
+        if view=='K05':reference='轮廓参照'
         if v6 and view=='J01':reference='环缘半径参照' if i<len(pts) else '环缘半径复核'
         if v6 and view=='B02' and i>len(pts):reference='构件复核'
         data=[view,src,n,reference,w,h,round(x,3),round(y,3),round(z,3),u,v,round(a,2),round(b,2),round(dx,2),round(dy,2),round(err,2)]

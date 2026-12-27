@@ -63,7 +63,11 @@ def zodiac(c,z):
             if k==6:taper((.431,.02,.16),(.63,.093,-.379),.102,.074)
         m.finish('新民 │ 生肖占位 %02d · %s'%(k+1,name),c,prop={'证据':'C11 给出东西侧关系。造型、材质、数量分配与顺序仅作示意，替换时逐尊修改。'})
 def add(c,z):
-    brickcourt(c,z);zodiac(c,z)
+    brickcourt(c,z)
+    if STAGE>=7:
+        from zodiac7 import zodiac_arc
+        zodiac_arc(c,z)
+    else:zodiac(c,z)
     p=Mesh();rng1=random.Random(2097)
     palette.update({'花瓣':'b91d56','青花纹':'326eab','叶竹':'819e4b'})
     # 盆花沿水池压顶排列。C09_07 早于街巷更新。

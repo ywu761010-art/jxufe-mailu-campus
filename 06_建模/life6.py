@@ -88,11 +88,14 @@ def hecourt(u,fr,w,h,n,bays,pitch,face):
     m.finish(u.key+' │ '+side+'内院 · 灰砖窗洞和格栅',c,pa,prop={'资料':'P21_24','限制':'按照片可见段复制，开间和层数近似。'})
     v.finish(u.key+' │ '+side+'内院 · 立管横栏',c,pa)
 
-def escalator(u,x,y,z,a):
+def escalator(u,x,y,z,a,*,landing=None):
     # 实景缺少精确宽度与总踏步数，按两侧连廊反推。相机在东端向西看。
     gap=6.685 if a>0 else 7.045
     run=7.496;rise=4.21
-    f=Frame(x,y,z,a).sub(0,gap-run,0)
+    if landing is not None:
+        x,y,run=landing
+        f=Frame(x,y,z,a)
+    else:f=Frame(x,y,z,a).sub(0,gap-run,0)
     bottom=.32;top=4.53
     slope=rise/run
     col,pa=unitgroup(u)
@@ -121,10 +124,13 @@ def escalator(u,x,y,z,a):
             for k in (-1,1):f.box(t,xc+.591*k,y0+run/48,high-.002,.028,run/24,.006,'安全黄')
         for k in (-1,1):
             xu=xc+k*.709
-            start=bottom+1.068;end=top+1.066
+            newer=landing is not None
+            start=bottom+(.97 if newer else 1.068);end=top+(.97 if newer else 1.066)
+            tip=-.96 if newer else -1.024
+            if newer and abs(xu)<.25:xu=.2*sign
             f.beam(g,(xu,-.26,bottom+.08),(xu,run+.26,top+.14),.218,.42,'金属铝边')
             # 玻璃侧片、嵌条、四条连续橡胶带
-            stops=[(-1.024,start),(-.245,start),(.14,start+.089),(run-.18,end-.092),(run+.205,end),(run+.817,end)]
+            stops=[(tip,start),(-.245,start),(.14,start+.089),(run-.18,end-.092),(run+.205,end),(run+.817,end)]
             for (y1,h1),(y2,h2) in zip(stops,stops[1:]):
                 f.beam(r,(xu,y1,h1),(xu,y2,h2),.103,.076,'橡胶扶手')
                 f.beam(r,(xu,y1,h1-.034),(xu,y2,h2-.034),.072,.04,'silver')
@@ -132,19 +138,31 @@ def escalator(u,x,y,z,a):
                 f.beam(r,(xu,y1,h1-.8),(xu,y2,h2-.8),.119,.05,'防擦带')
             for yp,zp in stops:
                 f.rod(r,(xu-.052,yp,zp),(xu+.052,yp,zp),.038,'橡胶扶手',12)
-            for endsign,dy,ht in [(-1,-1.024,start),(1,run+.817,end)]:
+            for endsign,dy,ht in [(-1,tip,start),(1,run+.817,end)]:
                 pp=[(xu,dy+endsign*.385*sin(j*pi/14),ht-.385+.385*cos(j*pi/14))for j in range(15)]
                 for i,(p,q) in enumerate(zip(pp,pp[1:])):
                     f.beam(r,p,q,.105,.077,'橡胶扶手')
                     f.rod(r,(xu-.051,p[1],p[2]),(xu+.051,p[1],p[2]),.038,'橡胶扶手',12)
                     t.plane([f.pt(xu,dy,ht-.385),f.pt(*p),f.pt(*q)],'transparent')
-                f.box(r,xu,dy-.078*endsign,ht-1.065,.204,.395,.319,'橡胶扶手')
-                f.box(r,xu,dy-.18*endsign,ht-.913,.143,.225,.086,'指示橙')
+                f.box(r,xu,dy-.078*endsign,ht-(.97 if newer else 1.065),.204,.395,.295 if newer else .319,'橡胶扶手')
+                if newer:
+                    f.box(g,xu,dy-.103*endsign,ht-.963,.212,.45,.067,'防擦带')
+                    for j in range(4):f.box(g,xu,dy-.19*endsign,ht-.77+j*.021,.143,.18,.009,'steel')
+                f.box(r,xu,dy-.18*endsign,ht-(.782 if newer else .913),.143,.225,.086,'指示橙')
         # 一侧蓝色几何提示贴，不虚构广告内容
         f.box(w,1.579*sign,-.21,.766,.019,.238,.572,'white')
         for i in range(3):
             f.rod(w,(1.566*sign,-.21,.862+i*.16),(1.598*sign,-.21,.862+i*.16),.069,'board',12)
     f.beam(g,(0,-.236,bottom+.194),(0,run+.106,top+.149),.346,.282,'金属铝边')
+    if landing is not None:
+        f.box(g,0,-1.02,.279,3.957,2.124,.046,'金属铝边')
+        f.box(g,0,run+.473,top+.001,3.958,.948,.006,'金属铝边')
+        # 梯身下方合拢，中央红字底板从下机头连续到坡段。
+        f.beam(g,(0,.145,bottom-.601),(0,run-.177,top-.756),3.43,.085,'steel')
+        f.box(g,0,-.773,bottom+.004,.526,.74,.072,'shopB')
+        for s in (-1,1):
+            f.box(g,s*1.638,-.736,bottom+.001,.33,.895,.036,'shopB')
+            f.box(r,s*1.638,-1.084,bottom+.04,.133,.083,.012,'指示橙')
     # 照片可见中线红色警示，文字按常用警示语近似处理。
     f.box(w,0,-.633,.329,.221,1.36,.119,'金属铝边')
     f.beam(w,(0,-.879,.472),(0,.5,1.182),.231,.131,'porcelain')
@@ -152,7 +170,12 @@ def escalator(u,x,y,z,a):
         y0=.026-j*.153
         ob=glyph('扶梯 │ 估计警示 '+ch,ch,f.pt(0,y0,1.006+y0*.515),.129,.129,.009,'警示红',c,pa,yaw=a,flat=True,font='msyhbd.ttc')
         ob.rotation_euler.x=.475
-    suffix='西端' if a>0 else '东端'
+    suffix='中桥' if landing is not None else '西端' if a>0 else '东端'
     for m,name in [(g,'桁架与衔接板'),(t,'踏板梳齿与玻璃'),(r,'四路扶手与机头'),(w,'警示与面板')]:
-        m.finish('商街'+suffix+' │ '+name,c,pa,prop={'依据':'P24_16 · 双向扶梯','限制':'轴向、步数、机械构造与提示字样为估计'})
+        ob=m.finish('商街'+suffix+' │ '+name,c,pa,prop={'依据':'P24_16 · 双向扶梯','限制':'轴向、步数、机械构造与提示字样为估计'})
+        if landing is not None:
+            ob['依据']='U03 中间横桥、P24_14–16 玻璃栏板与两路扶梯、I01 形态参照'
+            ob['限制']='桥东侧起步、上行方向、级数和进深为估计。两端旧扶梯已撤。'
+            ob['扶梯组']='S7.01 · 中桥'
+            ob['上口中心']=list(f.pt(0,run,top));ob['下口中心']=list(f.pt(0,0,bottom))
 
