@@ -23,7 +23,10 @@ v6='J01' in cams
 if v6:
     ids.update({'J01':'P21_19','J04':'P21_18','J06':'P24_16'})
     if 'K01' in cams:ids['K05']='P25_06'
-    dest=dest/('v07' if 'K01' in cams else 'v06')
+    if 'Q01' in cams:
+        from east_points8 import east_points
+        ids.update({k:v[0] for k,v in east_points.items()})
+    dest=dest/('v08' if 'Q01' in cams else 'v07' if 'K01' in cams else 'v06')
     dest.mkdir(exist_ok=True)
 labels={
 'B01':'门架西上角 门架东上角 门架西脚 门架东脚 西侧门楣 东侧门楣 旗杆基座 内圆西缘 内圆东缘 铺地南内缘 铺地南外缘 铭石中心 门前阶脚',
@@ -42,7 +45,9 @@ for view,src in ids.items():
     sc.render.resolution_y=cam['建议高']
     sc.render.resolution_percentage=100
     bpy.context.view_layer.update()
-    if view=='J01':
+    if view in ('Q04','Q05','Q06'):
+        _,w,h,pts=east_points[view];checks=[]
+    elif view=='J01':
         # 特征为以 (496,670) 为中心的中值亮度环半径。统一在右上 45° 标注，非单像素量取。
         w,h=991,1288
         r=7.56;xyz=r/math.sqrt(2)
@@ -130,7 +135,7 @@ for view,src in ids.items():
         err=math.hypot(dx,dy)
         reference=(('端墙参照' if view=='Y06' else '平面参照' if view=='Y05' else '拟合参照') if i<len(pts) else ('视线复核' if view=='Y06' else '轮廓复核' if view=='Y05' else '修订复核' if view in ['B01','E01'] and 'Y06' in cams and i==len(pts) else '留出检查'))
         if v6 and view in ('J04','J06') and i>=len(pts):reference='构件复核'
-        if view=='K05':reference='轮廓参照'
+        if view in ('K05','Q04','Q05','Q06'):reference='轮廓参照'
         if v6 and view=='J01':reference='环缘半径参照' if i<len(pts) else '环缘半径复核'
         if v6 and view=='B02' and i>len(pts):reference='构件复核'
         data=[view,src,n,reference,w,h,round(x,3),round(y,3),round(z,3),u,v,round(a,2),round(b,2),round(dx,2),round(dy,2),round(err,2)]

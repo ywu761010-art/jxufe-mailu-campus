@@ -91,6 +91,7 @@ def connect(u,gr):
     for unit,xl,xr,y1,y2,brs in [
         (u,-151.335,-43.235,294.36,302.47,[(x,L.WIDTH) for x in L.BRIDGES]),
         (units['S7.02'],27,63,293.99,303.01,[(44.5+i*15.83,2.60) for i in [-1,1]])]:
+        if STAGE>=8 and unit.key=='S7.02':continue  # 东段无跨巷桥，连同接驳护栏和立柱一并不生成。
         c,pa=unitgroup(unit)
         c=subgroup(unit.key+'.deck',unit.key+' │ 二层连廊 · 玻璃栏板',c)
         m=Mesh();g=Mesh()

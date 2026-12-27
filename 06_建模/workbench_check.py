@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 dest=root/'05_核对'
 if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
-    dest=dest/('v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
+    dest=dest/('v08' if ' · 08 ' in sc.name else 'v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
     dest.mkdir(exist_ok=True)
 area=next(a for a in bpy.context.screen.areas if a.type=='VIEW_3D')
 space=area.spaces.active;view=space.region_3d

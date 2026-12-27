@@ -128,7 +128,7 @@ def bridges():
         escalator(-141.86,298.52,90);escalator(-55.24,298.49,-90)
     # 两色石材错缝，沿中线留深色方格
     R=random.Random(817)
-    for x0,x1 in [(-155,-41),(27,67)]:
+    for x0,x1 in ([(-155,-41)] if STAGE>=8 else [(-155,-41),(27,67)]):
         for j in range(12):
             for i in range(round((x1-x0)/1.18)):
                 x=x0+(i+.5)*1.18;y=293.38+j*.927

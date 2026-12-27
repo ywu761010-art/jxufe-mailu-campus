@@ -1,4 +1,4 @@
-"""v07 补拍。模拟 P24_14 黄昏并向弧内重拍 B08，附旧铜试色。
+"""v07 / v08 补拍。模拟 P24_14 黄昏并向弧内重拍 B08，附旧铜试色。
 从主工程的只读会话临时转换，保持正式模型的地物、昼景和相机，不保存 .blend。
 """
 from pathlib import Path
@@ -6,12 +6,13 @@ import bpy,sys,json,csv,math,runpy,statistics
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view
 root=Path(__file__).resolve().parents[1]
-s=bpy.context.scene;assert s.name.startswith('麦庐园 · 07')
+s=bpy.context.scene;assert s.name.startswith(('麦庐园 · 07','麦庐园 · 08'))
+version='v08' if ' · 08 ' in s.name else 'v07'
 cams={o['镜号']:o for o in s.objects if o.type=='CAMERA'}
 args=sys.argv[sys.argv.index('--')+1:]
 draft='draft' in args
 def shoot(keys,pct=100,samples=40):
-    path='工作/more7' if draft else '04_预览/v07/补拍'
+    path='工作/more7' if draft else f'04_预览/{version}/补拍'
     sys.argv=[sys.argv[0],'--',path,str(44 if draft else pct),str(10 if draft else samples)]+keys.split()
     runpy.run_path(str(root/'06_建模/render.py'),run_name='__main__')
 def update(k,new,name,p,q,lens,ev):
@@ -23,7 +24,7 @@ def study_clock():
     c=update('B08','L01','弧内向西望钟楼',(16.1,298.5,6.91),(-16,298.5,14.502),34.68,.12)
     s.camera=c;s.render.resolution_x=c['建议宽'];s.render.resolution_y=c['建议高'];s.render.resolution_percentage=100
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get()
-    with (root/'05_核对/v07/05_照片投影点.csv').open(encoding='utf-8-sig')as f:rows=[i for i in csv.DictReader(f)if i['镜号']=='B08']
+    with (root/f'05_核对/{version}/05_照片投影点.csv').open(encoding='utf-8-sig')as f:rows=[i for i in csv.DictReader(f)if i['镜号']=='B08']
     data=[]
     for row in rows:
         p=Vector([float(row['模型'+k+'米'])for k in 'XYZ'])
@@ -34,7 +35,7 @@ def study_clock():
         err=math.hypot(u-float(row['原图u']),v-float(row['原图v']))
         data.append([row['点位'],row['用途'],row['原图u'],row['原图v'],row['距离px'],round(u,2),round(v,2),round(err,2),ob.name if ok else '无'])
     assert not any(v[-1].startswith('S7.P') for v in data)
-    out=root/('工作/more7' if draft else '05_核对/v07')
+    out=root/('工作/more7' if draft else f'05_核对/{version}')
     out.mkdir(exist_ok=True,parents=True)
     with (out/'钟楼弧内补拍.csv').open('w',encoding='utf-8-sig',newline='')as f:
         w=csv.writer(f);w.writerow('点位 原始用途 原图u 原图v B08距离px L01投影u L01投影v L01距离px L01首个命中网格'.split());w.writerows(data)

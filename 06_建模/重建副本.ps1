@@ -1,7 +1,7 @@
 # 仅在独立进程里从参数生成工作副本。正式版本及手工编辑不被覆盖。
 [CmdletBinding()]
 param(
-    [ValidateSet(5,6,7)][int]$Stage=7,
+    [ValidateSet(5,6,7,8)][int]$Stage=8,
     [string]$Blender = 'E:\Blender-Portable\blender-4.5.18-windows-x64\blender.exe'
 )
 $ErrorActionPreference='Stop'

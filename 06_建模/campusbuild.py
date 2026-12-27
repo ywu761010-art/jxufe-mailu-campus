@@ -349,6 +349,9 @@ def unit_mesh(u):
         if STAGE>=4 and k in ['opengallery','dayroof','passhall','oculus','foyer','pergola2']:
             from civic import halls
             halls(u,b,g,t,r,z)
+        elif STAGE>=8 and k=='shop' and u.key=='S7.02':
+            from east8 import east_shop
+            east_shop(u,b,g,t,r,z)
         elif STAGE>=4 and k=='shop':
             from retail import shops
             shops(u,b,g,t,r,z)

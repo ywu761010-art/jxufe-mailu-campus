@@ -5,7 +5,7 @@ def empty():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc=bpy.context.scene
     sc.unit_settings.system='METRIC';sc.unit_settings.scale_length=1.0;sc.unit_settings.length_unit='METERS'
-    sc.name='麦庐园 · '+['','01 全校白模','02 中轴样板','03 全校外景','04 校核修订','05 全校整合','06 图文楼与生活区','07 商业街与生肖广场'][min(7,STAGE)]
+    sc.name='麦庐园 · '+['','01 全校白模','02 中轴样板','03 全校外景','04 校核修订','05 全校整合','06 图文楼与生活区','07 商业街与生肖广场','08 商业街东段'][min(8,STAGE)]
     sc['比例']='1 BU = 1 m ｜ X 东 Y 北 Z 上'
     sc['局部原点']='WGS84 115.81165°E, 28.73051°N ｜ Z 南门相对高程'
     sc['地图署名']='© OpenStreetMap contributors • ODbL 1.0 • https://www.openstreetmap.org/copyright'
@@ -116,6 +116,9 @@ def cameraset(sc):
                 if STAGE>=7:
                     from plaza7 import cameras7
                     cameras7(camera,cameras)
+    if STAGE>=8:
+        from east8 import cameras8
+        cameras8(camera,cameras)
     sc.camera=cameras['E24' if STAGE>=4 else 'A02']
     sc.render.resolution_x=sc.camera['建议宽'];sc.render.resolution_y=sc.camera['建议高']
 def setup_view(sc):
@@ -148,6 +151,9 @@ def build():
     if STAGE>=7:
         from plaza7 import describe
         describe(units)
+    if STAGE>=8:
+        from east8 import describe8
+        describe8(units)
     sc=empty()
     base()
     for u in units.values():
@@ -162,6 +168,9 @@ def build():
     if STAGE>=4:
         import trees
         trees.embellish(cameras)
+        if STAGE>=8:
+            from east8 import prune_row
+            prune_row()
     if STAGE>=5:
         import map_guides
         map_guides.build()
@@ -186,8 +195,11 @@ def build():
     if STAGE>=7:
         from plaza7 import guide
         guide(sc,readme)
+    if STAGE>=8:
+        from east8 import guide8
+        guide8(sc,readme)
     setup_view(sc)
-    path=root/['','01_白模','02_样板','03_全校','03_全校','03_全校','03_全校','03_全校'][STAGE]/['','麦庐园_v01_两区白模.blend','麦庐园_v02_中轴样板.blend','麦庐园_v03_全校外景.blend','麦庐园_v04_校核修订.blend','麦庐园_v05_全校整合.blend','麦庐园_v06_图文楼与生活区.blend','麦庐园_v07_商业街与生肖广场.blend'][STAGE]
+    path=root/['','01_白模','02_样板','03_全校','03_全校','03_全校','03_全校','03_全校','03_全校'][STAGE]/['','麦庐园_v01_两区白模.blend','麦庐园_v02_中轴样板.blend','麦庐园_v03_全校外景.blend','麦庐园_v04_校核修订.blend','麦庐园_v05_全校整合.blend','麦庐园_v06_图文楼与生活区.blend','麦庐园_v07_商业街与生肖广场.blend','麦庐园_v08_商业街东段.blend'][STAGE]
     if 'draft' in sys.argv:path=root/'工作'/('draft'+str(STAGE)+'.blend')
     bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
     print('BUILT',str(path),'time',round(time.time()-start,2),'objects',len(sc.objects),'meshes',len(bpy.data.meshes),'poly',sum(len(m.polygons) for m in bpy.data.meshes),flush=True)

@@ -1,11 +1,12 @@
 # 为离线导览生成轻量图像缓存，仅转换本项目的渲染成果。
 [CmdletBinding()]
-param([int]$MaxWidth=780,[switch]$V06,[switch]$V07)
+param([int]$MaxWidth=780,[switch]$V06,[switch]$V07,[switch]$V08)
 $ErrorActionPreference='Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Add-Type -AssemblyName System.Drawing
 $images = Join-Path $root '04_预览'
-if ($V07){$images = Join-Path $images 'v07'}
+if ($V08){$images = Join-Path $images 'v08'}
+elseif ($V07){$images = Join-Path $images 'v07'}
 elseif ($V06){$images = Join-Path $images 'v06'}
 $thumbdir = Join-Path $images '导览缩图'
 if (-not (Test-Path -LiteralPath $thumbdir)){ New-Item -Path $thumbdir -ItemType Directory |Out-Null }

@@ -6,7 +6,7 @@ root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 d=root/'05_核对'
 if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
-    d=d/('v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
+    d=d/('v08' if ' · 08 ' in sc.name else 'v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
     d.mkdir(exist_ok=True)
 if 'preview' in sys.argv:
     d=root/'工作/repair7';d.mkdir(exist_ok=True,parents=True)
