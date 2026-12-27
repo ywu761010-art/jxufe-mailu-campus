@@ -11,11 +11,16 @@ root=base.parent
 out=root/'05_核对'
 sys.path.insert(0,str(base/'导览'))
 from 生成导览 import collect,table,read
-six='--v06' in sys.argv
+seven='--v07' in sys.argv
+six=seven or '--v06' in sys.argv
+stage='v07' if seven else 'v06' if six else 'v05'
 if six:
     from 第六版 import collect6,batch_settings
-    d=collect6()
-    out=out/'v06'
+    if seven:
+        from 第七版 import collect7,batch_settings
+        d=collect7()
+    else:d=collect6()
+    out=out/stage
 else:d=collect()
 def checksum(p):
     from hashlib import file_digest
@@ -96,13 +101,31 @@ def validate():
             self.paths=[]
         def handle_starttag(self,tag,attrs):self.paths.extend(v for k,v in attrs if k in ['href','src']and v and not v.startswith(('#','http')))
     paths=Links()
-    archive=root/'打开麦庐园_v05.html'
-    html=(archive if not six and archive.exists() else root/'打开麦庐园.html').read_text('utf8')
+    archive=root/f'打开麦庐园_{stage}.html'
+    html=(archive if not seven and archive.exists() else root/'打开麦庐园.html').read_text('utf8')
     paths.feed(html)
     if six:
-        paths.feed((root/'三维浏览.html').read_text('utf8'))
-        meta=read('05_核对/v06/三维浏览数据.json')
-        assert checksum(root/'07_三维/校区数据.js')==meta['浏览数据SHA256']
+        current=seven or not archive.exists()
+        if current:paths.feed((root/'三维浏览.html').read_text('utf8'))
+        if seven:
+            from 校订 import study
+            changes=(root/'商街与生肖.html').read_text('utf8')
+            assert changes==study(d)
+            paths.feed(changes)
+            comparisons=json.loads(re.search(r'<script type="application/json" id="study">(.*?)</script>',changes,re.S)[1])
+            assert len(comparisons)==11 and sum(k.startswith('K')for k in comparisons)==7
+            for k,pair in comparisons.items():
+                assert pair['pair'] in d['pairs'] and pair['old']!=pair['new']
+                for slot in ('old','new','thumb'):
+                    imagePath=root/pair[slot]
+                    assert imagePath.resolve().is_relative_to(root) and imagePath.is_file()
+                    with Image.open(imagePath)as im:
+                        im.load()
+                        assert ImageStat.Stat(im.convert('L').resize((55,55))).stddev[0]>8,(k,slot)
+                if k.startswith('K'):assert not d['cams'][k]['previous']['moved']
+            assert read('05_核对/v07/方向补记前后比对.json')['一致']
+        meta=read(f'05_核对/{stage}/三维浏览数据.json')
+        if current:assert checksum(root/'07_三维/校区数据.js')==meta['浏览数据SHA256']
         assert meta['原件SHA256']==d['editions'][-1]['sha']
         assert meta['可定位项目']==sum(isinstance(a['xy'][0],(int,float)) and isinstance(a['xy'][1],(int,float))for a in d['records'])
     snapshot=json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>',html,re.S)[1])
@@ -123,24 +146,31 @@ def validate():
             lookup(f.parent,rel)
     # 首次运行时清单及检查结果在结尾写入。只延后检查这两个由本过程生成的文件。
     if six:
-        later=[p for p in missing if p in ['05_核对/v06/10_预览清单.csv','05_核对/v06/11_交付复查.json']]
+        later=[p for p in missing if p in [f'05_核对/{stage}/10_预览清单.csv',f'05_核对/{stage}/11_交付复查.json']]
         missing=[p for p in missing if p not in later]
     assert not missing,missing[:25]
     files={a.stem.split('_')[0]:a for a in (root/'04_预览').glob('*.png')}
     assert len(files)==113
     if six:
-        latest={a.stem.split('_')[0]:a for a in (root/'04_预览/v06').glob('*.png')}
+        if seven:files.update({a.stem.split('_')[0]:a for a in (root/'04_预览/v06').glob('*.png')})
+        latest={a.stem.split('_')[0]:a for a in (root/'04_预览'/stage).glob('*.png')}
         assert set(latest)==set(batch_settings())
         for k,v in latest.items():
             ob=d['cams'][k]
             if k in files:assert files[k]==root/ob['previous']['img']
+        if seven:
+            for k,c in d['cams'].items():
+                if 'previous' not in c:continue
+                alt=c['previous']
+                with Image.open(root/alt['img'])as b:
+                    assert b.size==(alt['w'],alt['h']) and ImageStat.Stat(b.convert('L').resize((58,58))).stddev[0]>8,k
         files.update(latest)
     assert set(files)==set(d['cams'])
     for v in d['editions']:
         assert checksum(root/v['path'])==v['sha'],v['id']
     if six:
-        assert checksum(root/'06_建模/数据/树点_v06.csv')==checksum(root/'06_建模/数据/树点_v05.csv')
-        checks=table('05_核对/v06/07_分项台账.csv')
+        assert checksum(root/f'06_建模/数据/树点_{stage}.csv')==checksum(root/'06_建模/数据/树点_v05.csv')
+        checks=table(f'05_核对/{stage}/07_分项台账.csv')
         bykey={q['id']:q for q in d['records']}
         for q in checks:
             row=bykey[q['编号']]
@@ -170,6 +200,7 @@ def validate():
         if six:verified[-1]+=[cam['edition'],cam['layer'],cam.get('samples',''),cam.get('previous',{}).get('img','')]
     assert len({r[9]for r in verified})==len(verified)
     raw=table('00_资料/逐图索引.csv');local=0
+    if not seven:raw=[r for r in raw if r['图片ID']!='P25_06']
     for r in raw:
         assert r['出处ID'] in d['refs']
         p=root/'00_资料'/r['本地']
@@ -177,26 +208,38 @@ def validate():
             local+=1;assert checksum(p)==r['SHA256'],p
     assert local in [0,len(raw)],f'研究原图有缺项 {local} / {len(raw)}'
     assert len(d['records'])==len(set(a['id'] for a in d['records']))==178
-    assert len(raw)==131 and len(d['refs'])==50
+    assert (len(raw),len(d['refs']))==((132,53) if seven else (131,50))
     assert {i['镜号']for i in table((out/'05_照片投影点.csv').relative_to(root))}==set(d['stats'])
-    assert sum(v['n']+len(v['check'])for v in d['stats'].values())==(191 if six else 167)
+    assert sum(v['n']+len(v['check'])for v in d['stats'].values())==(203 if seven else 191 if six else 167)
     for k,a in d['marks'].items():
         assert all(0<=p['u']<=d['stats'][k]['w'] and 0<=p['v']<=d['stats'][k]['h'] for p in a)
     counts=Counter(r['kind']for r in d['records'])
     p=read('05_核对/重开检查_v05.json');q=read('05_核对/副本重建复查_v05.json')
     if six:
-        p=read('05_核对/重开检查_v06.json');q=read('05_核对/v06/副本重建复查_v06.json')
+        p=read(f'05_核对/重开检查_{stage}.json');q=read(f'05_核对/{stage}/副本重建复查_{stage}.json')
         assert p['layers']==q['layers'] and p['atrium']==q['atrium']
     for k in ['objects','meshObjects','meshData','visibleMeshes','polygons','instancePolygons','collections','groups','cameras','bounds','guide','pass']:assert p[k]==q[k],k
     with (out/'10_预览清单.csv').open('w',encoding='utf-8-sig',newline='') as f:
-        wr=csv.writer(f);wr.writerow('镜号 名称 宽 高 亮度均值 亮度标准差 正式相对路径 缩图相对路径 字节数 SHA256 对照图 机位参考 相机建议宽 相机建议高 输出倍率%'.split()+('出图阶段 视图层 采样上限_v06 同角度初版'.split() if six else []))
+        wr=csv.writer(f);wr.writerow('镜号 名称 宽 高 亮度均值 亮度标准差 正式相对路径 缩图相对路径 字节数 SHA256 对照图 机位参考 相机建议宽 相机建议高 输出倍率%'.split()+(('出图阶段 视图层 采样上限 前一版对照' if seven else '出图阶段 视图层 采样上限_v06 同角度初版').split() if six else []))
         wr.writerows(verified)
     result={'版本':'v05','查阅批次':'2026-12-27','阶段工程与重开哈希相符':len(d['editions']),'副本结构复核一致':True,'主工程':p['path'],'SHA256':p['sha256'],'图册数据与台账相符':True,'模型渲染通过解码与尺寸检查':len(verified),'不同文件哈希':len({r[9]for r in verified}),'全校PNG合计字节':sum(r[8]for r in verified),'导览缩图':len(thumbs),'来源':len(d['refs']),'逐图':len(raw),'本机研究用原图校验通过':local,'对照数':len(d['pairs']),'有点位的视图':len(d['stats']),'点数':sum(map(len,d['marks'].values())),'台账':len(d['records']),'各类条目':counts,'总图原始线':len(d['ghost']),'文档链接检查范围':[v.relative_to(root).as_posix()for v in docs],'Markdown链接总数':links,'图册静态路径':len(paths.paths),'本地失效路径':missing,'限制':'检查文件指向、尺寸、解码、亮度、记录和重开报告。不能据此证明测绘精度。外部网页未包含在离线路径检查中。'}
     assert len(d['ghost'])==97
     if six:
-        result.update(版本='v06',本次新出图=len(latest),沿用前版=len(files)-len(latest),精修新增机位=8,同角度前后版对比=sum('previous' in c for c in d['cams'].values()),参照数=sum(a['n']for a in d['stats'].values()),另查数=sum(len(a['check'])for a in d['stats'].values()),分层=p['layers'],树点与前版一致=True)
+        result.update(版本=stage,本次新出图=len(latest),沿用前版=len(files)-len(latest),精修新增机位=13 if seven else 8,同角度前后版对比=sum('previous' in c for c in d['cams'].values()),参照数=sum(a['n']for a in d['stats'].values()),另查数=sum(len(a['check'])for a in d['stats'].values()),分层=p['layers'],树点与前版一致=True)
     if six:
         result.update(三维浏览数据校验相符=True,三维定位条目=meta['可定位项目'],三维源网格=meta['网格数'],三维源对象=meta['原始几何对象'])
+    if seven:
+        a=read('05_核对/v07/商街与生肖几何检查.json')
+        assert a['通过'] and len(a['各项'])==13 and len(meta['十二生肖'])==12
+        assert all(q['机位'] in latest for q in table('05_核对/v07/商街机位取样.csv') if sum(int(v) for k,v in q.items() if '命中' in k))
+        result['商街与组雕几何检查通过']=len(a['各项'])
+        result['位置校订页对照组数']=len(comparisons)
+        result['另行补拍']=sorted(k for k in comparisons if k.startswith('L'))
+        result['方向补充前后几何与机位相符']=True
+        result['带前版对照的视图']=result.pop('同角度前后版对比')
+        result['同角度前后版对比']=sum('previous' in c and not c['previous'].get('moved') for c in d['cams'].values())
+        result['对照中机位变化']=sorted(k for k,c in d['cams'].items()if c.get('previous',{}).get('moved'))
+        assert result['同角度前后版对比']+len(result['对照中机位变化'])==result['带前版对照的视图']
     write('11_交付复查.json',json.dumps(result,ensure_ascii=False,indent=2))
     if six:assert all((root/p).is_file() for p in later)
     assert (out/'10_预览清单.csv').is_file() and (out/'11_交付复查.json').is_file()
