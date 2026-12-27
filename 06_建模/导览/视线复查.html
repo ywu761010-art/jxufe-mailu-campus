@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>广场口的天空 · 麦庐园 Q05 视线复查</title>
+<style>
+:root{--ink:#152e29;--sub:#50625c;--pine:#075745;--paper:#f8f7f2;--line:#d9ded5;--gold:#9b5227}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.55 'Microsoft YaHei UI','PingFang SC',system-ui,sans-serif}
+.wrap{width:min(1392px,93vw);margin:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+header .wrap,nav,.row,.tools,.switch,.caption,.legend{display:flex;align-items:center;gap:.85rem;flex-wrap:wrap}
+header .wrap,.row,.caption{justify-content:space-between}
+header .wrap{min-height:69px;padding:12px 0}
+a{color:var(--pine);text-underline-offset:4px;text-decoration-thickness:1px}
+header a{text-decoration:none}
+a:hover{text-decoration:underline}
+.brand{display:inline-flex;align-items:center;gap:10px;letter-spacing:.12em;font-size:23px;font-family:SimSun,serif;font-weight:bold}
+.brand svg{width:36px;color:#ab643a}
+nav{font-size:14px;gap:1.6rem}
+main{padding:24px 0 36px}
+.eyebrow{color:var(--gold);font-size:12px;letter-spacing:.11em;font-weight:bold}
+h1,h2,p,figure{margin:0}
+h1{font-size:clamp(25px,2.3vw,34px);letter-spacing:.04em;font-family:SimSun,serif;line-height:1.4}
+h2{font-size:19px;margin:20px 0 10px}
+p{color:var(--sub)}
+.intro{margin:8px 0 14px}
+button,input,label{font:inherit;color:inherit}
+button,.picker{background:none;cursor:pointer;padding:7px 13px;border:none;font-size:14px;border-radius:5px}
+button[aria-pressed=true]{background:var(--pine);color:white;font-weight:600}
+button[disabled]{opacity:.53;cursor:default}
+button:not([disabled]):hover,.picker:hover{box-shadow:inset 0 0 0 1px var(--pine)}
+button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid #b0783e;outline-offset:2px}
+input[type=checkbox]{accent-color:var(--pine);width:16px;height:16px;vertical-align:-3px}
+input[type=file].hidden{position:absolute;width:1px;height:1px;opacity:0}
+[hidden]{display:none!important}
+.switch{gap:1px;background:#e9ede6;padding:3px;border-radius:8px}
+.tools{font-size:14px;gap:1rem}
+.panes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pane{min-width:0}
+.caption{min-height:52px;font-size:13px;color:var(--sub)}
+.caption strong{color:var(--ink)}
+.stage{position:relative;overflow:hidden;background:#eaece7;aspect-ratio:640/481;border-radius:9px;cursor:crosshair}
+.zoom .stage{aspect-ratio:272/170}
+.surface,.surface img,.surface svg{position:absolute;width:100%;height:100%;top:0;left:0;pointer-events:none}
+.surface img{object-fit:fill}
+.zoom .surface{width:235.29411765%;height:282.94117647%;left:-33.0882353%;top:-14.1176471%}
+.area{fill:none;stroke:#133932;stroke-width:1.4;stroke-dasharray:5 3;vector-effect:non-scaling-stroke}
+.cross{fill:none;stroke:#fff;stroke-width:1.5;filter:drop-shadow(0 0 1px black);vector-effect:non-scaling-stroke}
+.legend{font-size:13px;gap:14px;margin:10px 0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px}
+#reading{font-size:14px;font-feature-settings:"tnum";background:#e7eee8;border-radius:7px;padding:10px 14px}
+.low{font-size:13px;color:var(--sub)}
+#missing{padding:11px;margin:10px 0;background:#f1ebda;border-radius:6px}
+.picker{margin:0 7px;background:#fff}
+.bars{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin:15px 0}
+.bars button{background:white;border:1px solid var(--line);text-align:left;padding:12px 16px;color:var(--ink)}
+.bars button[aria-pressed=true]{border-color:var(--pine);box-shadow:inset 0 -3px var(--pine)}
+.bars strong{color:var(--pine);font-size:23px;font-variant-numeric:tabular-nums}
+.bars small{display:block;color:var(--sub);font-size:13px}
+.track{height:6px;display:flex;border-radius:4px;overflow:hidden;background:#e4e6e1;margin:6px 0}
+.track i{background:#247b66}
+.note{border-left:3px solid #b87845;padding:8px 14px;background:#f2efe4;line-height:1.7;margin-bottom:12px}
+details{margin-top:12px;border-top:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;color:var(--pine)}
+table{width:100%;margin:12px 0;font-size:14px;line-height:1.65;border-collapse:collapse;text-align:right;white-space:nowrap}
+td,th{border-bottom:1px solid var(--line);padding:6px}
+td:first-child,th:first-child{text-align:left}
+footer{padding:18px 0;margin-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--sub)}
+@media(max-width:950px){.caption{gap:4px;min-height:77px;align-content:center}.caption strong{width:100%}.row{gap:9px}.intro{font-size:14px}main{padding-top:16px}.bars button{padding:10px}}
+@media(max-width:730px){.panes{grid-template-columns:minmax(0,1fr);gap:4px}header .wrap{min-height:52px}nav{gap:10px;font-size:12px}.brand{font-size:18px}.brand svg{width:28px}.caption{min-height:46px}.caption strong{width:auto}.caption .switch{margin:4px 0}button{font-size:13px;padding:7px 9px}.bars{gap:4px}.bars strong{font-size:19px}.bars button{padding:8px}.bars small{font-size:11px}.tools{gap:10px}body{font-size:14px}.legend{gap:8px 12px}.wrap{width:92vw}}
+</style></head>
+<body>
+<header><div class="wrap"><a class="brand" href="../../打开麦庐园.html#map/S7.02"><svg viewBox="0 0 42 42" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 34h36M7 34V17l9-4v21m10 0V13l9 4v17M16 13V8h10v5M18 34v-7h6v7M8 20l8-3m10 0 8 3M21 14v5"/></svg>麦庐园</a>
+<nav><a href="../../商街与生肖.html#Q05">新旧对照</a><a href="../../三维浏览.html#S7.02">三维浏览</a><a href="@@url@@" target="_blank" rel="noopener">校方原文 ↗</a></nav></div></header>
+<main class="wrap">
+<div class="row"><div><div class="eyebrow">Q05　/　新民广场朝东　·　E83_03</div><h1>连桥会挡住哪一段天空？</h1></div>
+<div class="tools"><div class="switch"><button id="fit" aria-pressed="false">完整画面</button><button id="crop" aria-pressed="true">放大街口</button></div><label><input type="checkbox" id="points" checked> 显示取样</label></div></div>
+<p class="intro">对准红色帐篷上方的空隙。切换右图，先比较旧模型和只隐去广场端连桥的效果，再看调整了两翼的 v08。</p>
+<div id="missing" hidden>本副本未附校方照片，左图先显示旧模型。可从<a href="@@picture@@" target="_blank" rel="noopener">原图出处</a>核对，或<label class="picker">选取 E83_03 原图<input type="file" class="hidden" accept="image/png" id="choose"></label><span id="message">只在本机读取。</span></div>
+<div id="panes" class="panes zoom">
+<section class="pane"><div class="caption"><strong id="leftName">校方活动现场</strong><div class="switch" id="reference"><button data-ref="0" disabled>实景</button><button data-ref="1">旧版</button></div></div>
+<div class="stage"><div class="surface"><img id="leftImg" alt="参照画面"><svg id="leftPlot" viewBox="0 0 640 481" preserveAspectRatio="none"></svg></div></div></section>
+<section class="pane"><div class="caption"><strong id="rightName">模型</strong><div class="switch" id="comparison"><button data-mode="1">旧版</button><button data-mode="2">仅隐去近桥</button><button data-mode="3">新版</button></div></div>
+<div class="stage"><div class="surface"><img id="rightImg" alt="相同相机的模型画面"><svg id="rightPlot" viewBox="0 0 640 481" preserveAspectRatio="none"></svg></div></div></section>
+</div>
+<div class="legend"><span>虚线为照片中的天空取样区</span><span><i class="dot" style="background:#bd4926"></i>近桥板和栏框</span><span><i class="dot" style="background:#bf8328"></i>其他网格</span><span><i class="dot" style="background:#067964"></i>净空</span><span class="low">触碰或移动指针查看最近样点</span></div>
+<div id="reading" role="status"></div>
+<h2>穿过玻璃后没有碰到实体的视线</h2>
+<div id="bars" class="bars"></div>
+<div id="note" class="note"></div>
+<p class="low">Q05 依据这张现场照构图。取样只说明这个视角的图像差异，样点并非独立测量。帐篷遮住下方，不能由此判定二食堂一端、精确开间或栏杆材质。</p>
+<details><summary>查看取样方法和位置偏移试算</summary>
+<p id="method"></p><div style="overflow:auto"><table><thead><tr><th>平移量 (px)</th><th>旧版近桥实体</th><th>旧版净空</th><th>仅隐近桥净空</th><th>新版净空</th></tr></thead><tbody id="sweep"></tbody></table></div>
+<p>原图左上角为 (0, 0)，u 向右、v 向下。表中仅移动对应像素，取样数量保持不变。Q05 的 11 个构图点偏差中位数为 9.02 px，最大 41.90 px。平移无法涵盖镜头畸变、遮挡、透视和两翼形状误差。</p></details>
+<footer><nav><a href="Q05_街口视线.csv">逐点 CSV</a><a href="Q05_街口视线.json">几何统计</a><a href="东段复查.md">复查记录</a><a href="../../打开麦庐园.html#compare/Q05">11 处轮廓点</a><a href="@@url@@" target="_blank" rel="noopener">设计与艺术学院 · 2025 年 5 月 7 日活动 ↗</a></nav></footer>
+</main>
+<script type="application/json" id="payload">@@data@@</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const {images,photoId,info:d,points:pts}=JSON.parse($('#payload').textContent);
+const tags={S:'天空',D:'近桥板',R:'近桥栏框',G:'近桥玻璃',L:'外廊栏框',E:'外廊玻璃',W:'两翼',F:'食堂',B:'远桥',O:'其他'};
+const titles=['校方活动照 · E83_03','v07 · 原模型','v07 · 隐去近桥','v08 · 本版'];
+const names=['实景','旧版','仅隐去近桥','新版'],n=pts.length,rows=d.平移试算;
+const metrics=[0,rows[0].v07净空,rows[0].隐藏近桥净空,rows[0].v08净空];
+const mask='M132 80H314L'+d.下界折线.slice().reverse().map(p=>p.join(' ')).join('L')+'Z';
+let a=0,b=1,chosen=pts.find(p=>p[0]===176&&p[1]===98)||pts[0],havePhoto=false;
+const ns='http://www.w3.org/2000/svg';
+function path(parent,s,attrs){
+ const el=document.createElementNS(ns,'path');el.setAttribute('d',s);
+ for(const [k,v]of Object.entries(attrs))el.setAttribute(k,v);
+ parent.append(el)
+}
+function plot(svg,k){
+ svg.replaceChildren();
+ if(!$('#points').checked)return;
+ if(k!==0){
+  const paths={'#bd4926':'','#bf8328':'','#067964':''};
+  for(const [u,v,classes]of pts){
+   const key=classes[k],color=key==='S'?'#067964':'RD'.includes(key)?'#bd4926':'#bf8328';
+   paths[color]+='M'+u+' '+v+'h1v1h-1Z'
+  }
+  for(const [color,s]of Object.entries(paths))if(s)path(svg,s,{fill:color,opacity:.8});
+ }
+ path(svg,mask,{class:'area'});
+ path(svg,'',{class:'cross'})
+}
+function point(p){
+ chosen=p;
+ const [u,v,c]=p,x=u+.5,y=v+.5;
+ for(const el of all('.cross'))el.setAttribute('d','M'+(x-7)+' '+y+'h14 M'+x+' '+(y-7)+'v14');
+ $('#reading').textContent='u '+u+'　v '+v+'　·　照片为天空　｜　旧版首面 '+tags[c[0]]+'　·　穿过玻璃后 '+tags[c[1]]+'　｜　仅隐去近桥 '+tags[c[2]]+'　｜　新版 '+tags[c[3]]
+}
+function pointAt(e){
+ if(!$('#points').checked)return;
+ const box=e.currentTarget.querySelector('.surface').getBoundingClientRect(),x=(e.clientX-box.left)/box.width*640,y=(e.clientY-box.top)/box.height*481;
+ let nearest=null,distance=Infinity;
+ for(const p of pts){let r=(p[0]+.5-x)**2+(p[1]+.5-y)**2;if(r<distance){nearest=p;distance=r}}
+ if(nearest&&chosen!==nearest)point(nearest)
+}
+function render(){
+ for(const [slot,k]of [['left',a],['right',b]]){
+  const im=$('#'+slot+'Img');
+  if(im.getAttribute('src')!==images[k])im.src=images[k];
+  im.alt=titles[k];$('#'+slot+'Name').textContent=titles[k];
+  plot($('#'+slot+'Plot'),k)
+ }
+ for(const btn of all('[data-ref]'))btn.setAttribute('aria-pressed',+btn.dataset.ref===a);
+ for(const btn of all('[data-mode]'))btn.setAttribute('aria-pressed',+btn.dataset.mode===b);
+ $('#reading').hidden=!$('#points').checked;point(chosen);
+}
+function view(which){
+ b=which;
+ if(a===b){if(havePhoto)a=0;else b=3}
+ render()
+}
+function zoom(z){$('#fit').setAttribute('aria-pressed',!z);$('#crop').setAttribute('aria-pressed',z);$('#panes').classList.toggle('zoom',z)}
+$('#fit').onclick=()=>zoom(false);$('#crop').onclick=()=>zoom(true);$('#points').onchange=render;
+for(const el of all('.stage')){el.onpointermove=pointAt;el.onpointerdown=pointAt}
+for(const btn of all('[data-ref]'))btn.onclick=()=>{a=+btn.dataset.ref;if(a===b)b=3;render()};
+for(const btn of all('#comparison [data-mode]'))btn.onclick=()=>view(+btn.dataset.mode);
+for(const i of [1,2,3]){
+ let badge=document.createElement('button'),percent=(metrics[i]*100/n).toFixed(1);
+ badge.innerHTML=names[i]+'<div class="track"><i style="width:'+percent+'%"></i></div><strong>'+percent+'%</strong><small>'+metrics[i]+' / '+n+' 条</small>';
+ badge.dataset.mode=i;badge.onclick=()=>view(i);$('#bars').append(badge)
+}
+$('#note').textContent='照片的这块区域里能看到天空。旧模型有 '+rows[0].旧近桥实体+' 条视线落在广场端桥板或栏框上。只隐去这座桥，增加了 '+(metrics[2]-metrics[1])+' 条通向天空的视线，部分视线仍被后面的网格挡住。新版还有 '+(n-metrics[3])+' 个位置与实景不合，主要集中在两翼的屋檐和墙边。';
+$('#method').textContent='在 640 × 481 的照片上手选天空范围，每隔 2 像素取一条视线。所有画面共用 Q05 的位置和焦距。沿直线穿过透明玻璃，遇到其他网格就停止。中间一项只在旧版中隐藏广场端的桥板与桥栏，保留旧屋顶、外廊和二食堂端横桥。';
+for(const r of rows){
+ const tr=document.createElement('tr');
+ for(const v of [r.偏移.join(', '),r.旧近桥实体,r.v07净空,r.隐藏近桥净空,r.v08净空]){const td=document.createElement('td');td.textContent=v;tr.append(td)}
+ $('#sweep').append(tr)
+}
+function activate(url){
+ havePhoto=true;images[0]=url;a=0;b=1;
+ $('#missing').hidden=true;$('[data-ref="0"]').disabled=false;
+ for(const btn of all('[data-mode="1"]'))btn.disabled=false;
+ render();
+}
+function fallback(){
+ a=1;b=3;$('#missing').hidden=false;
+ for(const btn of all('[data-mode="1"]'))btn.disabled=true;
+ render()
+}
+$('#choose').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  if(!crypto.subtle||file.size>10000000)throw Error();
+  const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',await file.arrayBuffer())),x=>x.toString(16).padStart(2,'0')).join('');
+  if(hash!==photoId)throw Error();
+  activate(URL.createObjectURL(file))
+ }catch(err){$('#message').textContent='无法核对该文件。请使用链接中的原图，保持原始文件格式。'}
+};
+const original=new Image();
+original.onload=()=>original.naturalWidth===640&&original.naturalHeight===481?activate(images[0]):fallback();
+original.onerror=fallback;original.src=images[0];
+</script></body></html>

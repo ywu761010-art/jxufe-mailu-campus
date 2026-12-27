@@ -97,6 +97,46 @@ def geometry():
     '|编号|问题|当前处理|还缺什么|\n|---|---|---|---|'+''.join(f"\n|{r['id']}|{r['title']}|{r['done']}|{r['left']}|"for r in d['records']if r['kind']=='待核'),
     '[图面偏差](08_照片对照与偏差.md)　·　[资料目录](../00_资料/参考资料索引.md)　·　[回到项目](../README.md)']
     write('09_几何检查与版本.md','\n\n'.join(lines))
+def sightline_review():
+    prefix='05_核对/v08/Q05_街口视线'
+    raw=table(prefix+'.csv')
+    m=read(prefix+'.json')
+    page=(out/'街口视线.html').read_text('utf8')
+    payload=json.loads(re.search(r'<script type="application/json" id="payload">(.*?)</script>',page,re.S)[1])
+    assert '<img src="data:' not in page and 'base64,' not in page
+    assert m==payload['info'] and m['机位']=='Q05' and m['资料']=='E83_03'
+    assert len(raw)==m['取样数']==len(payload['points'])==2183
+    assert m['回投最大计算误差px']<.01
+    old=m['v07穿透玻璃后'];middle=m['隐藏近桥后'];latest=m['v08穿透玻璃后']
+    for name,item in [('v07首面',m['v07首面']),('v07略过玻璃',old),('仅隐藏近桥',middle),('v08略过玻璃',latest)]:
+        assert Counter(q[name]for q in raw)==item
+    assert not any('近桥' in k for k in middle)and not any('桥'in k for k in latest)
+    assert not any('玻璃' in k for row in [old,middle,latest]for k in row)
+    rows=m['平移试算']
+    assert len(rows)==13 and len({tuple(r['偏移'])for r in rows})==13
+    assert all(q['旧近桥实体']>0 and q['v07净空']<q['隐藏近桥净空']<q['v08净空']for q in rows)
+    k=rows[0]
+    assert k['偏移']==[0,0]and k['旧近桥实体']==old['近桥板']+old['近桥栏框']
+    assert [k['v07净空'],k['隐藏近桥净空'],k['v08净空']]==[old['天空'],middle['天空'],latest['天空']]
+    assert len(set((q['u'],q['v'])for q in raw))==len(raw)
+    symbols={'天空':'S','近桥板':'D','近桥栏框':'R','近桥玻璃':'G','外廊栏框':'L','外廊玻璃':'E','两翼':'W','食堂':'F','远桥':'B','其他':'O'}
+    for (u,v,overlay),r in zip(payload['points'],raw):
+        assert (u,v)==(int(r['u']),int(r['v'])) and 0<=u<640 and 0<=v<481
+        assert overlay==''.join(symbols[r[col]] for col in ['v07首面','v07略过玻璃','仅隐藏近桥','v08略过玻璃'])
+    assert len(payload['images'])==4
+    assert payload['photoId']==next(q['SHA256']for q in table('00_资料/逐图索引.csv')if q['图片ID']=='E83_03')
+    for i,name in enumerate(payload['images']):
+        file=(out/name).resolve()
+        assert root in file.parents
+        if not i:
+            if file.exists():assert checksum(file)==payload['photoId']
+            continue
+        with Image.open(file)as im:
+            im.load()
+            assert im.format=='PNG' and abs(im.width/im.height-640/481)<.002
+            assert ImageStat.Stat(im.convert('L').resize((68,68))).stddev[0]>8
+    return {'来源':m['资料'],'视线':len(raw),'偏移试算次数':len(rows)-1,'中心投影':k,'未合位置':len(raw)-latest['天空'],'范围':m['限制']}
+
 def validate():
     from html.parser import HTMLParser
     class Links(HTMLParser):
@@ -258,6 +298,7 @@ def validate():
             assert result['东段原桥位外廊与街心竖向射线']==402
             result['东段轮廓点']=sum(v['n']for k,v in d['stats'].items()if k.startswith('Q'))
             assert result['东段轮廓点']==36
+            result['Q05广场端天空复查']=sightline_review()
         result['商街与组雕几何检查通过']=len(a['各项'])
         result['位置校订页对照组数']=len(comparisons)
         result['另行补拍']=sorted(k for k in comparisons if k.startswith('L'))

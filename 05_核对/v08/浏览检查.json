@@ -1,0 +1,87 @@
+{
+  "环境": "Windows · 本机 Edge 159.0.4402.78，独立配置，2026-12-27 UTC",
+  "限制": "测试多个浏览器视口宽度。未在实体手机或其他浏览器逐台核验。资料出处的访问状态会变化。",
+  "结果": {
+    "3d8": {
+      "内容": "主工程导出的整校 WebGL、商业街东段三个方向与链接、扶梯和生肖",
+      "结果": "WEBGL_OK"
+    },
+    "guide8": {
+      "内容": "本机 75 组照片与渲染图、带测点的 16 组筛选、资料和历史版本",
+      "结果": "UI_OK"
+    },
+    "compare8": {
+      "内容": "本机 19 组新旧模型、切换模式和三维定位",
+      "结果": "REVISION_OK 19 comparisons, narrow/mobile widths, toggle & drag controls passed"
+    },
+    "offline8": {
+      "内容": "无参考原图的工程副本，75 组都有出处入口和模型",
+      "结果": "PUBLIC_COPY_OK 75 sources"
+    },
+    "pack3d8": {
+      "内容": "三维包解压后全校三维、东段俯视和反向定位",
+      "结果": "WEBGL_OK"
+    },
+    "packcompare8": {
+      "内容": "三维包解压后 19 组对照、移动宽度和链接",
+      "结果": "REVISION_OK 19 comparisons, narrow/mobile widths, toggle & drag controls passed"
+    },
+    "packoffline8": {
+      "内容": "三维包解压后 75 组无原图的资料页、模型、下载地址",
+      "结果": "PUBLIC_COPY_OK 75 sources"
+    },
+    "single8": {
+      "内容": "单个对照页断网模拟，19 组图、拖动、前后、并排和窄屏",
+      "结果": "STANDALONE_OK 19 comparisons, narrow/mobile widths, toggle & drag controls passed"
+    },
+    "ray8": {
+      "内容": "Q05 实景与三种模型、联动指针、缺图后备和指定原图的文件核验",
+      "结果": "RAY_OK 4 sources; compare angles, missing-photo mode and local image check passed"
+    }
+  },
+  "入口机位": [
+    {
+      "items": "272",
+      "triangles": "1956256",
+      "quality": "still",
+      "viewpoint": "S7.02",
+      "zoom": "1.000",
+      "center": "39.5,297.2,9.6"
+    },
+    {
+      "items": "168",
+      "triangles": "1311686",
+      "quality": "still",
+      "viewpoint": "S7.Q2",
+      "zoom": "1.000",
+      "center": "38.6,298.5,7.0"
+    },
+    {
+      "items": "241",
+      "triangles": "1618426",
+      "quality": "still",
+      "viewpoint": "S7.Q8",
+      "zoom": "1.000",
+      "center": "41.6,298.1,9.7"
+    },
+    {
+      "items": "376",
+      "triangles": "2300315",
+      "quality": "still",
+      "viewpoint": "S7.02",
+      "zoom": "1.000",
+      "center": "39.5,297.2,9.6",
+      "toned": "false"
+    }
+  ],
+  "检查记录": {
+    "文件": "Mailu-v08-3D.zip",
+    "字节": 75984471,
+    "SHA256": "473f1d71b3f858cf68105d209a4ac9ec2a5cea95d2e0f2ac63ea6101dddd9bda"
+  },
+  "单页检查": {
+    "文件": "Mailu-v08-Compare.html",
+    "字节": 10333765,
+    "SHA256": "eda10ffcaf29a26e22090f8ee036a998e00f234ab21c725204428f831f68656d"
+  }
+}
