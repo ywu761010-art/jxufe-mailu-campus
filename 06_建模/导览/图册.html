@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light"><meta name="referrer" content="no-referrer">
+<title>麦庐园 · 江西财经大学校园三维图册</title>
+@@CSS@@
+</head>
+<body>
+<header>
+  <a class="brand" href="#map" title="回到校园总图">
+    <svg viewBox="0 0 56 50" aria-hidden="true" class="sign" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M3 42h50M6 42V21l11-3v22m22 0V18l11 3v21M17 39V8h22v31M20 12h16v26M19 16h18m-18 4h18m-18 4h18m-18 4h18M8 25l7-2m-7 6 7-2m-7 6 7-2m26-8 7 2m-7 2 7 2m-7 2 7 2M24 39v-7h8v7M22 4h12"/>
+      <path d="M20 38h16M13 46h30" stroke-width="1.4"/>
+    </svg>
+    <div><strong>麦庐园</strong><small>江西财经大学 · 校园三维图册</small></div>
+  </a>
+  <nav aria-label="主导航">
+    <a href="#map" data-page="map">校园总图</a><a href="#compare" data-page="compare">参考对照</a><a href="#views" data-page="views">镜头图库</a><a href="#archive" data-page="archive">资料与版本</a>
+  </nav>
+  <div class="project"><span>v05</span><a class="solid" id="mainFile" href="03_全校/麦庐园_v05_全校整合.blend">主工程 <span aria-hidden="true">↗</span></a></div>
+</header>
+<main>
+<section id="map" class="page">
+  <aside id="catalog">
+    <div class="filters">
+      <div class="lrow"><h2>分区索引</h2><span id="rowCount" class="count"></span></div>
+      <label class="search"><span class="magnify"></span><input id="query" placeholder="搜索楼名、路名或编号" type="search" autocomplete="off" aria-label="搜索台账"></label>
+      <div class="lrow choices"><select id="zone" aria-label="筛选区域"><option value="">全部区域</option></select><select id="kind" aria-label="筛选类别"><option value="">全部类别</option></select></div>
+      <div class="fast"><button data-preset="tower">水塔</button><button data-preset="axis">图文楼</button><button data-preset="pending">待核 8</button><button data-preset="all">重置</button></div>
+    </div>
+    <div id="rows" class="scroll" aria-label="分项列表"></div>
+    <div class="sourceFoot"><a href="05_核对/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/07_道路清单.csv">道路清单 ↗</a></div>
+  </aside>
+  <div id="mapStage">
+    <div class="mapTop">
+      <div class="tabs surface" id="maps"><button data-layer="main" class="on">模型</button><button data-layer="white">白模</button></div>
+      <div class="checks surface"><label><input id="ghost" type="checkbox">底图线</label><label><input id="labels" type="checkbox" checked>地名</label></div>
+    </div>
+    <svg id="chart" xmlns="http://www.w3.org/2000/svg" aria-label="正北俯视，滚轮缩放，按住拖动，小圆点或轮廓可选择" role="application" tabindex="0">
+      <image id="plan" x="0" y="0" width="1800" height="3000" preserveAspectRatio="none" href="04_预览/A01_两区正北俯视.png"></image>
+      <g id="boundary"></g><g id="raw" hidden></g><g id="hits"></g><g id="pins"></g><g id="highlight"></g>
+    </svg>
+    <div id="north" aria-label="上北"><b>N</b><svg viewBox="0 0 18 27"><path d="M9 0 18 27 9 20 0 27Z" fill="#183f36"/><path d="M9 3V19L16 24Z" fill="#f4eee2"/></svg></div>
+    <div id="scale"><span>100 m</span><i></i></div>
+    <div id="zoom" class="surface"><button title="放大" aria-label="放大地图" data-zoom="1.45">＋</button><button title="缩小" aria-label="缩小地图" data-zoom=".69">−</button><button title="显示全校" data-zoom="fit" aria-label="显示全校">⛶</button></div>
+    <div id="zoneFocus" class="surface"><button data-zoom="south">南区</button><button data-zoom="north">北区</button></div>
+    <div id="mapNote" hidden>橙 · 建筑　蓝 · 道路　青 · 场地及水域　玫红 · 校界</div>
+    <div id="attribution">局部米制坐标 · 范围估计　© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+    <div id="tip" hidden></div>
+  </div>
+  <article id="detail" class="scroll" aria-label="所选项目"></article>
+</section>
+<section id="compare" class="page" hidden>
+  <aside class="pairPanel">
+    <div class="filters"><div class="lrow"><h2>观察机位</h2><span class="count">47 组</span></div>
+    <label class="search"><span class="magnify"></span><input id="pairQuery" type="search" placeholder="搜索机位或来源" autocomplete="off" aria-label="搜索对照"></label>
+    <label class="inlineCheck"><input type="checkbox" id="pointsOnly">仅含像素测点的 9 组</label></div>
+    <div id="pairList" class="scroll"></div>
+  </aside>
+  <div id="comparison" class="scroll">
+    <div class="spreadTitle"><div><div id="pairEyebrow" class="eyebrow"></div><h1 id="pairName"></h1></div><div class="lrow">
+      <div class="tabs" id="pairOptions"><button class="on" data-mode="side">并排</button><button data-mode="slide">滑动叠看</button></div><button id="togglePoints">测点</button></div></div>
+    <select id="pairSelect" aria-label="选择对照图"></select>
+    <div id="juxtapose"></div>
+    <div id="annotation"></div>
+  </div>
+</section>
+<section id="views" class="page panelPage" hidden>
+  <div class="pageHead"><div><div class="eyebrow">模型出图 / 113 个视角</div><h1>镜头图库</h1></div>
+    <div class="lrow"><label class="search"><span class="magnify"></span><input id="camQuery" placeholder="搜索名称或镜号" type="search" autocomplete="off" aria-label="筛选机位"></label>
+    <select id="camArea" aria-label="镜头分组"><option value="">全部分组</option><option value="A">A · 总图与鸟瞰</option><option value="B">B · 校园中轴</option><option value="C">C · 片区总览</option><option value="D">D · 地标与场地</option><option value="E">E · 建筑与街道</option><option value="F">F · 构件与校园生活</option><option value="X">X · 高位核查</option><option value="Y">Y · 重点补查</option></select></div>
+  </div>
+  <div class="gallerybar"><div class="fast"><button data-theme="" class="on">全部</button><button data-theme="全校">全校鸟瞰</button><button data-theme="塔">水塔与林地</button><button data-theme="核心">中轴与教学</button><button data-theme="运动">文体</button><button data-theme="生活">生活区</button><button data-theme="湖">湖岸</button><button data-theme="北区">北区</button><button data-theme="对照">有参考对照</button></div><span class="count" id="camCount"></span></div>
+  <div id="gallery"></div>
+</section>
+<section id="archive" class="page panelPage" hidden>
+  <div class="pageHead"><div><div class="eyebrow">江西财经大学 · 麦庐园南北区</div><h1>资料与版本</h1></div>
+    <div class="lrow"><a class="outline" href="README.md">工程说明 ↗</a><a class="outline" href="https://github.com/ywu761010-art/jxufe-mailu-campus" target="_blank" rel="noopener">GitHub 私有仓库 ↗</a></div>
+  </div>
+  <div id="editionList"></div>
+  <div class="reading">
+    <div><h3>坐标与范围</h3><p>1 单位对应 1 米。X 向东，Y 向北，Z 向上。WGS84 局部原点为 115.81165° E、28.73051° N，Z 为南门相对地坪。北区西南侧缺口保留为校外。边界、标高与建筑高度均含估算。</p></div>
+    <div><h3>如何检查</h3><p>在 Blender 用数字键盘 7 俯视，展开 Z9 显示原始底图线。按编号查找建筑，选择父级查看来源与限制。机位在 V0，选中后按 Ctrl ＋ 数字键盘 0 切换。</p></div>
+    <div><h3>证据范围</h3><p>校图用于认名和位置关系，影像用于校核，外观按不同时期的照片组合。重点楼有立面参照，遮挡面和配套建筑仍有估计。数据不适用于测绘或施工。</p></div>
+  </div>
+  <div class="files">
+    <a href="05_核对/01_白模检查.md">白模复查 ↗</a><a href="05_核对/02_水塔复核.md">水塔视线 ↗</a><a href="05_核对/04_修订量级.csv">面积差异 ↗</a><a href="05_核对/05_照片投影点.csv">逐点投影 ↗</a><a href="05_核对/06_底图逐项覆盖.csv">地图对应 ↗</a><a href="05_核对/07_分项台账.csv">分项台账 ↗</a><a href="05_核对/08_照片对照与偏差.md">参考差异 ↗</a><a href="05_核对/09_几何检查与版本.md">版本检查 ↗</a><a href="05_核对/底图_轮廓叠加.png">底图复查 ↗</a><a href="05_核对/视口_全校实体模式.png">实体视口 ↗</a>
+  </div>
+  <div class="pageHead subHead"><div><div class="eyebrow">2026.12.27 查阅 · 50 个来源 / 131 份图像记录</div><h2>参考资料索引</h2></div><div class="lrow"><label class="search"><span class="magnify"></span><input type="search" id="refQuery" placeholder="搜索来源、日期或区域" aria-label="搜索参考资料"></label><a class="outline" href="00_资料/逐图索引.csv">逐图清单 ↗</a></div></div>
+  <p class="quiet">各日期以网页发布或图像时相为准，同一图片多次刊登仅作一次观测。原始图文留在研究用本机目录。离线副本缺少照片时可通过出处查看。</p>
+  <div id="refList"></div>
+  <footer>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · 派生地理数据采用 <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>。公开图文著作权归各自权利人。模型为校园外景研究，非校方发布。</footer>
+</section>
+</main>
+<dialog id="viewer"><div id="viewTop"><div id="shotInfo"></div><div class="lrow"><button id="toPair">参考对照</button><a id="original" target="_blank" rel="noopener">原图 ↗</a><button class="close" aria-label="关闭预览" id="closeView">×</button></div></div><div id="viewCanvas"><img id="large" alt=""></div><button class="arr prev" aria-label="上一张">‹</button><button class="arr next" aria-label="下一张">›</button><div id="viewFoot"></div></dialog>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>@@JS@@</script>
+</body>
+</html>
