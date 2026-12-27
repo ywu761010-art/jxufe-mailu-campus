@@ -27,7 +27,11 @@ sc.cycles.samples=int(samples)
 sc.cycles.use_denoising=True;sc.cycles.denoiser='OPTIX' if dev=='OPTIX' else 'OPENIMAGEDENOISE'
 sc.cycles.use_adaptive_sampling=True;sc.cycles.adaptive_threshold=.028 if int(samples)>=24 else .045
 sc.render.resolution_percentage=int(factor)
-sc.render.use_persistent_data=True
+sc.render.use_persistent_data=len(sc.view_layers)==1
+if len(sc.view_layers)>1:
+    # 保留全分辨率，用分块和逐帧释放避免两层共用时的累计显存占用。
+    sc.cycles.use_auto_tile=True
+    sc.cycles.tile_size=1280
 cams={o['镜号']:o for o in sc.objects if o.type=='CAMERA' and '镜号' in o}
 if 'all' in names:names=sorted(cams)
 exposure=sc.view_settings.exposure
