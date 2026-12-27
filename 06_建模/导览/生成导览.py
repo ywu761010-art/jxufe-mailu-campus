@@ -6,6 +6,12 @@ root=base.parents[1]
 def table(p,sep=','):
     with (root/p).open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f,delimiter=sep))
 def read(p):return json.loads((root/p).read_text('utf8'))
+def reference_index(data,latest=False):
+    data['photos']={r['图片ID']:dict(label=r['对应区域'],local='00_资料/'+r['本地'],dimensions=r['宽高'],src=r['出处ID']) for r in table('00_资料/逐图索引.csv')}
+    data['refs']={r['ID']:dict(name=r['来源'],date=r['时间'],region=r['区域'],url=r['URL'].removeprefix('../') if r['ID'].startswith('U') else r['URL'],note=r['用途与限制'],retrieved=r['查阅日UTC'])for r in table('00_资料/来源表.csv')}
+    if not latest:
+        for code in ('U02','U03','P25'):data['refs'].pop(code,None)
+        data['photos'].pop('P25_06',None)
 def collect():
     data=read('06_建模/数据/导览数据.json')
     cams=read('05_核对/镜头.json')
@@ -22,8 +28,7 @@ def collect():
         pct=next((p for p,names in factors.items() if key in names.split()),100)
         assert (w,h)==(cam['w']*pct//100,cam['h']*pct//100),(key,w,h)
         cam.update(baseW=cam['w'],baseH=cam['h'],pct=pct,w=w,h=h)
-    data['photos']={r['图片ID']:dict(label=r['对应区域'],local='00_资料/'+r['本地'],dimensions=r['宽高'],src=r['出处ID']) for r in table('00_资料/逐图索引.csv')}
-    data['refs']={r['ID']:dict(name=r['来源'],date=r['时间'],region=r['区域'],url=r['URL'] if r['ID']!='U01' else '05_核对/02_水塔复核.md',note=r['用途与限制'],retrieved=r['查阅日UTC'])for r in table('00_资料/来源表.csv')}
+    reference_index(data)
     data['pairs']={r['镜号']:dict(ref=r['图片ID'],how=r['对照方式'],note=r['核对重点与差异'])for r in table('06_建模/核验/场景对读.tsv','\t')}
     data['stats']=read('05_核对/05_照片投影汇总.json')
     points=table('05_核对/05_照片投影点.csv')
@@ -40,8 +45,8 @@ def collect():
         assert k in data['cams'] and r['ref'] in data['photos'],k
     return data
 def main():
-    from 第六版 import collect6,ledger
-    d=collect6()
+    from 第七版 import collect7,ledger
+    d=collect7()
     ledger(d)
     values={'@@CSS@@':'<style>'+ (base/'图册.css').read_text('utf8')+'</style>','@@DATA@@':json.dumps(d,ensure_ascii=False,separators=(',',':')).replace('</','<\\/'),'@@JS@@':(base/'图册.js').read_text('utf8')}
     s=(base/'图册.html').read_text('utf8')

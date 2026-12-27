@@ -1,0 +1,21 @@
+{
+ "workspace": "Layout",
+ "pose": "ORTHO",
+ "centre": [
+  2.0,
+  199.0,
+  8.0
+ ],
+ "quaternion": [
+  0.786267101764679,
+  0.3308260440826416,
+  0.20239007472991943,
+  0.48101603984832764
+ ],
+ "distance": 1190.0,
+ "mm": 50.0,
+ "solid": "SOLID",
+ "colour": "MATERIAL",
+ "overlays": false,
+ "clip": 10000.0
+}

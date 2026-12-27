@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>商业街与十二生肖 · 麦庐园校订对照</title>
+<style>
+:root{--paper:#f6f5f0;--ink:#1b342d;--teal:#125743;--line:#d9ddd4;--quiet:#52665f;--mark:#96571d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.72 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+a{text-decoration:none;color:var(--teal)}button,input{font:inherit}button{border:0;background:none;cursor:pointer;color:inherit;border-radius:5px;padding:8px 13px}
+button:hover{background:#e2e9e2}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #e49c51;outline-offset:2px}
+a:hover{text-decoration:underline}h1,h2,h3,p{margin:0}
+header{display:flex;align-items:center;justify-content:space-between;padding:17px max(3vw,calc(50vw - 795px));background:#fffefa;border-bottom:1px solid var(--line)}
+header div,nav,.bar,.titles,.mode,.go,.meters,.mark,.ladder{display:flex;align-items:center}header div,nav{gap:1.35em}
+.mark{gap:10px;font-size:25px;font-family:STSong,SimSun,serif;letter-spacing:.03em;font-weight:800}
+.mark svg{width:38px;height:38px;stroke:var(--teal);fill:none;stroke-width:1.9}
+main{max-width:1660px;margin:auto;padding:25px 3vw 35px}
+.titles,.bar,.ladder{justify-content:space-between;gap:14px}.titles{align-items:flex-end;margin-bottom:19px}
+.eyebrow{color:var(--mark);font-size:12px;font-weight:650;letter-spacing:.17em}
+h1{font:700 clamp(25px,2.4vw,42px)/1.38 STSong,"SimSun",serif;margin:3px 0 1px}
+h2{font:700 24px/1.56 STSong,"SimSun",serif}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,23vw,355px);gap:clamp(19px,2.2vw,40px)}
+.mode{padding:3px;background:#e6eae4;border-radius:7px;gap:3px;font-size:14px}.mode button{padding:6px 16px}.mode .on{background:var(--teal);color:white}
+#imageBox{position:relative;isolation:isolate;width:100%;border-radius:9px;overflow:hidden;background:#dedfd8;min-height:180px;max-height:68vh}
+#imageBox img{display:block;width:100%;height:100%;object-fit:contain;background:#d7dcd6;user-select:none;-webkit-user-drag:none}
+#old,#new{position:absolute;inset:0}.stamp{position:absolute;top:13px;right:14px;font-weight:600;letter-spacing:.025em;color:white;background:#0f473bcc;padding:4px 12px;border-radius:5px;font-size:13px;box-shadow:0 1px 5px #0002}
+#old .stamp{left:14px;right:auto;background:#383630c9}
+.reveal #old{clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+#rule{position:absolute;pointer-events:none;top:0;bottom:0;left:var(--cut);width:2px;background:#fff;transform:translateX(-1px);box-shadow:0 0 6px #18201d66}
+#rule span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;border-radius:50%;width:43px;line-height:43px;text-align:center;background:#fff;color:#194637;font-size:18px;box-shadow:0 2px 8px #17212133}
+#slide{display:block;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:.001;touch-action:pan-y}
+#imageBox:has(input:focus-visible){outline:3px solid #c78946;outline-offset:3px}
+#slide::-webkit-slider-thumb{width:1px;height:1px}
+#imageBox.both{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:transparent;max-height:none;aspect-ratio:auto!important;min-height:0}
+#imageBox.both>div.pic{position:relative;min-width:0}
+#imageBox.both img{height:auto;border-radius:6px}
+#imageBox:not(.reveal) #slide,#imageBox:not(.reveal) #rule,#imageBox.onlyNew #old,#imageBox.onlyOld #new{display:none}
+#imageBox.both #new{order:2}
+.bar{padding:11px 0;color:var(--quiet);font-size:13px;flex-wrap:wrap}.bar a{font-weight:600}.bar div{display:flex;gap:19px}
+#views{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:9px}
+#views button{display:block;border:1px solid transparent;color:#364e47;text-align:left;font-size:13px;line-height:1.55;padding:5px;border-radius:7px}
+#views img{display:block;width:100%;height:clamp(59px,5.1vw,88px);object-fit:cover;border-radius:4px;margin-bottom:5px}
+#views button.on{border-color:var(--teal);background:#fdfefa;color:#064c39;font-weight:650}
+#views button span{font-size:11px;font-variant-numeric:tabular-nums;color:var(--quiet);margin-right:6px}
+aside{padding:1px 0 0;min-width:0}aside h2{margin:4px 0 12px}aside p{color:#40544e}
+#facts{margin-top:19px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#facts div{border-top:1px solid var(--line);padding-top:7px}
+#facts strong{display:block;font-size:23px;font-weight:600;line-height:1.42;font-variant-numeric:tabular-nums}
+#facts small{color:#65766e;font-size:12px}
+#limit{margin:18px 0;padding:12px 15px;background:#eee8d9;color:#644c31;font-size:14px;border-radius:5px}
+.go{gap:8px;flex-wrap:wrap}.go a{padding:6px 12px;color:var(--teal);border:1px solid #b3c3b9;border-radius:5px;font-weight:600;font-size:14px}.go a:first-child{background:var(--teal);border-color:var(--teal);color:#fff}
+.ladder{border-top:1px solid var(--line);margin-top:18px;padding-top:10px;color:var(--quiet);font-size:13px}
+.ladder button{font-size:21px;padding:0 9px}
+footer{display:flex;flex-wrap:wrap;gap:5px 21px;border-top:1px solid var(--line);padding-top:13px;color:#586b62;font-size:12px;margin-top:23px}
+#group{display:flex;gap:5px;font-size:15px;flex-wrap:wrap;margin-bottom:13px}
+#group button{font-weight:600;padding:6px 13px}
+#group button.on{background:#dbe8e0;color:#0b4e3c}
+#group button:first-child{margin-left:0}
+@media(max-width:1050px){.layout{grid-template-columns:minmax(0,1fr) 260px;gap:20px}#views{grid-template-columns:repeat(3,1fr)}.stamp{font-size:12px}#facts strong{font-size:21px}.bar{gap:4px}aside h2{font-size:22px}}
+@media(max-width:860px){.layout{grid-template-columns:1fr}#imageBox{max-height:none}#views{grid-template-columns:repeat(4,1fr)}#views img{height:10vw}header .breadcrumb{display:none}.layout{gap:13px}aside{padding-top:15px;border-top:1px solid var(--line)}.mode button{padding:5px 10px}#facts{max-width:390px}.titles{align-items:center}}
+@media(max-width:680px){header{padding:12px 4vw;font-size:13px}nav{gap:12px}.mark{font-size:20px;gap:5px}.mark svg{width:28px;height:28px}main{padding:18px 4vw}.titles{display:grid;gap:8px;margin-bottom:11px}.mode{width:max-content;font-size:13px}.mode button{padding:5px 13px}#group{gap:5px;font-size:13px}#group button{padding:5px 8px}#views{grid-template-columns:repeat(3,1fr);gap:4px}#views img{height:17vw}.stamp{top:6px;right:6px;padding:3px 7px;font-size:11px}#old .stamp{left:6px}#rule span{width:33px;line-height:33px;font-size:14px}#imageBox.both{grid-template-columns:1fr}#imageBox{min-height:0}.bar{font-size:12px}#views button{padding:4px;font-size:12px}#views button span{display:block;font-size:11px}.eyebrow{font-size:11px}header nav a:last-child{display:none}}
+</style></head>
+<body>
+<header><div><a class="mark" href="打开麦庐园.html"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M3 34h36M7 34V17l9-4v21m10 0V13l9 4v17M16 13V8h10v5M13 8l8-5 8 5M18 34v-7h6v7M8 20l8-3m10 0 8 3M21 14v5"/></svg>麦庐园</a><span class="breadcrumb">南区　/　生活区</span></div><nav><a href="三维浏览.html#S7.E">旋转模型 ↗</a><a href="打开麦庐园.html#views">全校图册</a><a href="05_核对/v07/商街与生肖复查.md">核对记录</a></nav></header>
+<main>
+<div class="titles"><div><div class="eyebrow">江西财经大学　·　校区重建　/　v07</div><h1>商业街与十二生肖广场</h1></div><div class="mode" role="group" aria-label="比较方式"><button data-show="onlyOld">修订前</button><button data-show="reveal">滑动对比</button><button data-show="onlyNew">修订后</button><button data-show="both">并排</button></div></div>
+<div id="group" role="group" aria-label="区域"></div>
+<div class="layout">
+<section>
+<div id="imageBox" style="aspect-ratio:16/9;--cut:35%" class="reveal">
+<div class="pic" id="new"><img alt=""><span class="stamp"></span></div><div class="pic" id="old"><img alt=""><span class="stamp"></span></div>
+<div id="rule"><span>◀ ▶</span></div><input id="slide" type="range" min="0" max="100" value="35" aria-label="拖动对照分界线">
+</div>
+<div class="bar"><span id="tip">左右拖动白线查看前后变化</span><div><a id="oa" target="_blank" rel="noopener">左图 ↗</a><a id="na" target="_blank" rel="noopener">右图 ↗</a></div></div>
+<div id="views"></div></section>
+<aside><div class="eyebrow" id="sub"></div><h2 id="name"></h2><p id="note"></p><div id="facts"></div><p id="limit"></p>
+<div class="go"><a id="model">在三维中定位 ↗</a><a id="photo">照片对照 ↗</a></div>
+<div class="ladder"><button id="prev" aria-label="上一个角度">←</button><span id="num"></span><button id="next" aria-label="下一个角度">→</button></div></aside>
+</div>
+<footer><span>模型以米为单位　·　正东为 +X，正北为 +Y</span><span>所有距离均取自重建模型，未实测</span><span>© <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a></span></footer>
+</main>
+<script type="application/json" id="study">@@STUDY@@</script>
+<script>
+const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s));
+const data=JSON.parse($('#study').textContent),ids=Object.keys(data);
+let mode='reveal',current=ids[0],index=0;
+function create(host,code,text,fn){
+ const b=document.createElement('button');b.textContent=text;b.onclick=fn;b.dataset.value=code;host.append(b);return b
+}
+function on(b,v){b.classList.toggle('on',v);b.setAttribute('aria-pressed',String(v))}
+for(const group of new Set(ids.map(k=>data[k].group))){
+ const first=ids.find(k=>data[k].group===group);create($('#group'),first,group,()=>go(first))
+}
+function cut(){$('#imageBox').style.setProperty('--cut',$('#slide').value+'%')}
+$('#slide').oninput=cut;
+function display(m){
+ mode=m;$('#imageBox').className=m;all('[data-show]').forEach(b=>on(b,b.dataset.show===m));
+ $('#tip').textContent=m==='reveal'?'左右拖动白线，或用方向键微调':m==='both'?'窄屏下两图上下排列':'点击下方缩图切换观察角度';
+}
+all('[data-show]').forEach(b=>b.onclick=()=>display(b.dataset.show));
+function go(k){if(location.hash.slice(1)===k)openStudy();else location.hash=k}
+function openStudy(){
+ const id=location.hash.slice(1);current=Object.hasOwn(data,id)?id:ids[0];index=ids.indexOf(current);
+ const c=data[current];$('#sub').textContent=current+'　/　'+c.source;$('#name').textContent=c.name;$('#note').textContent=c.text;$('#limit').textContent=c.limit;
+ $('#imageBox').style.aspectRatio=c.ratio;
+ $('#model').href='三维浏览.html#'+c.model;$('#photo').href='打开麦庐园.html#compare/'+c.pair;
+ for(const [slot,old]of[['#old',true],['#new',false]]){
+  const lab=old?c.left:c.right,path=old?c.old:c.new,img=$(slot+' img');img.src=path;img.alt=lab+' · '+c.name;
+  $(slot+' .stamp').textContent=lab;$(old?'#oa':'#na').href=path;$(old?'#oa':'#na').textContent=lab+' ↗'
+ }
+ $('[data-show=onlyOld]').textContent=c.l0;$('[data-show=onlyNew]').textContent=c.r0;
+ const facts=$('#facts');facts.replaceChildren();
+ for(const [value,label] of c.metrics){const div=document.createElement('div'),b=document.createElement('strong'),p=document.createElement('small');b.textContent=value;p.textContent=label;div.append(b,p);facts.append(div)}
+ all('#group button').forEach(b=>on(b,data[b.dataset.value].group===c.group));
+ const host=$('#views');host.replaceChildren();
+ for(const k of ids.filter(k=>data[k].group===c.group)){
+  const b=create(host,k,data[k].short,()=>go(k)),im=document.createElement('img'),lab=document.createElement('span');
+  lab.textContent=k;im.src=data[k].thumb;im.alt='';b.prepend(im,lab);on(b,k===current)
+ }
+ $('#num').textContent=(index+1)+' / '+ids.length+'　组对照';
+ $('#slide').value=c.start||35;cut();display(c.other?(mode==='reveal'?'both':mode):mode);
+ document.title=c.name+' · 麦庐园'
+}
+$('#next').onclick=()=>go(ids[(index+1)%ids.length]);$('#prev').onclick=()=>go(ids[(index+ids.length-1)%ids.length]);
+window.onhashchange=openStudy;openStudy();
+</script>
+</body></html>
