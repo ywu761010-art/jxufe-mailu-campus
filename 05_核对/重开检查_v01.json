@@ -1,0 +1,51 @@
+{
+  "path": "01_白模/麦庐园_v01_两区白模.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 01 全校白模",
+  "sha256": "92daa23900a4e7fde13fa182c3aa2bf070d400eec0e148316dae229b4c818f68",
+  "MB": 1.611,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 290,
+  "meshObjects": 214,
+  "meshData": 214,
+  "visibleMeshes": 214,
+  "polygons": 49615,
+  "instancePolygons": 49615,
+  "vertices": 163078,
+  "collections": 90,
+  "groups": 54,
+  "materials": 11,
+  "cameras": 21,
+  "camera": "A02",
+  "lights": 1,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      44.6
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {},
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": []
+  },
+  "pass": true
+}
