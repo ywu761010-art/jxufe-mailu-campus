@@ -44,6 +44,12 @@ for name in names:
         for vl in sc.view_layers:vl.use=vl.name==which
         if bpy.context.window:bpy.context.window.view_layer=sc.view_layers[which]
     sc.camera=c;sc.render.resolution_x=c['建议宽'];sc.render.resolution_y=c['建议高']
+    if len(sc.view_layers)>1:
+        pixels=c['建议宽']*c['建议高']*(int(factor)/100)**2
+        # 10 MP 以上曾有 OptiX 报完成但返回全黑。保持光线计算在 GPU，仅将大幅图的降噪改为 CPU。
+        cpu_denoise=pixels>=1.e7 or dev!='OPTIX'
+        sc.cycles.denoiser='OPENIMAGEDENOISE' if cpu_denoise else 'OPTIX'
+        if hasattr(sc.cycles,'denoising_use_gpu'):sc.cycles.denoising_use_gpu=False
     fn=c.name.replace(' · ','_')+'.png';sc.render.filepath=str(path/fn)
     t=time.time()
     bpy.ops.render.render(write_still=True)
