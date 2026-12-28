@@ -531,6 +531,7 @@ def schools(u):
         if b.form=='college':
             hu=u.key=='S2.02'
             for face,(e,L) in enumerate(front(x,y,w,d,a,f.z)):
+                if STAGE>=18 and u.key=='S4.01' and face==2:continue
                 if (face%2==0)!=(w>d):continue
                 if hu and ((b.name=='西楼' and face==1) or (b.name=='北楼' and face==0)):continue
                 if u.key=='S3.02':

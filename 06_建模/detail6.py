@@ -147,7 +147,8 @@ def cameras6(camera,cams):
     c.rotation_euler=ref.rotation_euler
     c.data.shift_x=ref.data.shift_x;c.data.shift_y=ref.data.shift_y
     c['建议视图层']='02 P21 航拍 · 横臂灯'
-    camera('J05','环形广场东南角装饰灯',(17.1,-9.06,9.6),(11.5,2.6,12.46),lens=27,size=(1720,2150),ref='G34_07 束灯局部 · 尺寸估算')
+    if STAGE>=18:camera('J05','至善广场东北侧装饰灯估位',(16.61,19.82,9.74),(12.87,29.172,12.61),lens=29.4,size=(1720,2150),ref='G34_07 北侧灯冠 · 尺度推断')
+    else:camera('J05','环形广场东南角装饰灯',(17.1,-9.06,9.6),(11.5,2.6,12.46),lens=27,size=(1720,2150),ref='G34_07 束灯局部 · 尺寸估算')
     c=camera('J06','商业街西段扶梯迎面',(-137.938,298.52,6.636),(-147.938,298.52,8.096),lens=20.12,shift=.005,size=(2100,1401),ref='P24_16 双扶梯 · 透视比对')
     c['曝光补偿EV']=.72
     c=camera('J07','和庐院内阳台立面',(96,175.6,17.89),(102.2,166.07,20.56),lens=29,size=(2160,1620),ref='P21_24 和庐侧墙构件 · 位置数量估计')
@@ -156,7 +157,7 @@ def cameras6(camera,cams):
     c['曝光补偿EV']=.28
     print('INTERIOR cameras ready',flush=True)
 # 同一位置的照片中可以看到不同的灯头样式。依据画面分组，无法确认改造时间。
-TODAY='S1 │ 11 至善 · 装饰灯 G34'
+TODAY='S1 │ 11 至善 · 装饰灯 G34' if STAGE<18 else 'S1 │ 11 至善 · 现场灯与 G34 北灯'
 OLDER='S1 │ 12 至善 · 横臂灯 P21'
 SIGN='S1.02 │ 校名与钢构 G34'
 def lights6():
@@ -197,7 +198,13 @@ def lights6():
             for h,r in [(-.68,.6),(-.31,.74),(.22,.72),(.69,.545)]:
                 m.arcb(xx,yy,r-.029,r+.029,0,360,lamp+h,.056,'香槟铜',24)
             m.cylinder(xx,yy,lamp-.59,.108,1.84,'gold',12,.063)
-            m.finish('新照 │ '+pos+lab+' · 金属束灯',g1,center=(xx,yy,z),prop={'参考':'G34_07','说明':'两盏南侧灯冠用于本次调整，灯叶和灯珠数量为估计。','灯冠中心':[xx,yy,lamp]})
+            if STAGE>=18 and dy<0:
+                import square18
+                m=Mesh()
+                x1=side*14.08
+                square18.fork(m,Frame(x1,-.08,7.8),9.669)
+                m.finish('现场 │ '+pos+lab+' · 分叉高灯',g1,center=(x1,-.08,z),prop={'参考':'F041 L93_03','说明':'正对铭石见两灯。与旧灯重合关系、灯位、灯臂数和高度估计。','灯冠中心':[x1,-.08,17.469]})
+            else:m.finish('新照 │ '+pos+lab+' · 金属束灯',g1,center=(xx,yy,z),prop={'参考':'G34_07','说明':'两盏南侧灯冠用于本次调整，灯叶和灯珠数量为估计。','灯冠中心':[xx,yy,lamp]})
             x=side*14.08 if dy<0 else side*13.14
             y=14+dy*(14.08 if dy<0 else 15.04)
             h=15.20
@@ -213,7 +220,7 @@ def lights6():
             m.finish('旧照 │ '+pos+lab+' · 双臂灯',g2,center=(x,y,z),prop={'参考':'P21_18 C08_02 C08_03','说明':'细杆和横向灯头估计。年代与换装时间未核。','灯冠中心':[x,y,h]})
 def layers6(sc):
     main=sc.view_layers[0]
-    main.name='01 综合外景 · G34 装饰灯'
+    main.name='01 综合外景 · G34 装饰灯' if STAGE<18 else '01 综合外景 · 至善现场与北灯'
     early=sc.view_layers.new('02 P21 航拍 · 横臂灯')
     early.use=False
     bpy.context.view_layer.update()
@@ -227,7 +234,8 @@ def layers6(sc):
         find(early.layer_collection,name).exclude=True
     for elem in early.layer_collection.children:
         if elem.name.startswith('Z9 '):elem.hide_viewport=True
-    sc['视图层']='01 综合外景按 G34 设装饰灯和屋顶字架。02 P21 航拍关闭校名架与旗面，改用旧照横臂灯。两者为照片对应状态，未核定实际改造时间。'
+    if STAGE>=18:sc['视图层']='01 综合外景结合 F041、L93 与 G34。南侧分叉灯为照片估位。G34 原南灯详见 v17。02 P21 航拍关闭校名架和旗面，用内圈横臂灯。'
+    else:sc['视图层']='01 综合外景按 G34 设装饰灯和屋顶字架。02 P21 航拍关闭校名架与旗面，改用旧照横臂灯。两者为照片对应状态，未核定实际改造时间。'
     bpy.context.view_layer.update()
 def fill6(sc):
     # 光源在内廊以内，近似由环形清玻散射的间接日光，不增加室外夜景照明。

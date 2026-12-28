@@ -29,9 +29,14 @@ def road():
                 for v in along(p,3.46 if city else 2.45):
                     x,y=v.xy(0,s*(w/2+.055))
                     if at_split(x,y,k):continue
+                    if STAGE>=18 and n=='宁庐南路':
+                        if y>175.75 and -279.1<x<-192.1:continue
+                        if any(abs(x-r)<4.2 for r in (-281.56,-243.42,-180.81)):continue
+                    if STAGE>=18 and n=='敬业大道' and x<-165 and (abs(y-168.6)<4 or abs(y-174.6)<4):continue
                     if STAGE>=17 and -170<x<-156 and -151<y<-141:continue
                     if STAGE>=15 and n=='北区南大道' and x>2 and (494<y<505 or 532<y<548 or 452<y<464 or 505<y<511 or 554<y<564):continue
                     if STAGE>=15 and n in ('北区宿舍中路','北宿舍中路','北区东西路') and x<154:continue
+                    if STAGE>=18 and -127.78<x<-120.18 and 117<y<119:continue
                     if STAGE>=14 and -168<x<-156 and 290<y<306:continue
                     a,b=v.xy(-1.72 if city else -1.213,s*(w/2+.074)),v.xy(1.72 if city else 1.213,s*(w/2+.074))
                     c.beam((*a,height(*a)+z+.033),(*b,height(*b)+z+.033),.205,.123,'stone2')
@@ -53,6 +58,7 @@ def road():
                 x,y=v.xy(0,s*(w/2+.96))
                 if at_split(x,y,k) or (not city and (abs(x)<26 or n=='北区北大道')):continue
                 if city and (abs(y+382)<30 and abs(x)<93 or abs(y-411)<20 and abs(x)<20):continue
+                if STAGE>=18 and -130<x<-117 and 115<y<119:continue
                 if STAGE>=15 and n=='北区东西路' and x<155:continue
                 if STAGE>=17 and (n=='尚仁路' or -170<x<-156 and -151<y<-141):continue
                 if STAGE>=4 and n=='北区教学路' and 65<x<88:continue

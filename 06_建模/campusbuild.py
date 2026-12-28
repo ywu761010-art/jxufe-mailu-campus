@@ -144,6 +144,7 @@ def college(u,b,g,t,r,z):
     side=(w>d);hui=u.key=='S2.02';cui=u.key=='S2.03';ying=u.key=='S3.02';qun=u.key=='S3.03'
     f.box(g,0,0,0,w,d,h,b.mat,b.roof)
     for i,(fr,L) in enumerate(front(x,y,w,d,a,z)):
+        if STAGE>=18 and u.key=='S4.01' and i==2:continue
         longface=(i%2==0)==side
         if STAGE>=9 and hui:
             if b.name=='西楼' and i==1:

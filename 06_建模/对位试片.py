@@ -47,6 +47,10 @@ elif stage==13:
 elif stage>=14:
     import importlib
     importlib.import_module(f'lenses{stage}').add(shoot,{})
+    if stage==18:
+        # 两台机位进入旧版树冠。仅这两帧在内存中隐去树冠所在对象。
+        scene.cameras['Q33']['同位暂隐']='S5 · 香樟 071|S5 · 香樟 204'
+        scene.cameras['Q36']['同位暂隐']='S4 · 水杉 066'
     if stage==14:
         # v13 没有街口落差。食堂前的站位保持离地高度及视轴，不把相机埋入旧地坪。
         import grade14,lenses14

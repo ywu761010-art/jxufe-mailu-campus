@@ -57,6 +57,7 @@ def frame_check(path):
     finally:bpy.data.images.remove(image)
 exposure=sc.view_settings.exposure
 previous_layer=None
+restore={}
 for name in names:
     if name=='cpu':continue
     # 长批次可在下一张开始前停下，已写完的预览保留。这不会动到其它工程或已开的 Blender。
@@ -64,6 +65,11 @@ for name in names:
         print('PAUSE_BEFORE_VIEW',name,flush=True)
         raise RuntimeError('出图已暂停，请在移开 工作/暂停批量出图.txt 后继续。')
     c=cams[name]
+    for ob,value in restore.items():ob.hide_render=value
+    restore.clear()
+    if '同位暂隐' in c:
+        for label in c['同位暂隐'].split('|'):
+            ob=bpy.data.objects[label];restore[ob]=ob.hide_render;ob.hide_render=True
     if '14商街复核' in sc and name in ('S16','S17'):
         # 东段立面检查剖面推至窗前，避开被剖成黑斑的树冠，街景相机仍显示全部植被。
         c.data.clip_start=54.17

@@ -56,7 +56,7 @@ def zhishan():
         a=30*j
         f=Frame(*polar(0,cy,0,a),z,a-90)
         if STAGE<5 or j not in (3,9):f.box(surf,0,32.53,.218,2.17,22.66,.041,'环带灰砖' if STAGE>=5 else 'charcoal')
-        f.box(surf,0,16.6,.231,.45,8.42,.04,'braid')
+        if STAGE<18 or j!=3:f.box(surf,0,16.6,.231,.45,8.42,.04,'braid')
     # 细分地砖以石缝和嵌条表达，不使用贴图
     for i in range(-14,15):
         a=1.41*i
@@ -106,15 +106,27 @@ def zhishan():
             for l in [-1,1]:
                 for v in [23.6,27.5]:
                     x,y=fr.xy(l*2.3,v)
-                    bed(bush,x,y,z+.22,3.1,2.33,.6,'lime',a-90)
+                    if STAGE>=18 and j in (2,3):x+=3.397*(1 if j==2 else -1)
+                    bed(bush,x,y,z+.22,3.1,2.33,.6,'hedge' if STAGE>=18 and j in (2,3)else'lime',a-90)
     for i in [-1,1]:
         if STAGE>=9 and i>0:continue  # 校核正阶穿插，移除压在中轴踏步上的两块篱
         bed(bush,0,cy+i*36.7,z+.224,3.31 if STAGE>=5 else 5.05,2.61,.65,'hedge' if STAGE<5 else 'wine')
         palette['红梢篱']='615030'
         bed(bush,0,cy+i*41.1,z+.223,3.31 if STAGE>=5 else 5.05,2.83,.8,'红梢篱' if STAGE>=5 and i<0 else 'wine')
     # 旗台、铭石与高灯
-    circle(art,0,cy,z+.47,5.6,'granite',.26,60)
-    art.cylinder(0,cy,z+.44,5.19,.83,'hedge',56,4.99)
+    if STAGE>=18:
+        # 三面近照和上北航拍可辨的梯口不让草台和栏板互穿。
+        for a in range(0,360,90):
+            for r0,r1,h0,h1,mat in ((2.39,5.602,.226,.473,'stone'),(2.413,5.179,.463,1.242,'hedge')):
+                pts=[Frame(0,cy,z,a).xy(x,y)for x,y in [(1.228,1.228),(1.227,sqrt(r1**2-1.227**2))]]
+                bound=math.asin(1.228/r1)
+                for i in range(1,24):
+                    t=pi/2-bound-i*(pi/2-2*bound)/23
+                    pts.append(Frame(0,cy,z,a).xy(r1*cos(t),r1*sin(t)))
+                art.prism(pts,z+h0,h1-h0,mat)
+    else:
+        circle(art,0,cy,z+.47,5.6,'granite',.26,60)
+        art.cylinder(0,cy,z+.44,5.19,.83,'hedge',56,4.99)
     art.box(0,cy,z+.47,5.33,5.18,1.12,'stone2')
     for j in [0,90,180,270]:
         stair(art,Frame(0,cy,z+.23,j),2.23,2.92,0,1.38,7,'stair',0,-5.39)
@@ -122,14 +134,14 @@ def zhishan():
     art.cylinder(0,cy,z+1.95,.124,18.6,'silver',14,.069)
     art.ball(0,cy,z+20.66,.15,.15,.15,'gold',10,6)
     if STAGE>=4:planting.flag()
-    art.ball(0,33.8,z+1.04,3.9,1.08,1.38,'brown',15,7,.4,.103)
+    if STAGE<18:art.ball(0,33.8,z+1.04,3.9,1.08,1.38,'brown',15,7,.4,.103)
     if STAGE>=6:
         from detail6 import lights6
         lights6()
     else:
         for d in [37,143,217,323]:
             x,y=polar(0,cy,19.92,d);light(furn,x,y,z+.25,7.27)
-    for a in [5,22,158,175,186,201,219,238,302,321,339,354]:
+    for a in [] if STAGE>=18 else [5,22,158,175,186,201,219,238,302,321,339,354]:
         x,y=polar(0,cy,48.5,a)
         light(furn,x,y,z+.2,4.2,'park')
         x,y=polar(0,cy,50.7,a);chair(furn,x,y,z+.18,a-90)
@@ -166,8 +178,9 @@ def zhishan():
     # 两侧环园路和种植岛
     for s in [-1,1]:
         for t,route in enumerate([[(s*18,-61),(s*26,-48),(s*38,-36),(s*51,-26),(s*62,-22),(s*71,-23)],[(s*76,-16),(s*62,-15),(s*57,0),(s*54,17),(s*59,35),(s*79,54)],[(s*46,12),(s*88,12)],[(s*32,-19),(s*45,-35),(s*47,-54)],[(s*44,3),(s*76,-5),(s*85,-6)]]):
+            if STAGE>=18 and s<0 and t==1:route=route[:4]+[(-56.34,25.68),(-55.516,29.134),(-53.534,31.054),(-50.124,32.32),(-47.54,33.579)]
             garden.stripe(route,3.15 if t!=2 else 7.2,z+.123,'walk',.15)
-        garden.box(69*s,74,z+.01,35,78,.092,'walk')
+        if STAGE<18:garden.box(69*s,74,z+.01,35,78,.092,'walk')
         garden.box(0,109,z+.03,114,12,.068,'walk')
         for j in range(11):
             a=R.uniform(-74,17) if s==1 else R.uniform(164,251)
@@ -194,6 +207,8 @@ def zhishan():
             a=R.uniform(-70,25) if s==1 else R.uniform(155,250)
             x,y=polar(0,cy,R.uniform(50,68),a)
             if abs(x)<29 or abs(y-12)<4:continue
+            if STAGE>=18 and (hypot(x,y-cy)<53 or y>29):
+                x,y=polar(0,cy,60.8+3.8*sin(a),a if y<29 else (197+10*sin(a) if x<0 else -18+10*cos(a)))
             bush.ball(x,y,z+.5,1.65,1.52,.96,R.choice(['bush','hedge','leaf','wine']),9,6,0,.18)
     garden.box(0,54,z+.025,48,22,.125,'pave')
     for s in [-1,1]:
@@ -203,7 +218,7 @@ def zhishan():
             x,y=polar(0,3,60.2,(53+2.2*i) if s>0 else (127-2.2*i))
             bush.ball(x,y,z+.81,1.68,1.69,1.04,'hedge' if i%3 else 'wine',8,5,0,.14)
     surf.finish('至善 │ 同心铺地与扇区',c);bush.finish('至善 │ 字圃与修剪篱',c,bevel=.138)
-    garden.finish('至善 │ 环径及台地',c);art.finish('至善 │ 旗台和铭石',c,bevel=.037);furn.finish('至善 │ 景观灯与长椅',c)
+    garden.finish('至善 │ 环径及台地',c);art.finish('至善 │ 旗台' if STAGE>=18 else '至善 │ 旗台和铭石',c,bevel=.037);furn.finish('至善 │ 景观灯与长椅',c)
 def mingde():
     c=group('S1','03 明德广场')
     g=Mesh();bands=Mesh();pl=Mesh();curbs=Mesh();pools=Mesh();gr=Mesh()

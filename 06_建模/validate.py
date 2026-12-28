@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend','03_全校/麦庐园_v18_服务中心图书馆与至善广场.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -83,7 +83,7 @@ def inspect_file(stage):
         for vl in sc.view_layers:
             visible={o.name for o in vl.objects if o.type=='MESH' and not o.hide_render and o.visible_get(view_layer=vl)}
             counts=[]
-            for key in ('S1 │ 11 至善 · 装饰灯 G34','S1 │ 12 至善 · 横臂灯 P21','S1.02 │ 校名与钢构 G34','S1 │ 06 旗杆附件'):
+            for key in (('S1 │ 11 至善 · 装饰灯 G34' if code<18 else 'S1 │ 11 至善 · 现场灯与 G34 北灯'),'S1 │ 12 至善 · 横臂灯 P21','S1.02 │ 校名与钢构 G34','S1 │ 06 旗杆附件'):
                 counts.append(sum(o.name in visible for o in bpy.data.collections[key].all_objects))
             layers.append(dict(name=vl.name,render=vl.use,visibleMeshes=len(visible),G34=counts[0],P21=counts[1],sign=counts[2],flag=counts[3]))
         r['layers']=layers

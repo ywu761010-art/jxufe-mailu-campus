@@ -124,6 +124,9 @@ if stage>=10:
     if stage>=17:
         from inspect17 import extra as check17
         cases.update(check17(sc,cams,units,ray,ret,sheet,dest,tests))
+    if stage>=18:
+        from inspect18 import extra as check18
+        cases.update(check18(sc,cams,units,ray,ret,sheet,dest,tests))
     rows,summary=project(cases)
     sheet('实景对位点.csv','镜号 照片 原宽 原高 手读特征 X米 Y米 Z米 参考u 参考v 渲染u 渲染v 偏差像素 偏差占宽百分比 参考权重',rows)
     ret.update(说明='手读点与重开镜头的投影差。卷入了选机位、定比例和估画的误差，非实测精度。权重为零表示未作为调相机的目标，仍可能用于估画。没有检验点的无遮挡性。',

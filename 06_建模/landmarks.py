@@ -23,6 +23,7 @@ def library(u):
         for j in range(10):
             glazing(fac,f,s*15.77,1.32,10.8+2.34*j,1.55,.84,'glass2',2,1,'steel',.05)
         for j in range(3):
+            if STAGE>=18 and j<2:continue
             shell.cylinder(s*(4.2+j*4.9),60.33,z,.42 if j<2 else .79,9.94,'porcelain',20)
         shell.box(16.8*s,81.7,z+34.5,5.5,20,1.2,'concrete')
     panelgrid(fac,Frame(0,62.47,z),0,0,.18,33.95,9.38,19,4,'dark',4,'steel',.11)
@@ -157,13 +158,14 @@ def library(u):
             x,y,w,d,a=b.ab;f=Frame(x,y,z,a);g=Mesh();t=Mesh()
             f.box(g,0,0,0,w,d,b.h,'stone2','roof')
             for ix,(fr,L) in enumerate(front(x,y,w,d,a,z)):
+                if STAGE>=18 and b.name=='西翼端塔' and ix in [2,3]:continue
                 if ix%2==0 or (x>0 and ix==1) or (x<0 and ix==3):
                     for j in range(1,b.n):
                         glazing(t,fr,0,-.05,1.1+j*3.9,2.68,1.45,'glass2',2,1,'silver',.086)
                 else:
                     for j in range(3):
                         glazing(t,fr,0,-.08,5.73+j*4.11,L*.88,2.55,'glass5',7,3,'silver',.079)
-            if '端塔' in b.name:
+            if '端塔' in b.name and not (STAGE>=18 and b.name=='西翼端塔'):
                 # 端部的带窗沿西南、东南侧折返，远端留实墙楼梯。
                 ss=1 if x>0 else -1
                 ff=f.sub(ss*w/2,0,0,ss*90)
