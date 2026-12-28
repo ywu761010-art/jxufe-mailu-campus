@@ -287,7 +287,8 @@ def mingde():
     if STAGE>=4:planting.flanks(gr)
     g.box(0,-266,0,50,4,.195,'stair');g.box(0,-194,z,50,4,.23,'stair')
     g.finish('明德 │ 教学庭院和铺装',c);pl.finish('明德 │ 六段对阶和铭石',c,bevel=.034);bands.finish('明德 │ 同心嵌石与地缝',c)
-    pools.finish('明德 │ 两侧阶梯水池',c);gr.finish('明德 │ 彩叶绿篱',c,bevel=.064);curbs.finish('明德 │ 园灯',c)
+    if STAGE<10:pools.finish('明德 │ 两侧阶梯水池',c)
+    gr.finish('明德 │ 彩叶绿篱',c,bevel=.064);curbs.finish('明德 │ 园灯',c)
 def entrance():
     z=.231
     g=Mesh();yard=Mesh();flowers=Mesh();c=group('S1','04 门前庭院')

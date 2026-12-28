@@ -1,0 +1,79 @@
+"""离线对照册发布。接收 Blender 两次渲染的文件夹，只发布本项目自制渲染图。
+python -X utf8 06_建模/对照册.py 10 工作/楼宇10/正式10 工作/楼宇10/同视角09
+不读写参考照片，不在浏览器中主动下载外站文件。
+"""
+import csv,hashlib,html,json,sys,re
+from pathlib import Path
+from PIL import Image,ImageStat
+base=Path(__file__).resolve().parent
+root=base.parent
+def text(p):return p.read_text(encoding='utf-8-sig')
+def read(p):return json.loads(text(p))
+def table(p):return list(csv.DictReader(p.open('r',encoding='utf-8-sig',newline='')))
+def emit(p,rows):
+    with p.open('w',encoding='utf-8-sig',newline='') as f:
+        w=csv.DictWriter(f,list(rows[0]));w.writeheader();w.writerows(rows)
+pages={10:('教学楼核对','教学楼与中至大楼')}
+def run(stage,path1=None,path2=None):
+    tag=f'v{stage:02}';prev=f'v{stage-1:02}';book,title=pages[stage]
+    loc=root/'05_核对'/tag;directory=root/'04_预览'/tag
+    check=read(root/f'05_核对/重开检查_{tag}.json')
+    assert check['pass'] and hashlib.sha256((root/check['path']).read_bytes()).hexdigest()==check['sha256']
+    raw=read(loc/'重开复核.json');assert raw['通过']
+    metrics=raw['取样对位']
+    refs=table(root/f'00_资料/{tag}/逐图索引.csv')
+    src={r['图片ID']:dict(local='00_资料/参考/'+Path(r['本地']).name,area=r['对应区域'],url=r['页面'],remote=r['原图'],label=r['发布者与标题'],date=r['发布日期或时相'])for r in refs}
+    for v in src.values():assert v['url'].startswith(('https://','http://'))
+    cameras={q['镜号']:q for q in read(root/f'05_核对/镜头_{tag}.json')}
+    data=[];checks=[]
+    directory.mkdir(parents=True,exist_ok=True)
+    def frame(k,old):
+        path=path2 if old else path1
+        d=directory/'前版' if old else directory
+        d.mkdir(parents=True,exist_ok=True)
+        out=d/f'{k}.jpg'
+        if path:
+            folder=(root/path).resolve()
+            assert (root/'工作') in folder.parents,folder
+            matches=list(folder.glob(k+'_*.png'))
+            assert len(matches)==1,(k,folder,matches)
+            with Image.open(matches[0]) as srcim:
+                im=srcim.convert('RGB');im.save(out,quality=93 if old else 94,subsampling=0,optimize=True)
+                if not old:
+                    t=d/'缩略';t.mkdir(exist_ok=True)
+                    im.thumbnail((408,268),Image.Resampling.LANCZOS)
+                    im.save(t/f'{k}.jpg',quality=87,optimize=True)
+        with Image.open(out)as im:
+            w,h=im.size;im.load()
+            st=ImageStat.Stat(im.convert('L'))
+            assert st.stddev[0]>5 and 9<st.mean[0]<250 and min(w,h)>388,(out,st.mean,st.stddev)
+            assert abs(w/h-cameras[k]['宽']/cameras[k]['高'])<.008,(w,h,k)
+            rel=out.relative_to(root).as_posix()
+            checks.append(dict(机位=k,模型=prev if old else tag,宽=w,高=h,亮度均值=round(st.mean[0],2),标准差=round(st.stddev[0],2),
+                文件=rel,SHA256=hashlib.sha256(out.read_bytes()).hexdigest()))
+        return rel
+    rows=table(base/f'视角{stage}.csv')
+    for q in rows:
+        k=q['镜号']
+        assert k in cameras and k not in {a['id']for a in data}
+        refs=q['对应图'].split()
+        for r in refs:assert r in src,(r,k)
+        comp=q['同位上版']=='有'
+        m=metrics.get(k);metric=None
+        if m:
+            assert m['原图'] in refs
+            metric=dict(ref=m['原图'],n=m['点数'],mid=m['全部点中位及最大像素'][0],max=m['全部点中位及最大像素'][1])
+        data.append(dict(id=k,owner=q['对象'],title=cameras[k]['名称'],short=q['短名'],target=q['三维位置'],refs=refs,group=q['组别'],
+                         obs=q['观察项'],est=q['边界'],metric=metric,image=frame(k,False),old=frame(k,True)if comp else None,
+                         thumb=f'04_预览/{tag}/缩略/{k}.jpg'))
+    assert len(data)==len(set(q['id']for q in data))
+    emit(loc/'预览检查.csv',checks);emit(loc/'镜头对照说明.csv',rows)
+    past=''.join(f'<a href="{i}_{pages[i][0]}.html">第 {i} 版 · {pages[i][1]}</a>'for i in pages if i<stage)
+    bookdata=json.dumps(dict(rows=data,sources=src,tag=tag,prev=prev),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
+    contents=text(base/'图册模板.html')
+    for key,value in {'TAG':tag,'TITLE':title,'BLEND':check['path'],'PAST':past,'DATA':bookdata}.items():
+        contents=contents.replace('@'+key+'@',value)
+    assert not re.search(r'@[A-Z]+@',contents)
+    (root/f'{stage}_{book}.html').write_text(contents,encoding='utf8')
+    print('ALBUM',tag,len(data),'frames',len(checks)-len(data),'pairs',len(src),'sources')
+if __name__=='__main__':run(int(sys.argv[1]),*sys.argv[2:])

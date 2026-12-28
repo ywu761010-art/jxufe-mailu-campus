@@ -464,7 +464,7 @@ def bridge_under():
                 g.box(x,yy,10.206,.121,.134,.036,'rubber9')
     g.finish('S7.01 │ 排水格栅与栏板夹座',c,p)
 def write_data(sc):
-    path=root/('工作' if 'draft' in sys.argv else '05_核对/v09')
+    path=root/('工作' if STAGE>=10 or 'draft' in sys.argv else '05_核对/v09')
     path.mkdir(parents=True,exist_ok=True)
     keys=[r['牌号'] for r in records]
     assert len(keys)==len(set(keys)),[a for a in keys if keys.count(a)>1]

@@ -276,7 +276,17 @@ def northculture():
         a=i*12+1.5
         if abs((a+45)%90-45)<11:continue
         xx,yy=polar(3,629,14.4+(i%3)*.63,a)
-        t.ball(xx,yy,z+1.36,1.77,1.59,.82,['wine','hedge','bush'][i%3],10,5,.28,.18)
+        if STAGE<10:
+            t.ball(xx,yy,z+1.36,1.77,1.59,.82,['wine','hedge','bush'][i%3],10,5,.28,.18)
+        else:
+            # P21_15 可见齐腰以下的红褐、斑叶与绿色灌丛。高度和株位均估计。
+            import random as garden_random
+            rnd=garden_random.Random(1072+i)
+            colors=(('8c4a3e','834837','994d37'),('868941','a39c5e','b2a853'),('64833f','78904d','859954'))[i%3]
+            for j in range(42):
+                x1,y1=polar(xx,yy,rnd.random()**.5*1.433,rnd.random()*360)
+                hh=rnd.uniform(.157,.284)
+                t.ball(x1,y1,z+.952+rnd.uniform(-.021,.198),.383,.341,hh,rnd.choice(colors),7,4,.231,.213)
     for k in range(12):
         a=9+k*16
         if 72<a<110:continue

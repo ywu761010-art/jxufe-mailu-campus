@@ -152,7 +152,7 @@ def row(zone,p,q,pitch=8,h=(8,11),kind='香樟',jitter=.2,asp=1,sep=2.65,guard=N
         plant(zone,x,y,R.uniform(*h),kind,aspect=asp,sep=sep)
 def export_plants():
     dd=root/'06_建模'/'数据'
-    with (dd/f'树点_v0{STAGE}.csv').open('w',encoding='utf-8-sig',newline='') as fp:
+    with (dd/f'树点_v{STAGE:02d}.csv').open('w',encoding='utf-8-sig',newline='') as fp:
         c=csv.writer(fp);c.writerow(['分区','示意树种','X','Y','估高m','对象名']);c.writerows(plantlog)
     print('PLANTS',len(plantlog),'variants',len(models),flush=True)
 def embellish(cameras):

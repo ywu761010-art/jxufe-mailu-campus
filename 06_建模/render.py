@@ -33,6 +33,12 @@ if len(sc.view_layers)>1:
     sc.cycles.use_auto_tile=True
     sc.cycles.tile_size=1280
 cams={o['镜号']:o for o in sc.objects if o.type=='CAMERA' and '镜号' in o}
+# 单视图层的定点复核可以保留上一帧加速结构，避免每个机位重新上传全校。
+cachecheck='retain' in names
+names=[a for a in names if a!='retain']
+if cachecheck:
+    if 'J04' in names or 'all' in names:raise ValueError('retain 只适用同一视图层的镜组')
+    sc.render.use_persistent_data=True
 safe='oidn' in names
 names=[name for name in names if name!='oidn']
 if 'all' in names:names=sorted(cams)
@@ -50,6 +56,7 @@ def frame_check(path):
         return max(vals)>.004 and max(vals)-min(vals)>.003
     finally:bpy.data.images.remove(image)
 exposure=sc.view_settings.exposure
+previous_layer=None
 for name in names:
     if name=='cpu':continue
     # 长批次可在下一张开始前停下，已写完的预览保留。这不会动到其它工程或已开的 Blender。
@@ -60,14 +67,18 @@ for name in names:
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
     if len(sc.view_layers)==2 and '建议视图层' in cams.get('J04',{}):
         which=c.get('建议视图层',sc.view_layers[0].name)
-        for vl in sc.view_layers:vl.use=vl.name==which
-        if bpy.context.window:bpy.context.window.view_layer=sc.view_layers[which]
+        if not cachecheck or previous_layer!=which:
+            for vl in sc.view_layers:
+                if vl.use!=(vl.name==which):vl.use=vl.name==which
+            if bpy.context.window and bpy.context.window.view_layer.name!=which:
+                bpy.context.window.view_layer=sc.view_layers[which]
+            previous_layer=which
     sc.camera=c;sc.render.resolution_x=c['建议宽'];sc.render.resolution_y=c['建议高']
     if len(sc.view_layers)>1:
         pixels=c['建议宽']*c['建议高']*(int(factor)/100)**2
         # 10 MP 以上曾有 OptiX 报完成但返回全黑。保持光线计算在 GPU，仅将大幅图的降噪改为 CPU。
         cpu_denoise=safe or pixels>=1.e7 or dev!='OPTIX'
-        sc.cycles.use_auto_tile=cpu_denoise or pixels>8.5e6
+        sc.cycles.use_auto_tile=(not cachecheck and cpu_denoise) or pixels>8.5e6
         sc.cycles.denoiser='OPENIMAGEDENOISE' if cpu_denoise else 'OPTIX'
         if hasattr(sc.cycles,'denoising_use_gpu'):sc.cycles.denoising_use_gpu=False
     fn=c.name.replace(' · ','_')+'.png';sc.render.filepath=str(path/fn)

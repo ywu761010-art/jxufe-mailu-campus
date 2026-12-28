@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v09'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v10'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -173,6 +173,21 @@ function preset(group,k,owner,title,pos,y,e,span,tall,cut,frame,note){
  if(!optGroup){optGroup=el('optgroup',album);optGroup.label=group}
  const a=el('option',optGroup,'',title);a.value=k
 }
+const exhibit=id=>/^L\d\d$/.test(id)?'10_教学楼核对.html#'+id:null;
+const ac='教学楼 · 明德广场两翼',bc='教学楼 · 北区';
+preset(ac,'L01','S3.01','二教 · 楼翼与方庭',[93.5,-145,14],0,90,153,101,0,'L01','F91_22 双翼投影。比对北楼、南翼和两处穿院连廊的错位，楼号根据水池与广场推定。');
+preset(ac,'L03','S2.01','一教 · 西湖侧穿堂',[-108.84,-145.53,12.4],-75,31,94,60,0,'L03','临西湖一侧非机动车带保持在通行轴外。地砖、车位、坡度和树位为估计。');
+preset(ac,'L04','S2.01','一教 · 连廊透景',[-122.12,-141.36,11.08],71.8,12.2,28.7,14.86,8.25,'L04','剖开前景斜看连廊，点照片与模型可进入廊内。蓝栏杆、暗踢脚和顶灯有照片，实际拍摄跨间未核。');
+preset(ac,'L05','S2.01','一教 · 圆洞与水池',[-67,-169,12.8],48,17,57,33,39,'L05','按 P21_07 开通侧墙圆洞，墙厚、园路转角与石材拼缝未实测。');
+preset(ac,'L07','S3.01','二教 · 端梯与门廊',[46,-130,16],-38,26,59,37,37,'L07','对照 P21_14。按侧影拆出梯段、平台及薄挑檐，背面和梯段数量推定。');
+preset(ac,'L10','S3.01','二教 · 南楼与池岸',[76,-162,11],-36,24,112,68,69,'L10','查看临池短翼、灰廊和方池折角。两侧教学楼同型，未把一侧所有细节作为另一侧的证据。');
+preset(bc,'L11','N1.01','三教 · 问鼎广场侧',[65,632,16],-84,14,84,42,42,'L11','照片依次可见格栅厅、灰色连桥、挑窗塔和两片端墙。横向连接段有局部遮挡。');
+preset(bc,'L12','N1.01','三教 · 西侧格栅厅',[56.4,651.1,11.85],-101,12,33,20,16,'L12','参考 G32_07 检查蓝色窗面前的红褐竖肋与下部高窗带。片数和墙缝估画。');
+preset(bc,'L13','N1.01','三教 · 连桥及挑窗',[68.43,627.37,16.871],-96,8,38,30.1,22,'L13','连桥下部、玻璃挑窗和开敞楼梯间。TA08_08 为巡查报道，以格栅和门窗对应判断。');
+preset(bc,'L14','N1.01','三教 · 门廊待核',[107,603,10.33],-9,2,16.3,10.7,13,'L14','以 P22_23 做单独的凹入式门廊。照片没有完整交代入口方位，暂放南面。');
+preset(bc,'L15','N1.01','三教 · 主楼与内院',[102.6,632.3,15],-25,55,160,107,0,'L15','西侧按地面照片校正，向东各翼、内院及屋面依据较少，主要为估计。');
+preset(bc,'L16','N1.02','中至 · 门架与长阶',[77.55,693.49,10.33],16,13.2,33,16.5,8.49,'L16','门楣和两侧立柱按 G28_07。外观有照片，门框深度和内部层次尚待近拍。');
+preset(bc,'L17','N1.02','中至 · 南侧挑窗与裙楼',[91.2,702.6,21.56],-8.6,8.6,94,49,17.49,'L17','高层白色挑板和深色裙楼。与 P20_18 和 G28_07 对照，背立面和楼层为估计。');
 const p0='南门与两侧教学楼',p1='西湖及文体区',p2='商街、新民广场与假山',p3='校门与北区',p4='商业街六排立面';
 preset(p0,'G11','S1.01','五号南门 · 双门楼',[0,-327,6.2],10,20,135,63,74,'G11','四处校门中规模最大。门楼间距由影像与道路宽度估计。');
 preset(p0,'G09','S1.01','五号门 · 栏杆与门卫',[7,-310.16,1.71],-19,19,16.5,8.8,12,'G09','车行横杆与门卫之间有人行栏。黄黑引导栏按旧照示意，闸机道数未核。');
@@ -231,7 +246,7 @@ function fieldMeta(node,k){
  if(a.cut)el('span',node,'cutstate','');
  const l=el('div',node);l.id='links';
  if(r)link(l,'在立面标记本牌 ↗','09_实地核对.html#stores/'+r.id[0]+'/'+r.id);
- else link(l,'同角度复核 ↗','09_实地核对.html#'+a.frame);
+ else link(l,'照片与模型 ↗',exhibit(a.frame)||('09_实地核对.html#'+a.frame));
  action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
  else for(const [id,alt] of stops){
@@ -523,6 +538,7 @@ function explain(key){
   if(key==='S7.P'||key==='S7.01')link(l,'本版对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
   const id=f.views[0];
+  if(exhibit(id))link(l,'逐项对照 ↗',exhibit(id));
   if(id&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本次复核 ↗','09_实地核对.html#'+id);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
   if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/S09');
@@ -534,7 +550,7 @@ function explain(key){
   el('p',node,'note',key==='north'?'数字经济实训大楼按公开方案建模，施工进度及落成外观没有足够依据。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
   const l=el('div',node);l.id='links';
   for(const k of key==='north'?['P35','P34','G07','G08']:['P32','W01','H16','M11','T01','S09','S02','P35'])action(l,({P32:'一教停车',W01:'西看台',H16:'荟庐入口',M11:'地图植坛',T01:'至善篱字',S09:'双扶梯',S02:'快递店招',P35:'银杏大道',P34:'行道树',G07:'七号门',G08:'八号门'})[k],()=>goto(k));
-  link(l,'新旧同角度对照 ↗','09_实地核对.html');
+  link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','09_实地核对.html');
  }
  $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true

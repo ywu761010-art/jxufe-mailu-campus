@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -16,7 +16,7 @@ revisions.apply()
 keys=sorted(units)
 def name(f):return f.relative_to(root).as_posix()
 def inspect_file(stage):
-    code=int(stage[-1])
+    code=int(stage.lstrip('d'))
     draft=stage.startswith('d')
     dest=root/'工作' if draft else root/'05_核对'
     f=root/'工作'/('draft'+str(code)+'.blend') if draft else root/paths[code]
@@ -99,12 +99,12 @@ def inspect_file(stage):
         r['atrium']=hits
         errors['atrium']=[k for k in hits if k['z']==None or k['z']<43 or k['z']>47]
     r['pass']=not any(errors.values()) and not r['scripts'] and r['visibleMeshes']>0 and len(cams)>1
-    (dest/f'重开检查_v0{code}.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),'utf8')
+    (dest/f'重开检查_v{code:02d}.json').write_text(json.dumps(r,ensure_ascii=False,indent=2),'utf8')
     if code>=4:
         cc=[dict(镜号=k,名称=o.name.split(' · ',1)[1],类型=o.data.type,宽=o['建议宽'],高=o['建议高'],参考=o['照片依据'],位置=list(o.location),旋转=list(o.rotation_euler),焦距mm=o.data.lens,正交画幅m=o.data.ortho_scale,偏移X=o.data.shift_x,偏移Y=o.data.shift_y,曝光补偿EV=o.get('曝光补偿EV',0)) for k,o in sorted(cams.items())]
         if code>=6:
             for c in cc:c['视图层']=cams[c['镜号']].get('建议视图层',sc.view_layers[0].name)
-        (dest/(f'镜头_v0{code}.json' if code>=6 else '镜头.json')).write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
+        (dest/(f'镜头_v{code:02d}.json' if code>=6 else '镜头.json')).write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
     print('REOPEN',stage,r['pass'],sc.name,'objs',len(objs),'info',str(errors)[:870],'sec',round(time.time()-t,2),flush=True)
     return r
 if __name__=='__main__':

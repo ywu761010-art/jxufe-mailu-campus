@@ -9,7 +9,7 @@ palette.update({'mobBlue':'225572','mobGreen':'81b9b0','mobRed':'9e342a','mobGre
                 'parkGrey':'a6a49d','parkSlab':'c1bfb3','parkDark':'716d63','parkStripe':'e9e6d5',
                 'parkLine':'ede6c8','ginkgoSoil':'7c6145','ginkgoCurb':'bbb8aa','ginkgoFall':'f5c34c'})
 def record(name,heads,rows):
-    folder=root/('工作' if 'draft' in sys.argv else '05_核对/v09');folder.mkdir(exist_ok=True,parents=True)
+    folder=root/('工作' if STAGE>=10 or 'draft' in sys.argv else '05_核对/v09');folder.mkdir(exist_ok=True,parents=True)
     with (folder/(name+'.csv')).open('w',encoding='utf-8-sig',newline='') as fd:
         w=csv.writer(fd);w.writerow(heads);w.writerows(rows)
 def update_trees():

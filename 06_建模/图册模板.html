@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>麦庐园 · @TITLE@</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e2b;background:#f5f5f1;font:15px/1.63 system-ui,"Microsoft YaHei",sans-serif;--green:#0c5949;--rule:#d5dcd6}
+a{color:var(--green);text-underline-offset:4px}a:hover{color:#a65025}p,h1,h2{margin:0}h1{font-size:clamp(21px,2.5vw,32px);letter-spacing:.04em;line-height:1.4}h2{font-size:20px}small,.light{font-size:13px;color:#4c665d}
+header,.row,nav,.top,.foot,.tabs,.actions,.refs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#083e37;color:#fff;padding:15px max(4vw,calc((100vw - 1720px)/2));justify-content:space-between;border-bottom:3px solid #cea473}header a{color:#f4f6ed;text-decoration:none}header a:hover{color:#ffdfa2}header b{font:500 23px serif;letter-spacing:.23em}header i{font:13px ui-monospace,monospace;background:#2e6054;padding:4px 9px;border-radius:5px}header .row span{color:#cddad1;font-size:14px}
+main,footer{width:min(92vw,1720px);margin:0 auto}main{padding:23px 0}button,select,.jump{appearance:none;font:inherit;font-size:14px;cursor:pointer;color:#19493e;background:#fff;border-radius:7px;border:1px solid #cbd6cf;padding:8px 14px;line-height:1.44}select{appearance:auto;max-width:100%;padding-right:9px}button:hover,.jump:hover{background:#e7f0e8}button[aria-pressed=true],.jump{background:var(--green);border-color:var(--green);color:#fff}.jump{text-decoration:none}.jump:hover{background:#114d41;color:white}button[disabled]{opacity:.46;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c7903e;outline-offset:3px}
+.top,.foot{justify-content:space-between}.top{align-items:flex-end}.eyebrow,.num{color:#876336;font-weight:600;font-size:13px;letter-spacing:.08em}.eyebrow{margin-bottom:4px}.num{font-variant-numeric:tabular-nums}nav{margin:15px 0 12px;gap:6px}nav button{font-size:14px;background:transparent}nav span{color:#507264;font-size:12px;margin-left:6px}.tabs{gap:5px}#bar{padding:13px 0;border-top:1px solid var(--rule);gap:10px}.actions{gap:8px}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}figure{background:#fdfdfb;border-radius:10px;min-width:0;margin:0;box-shadow:0 0 0 1px #d8ddd6;overflow:hidden}figcaption{padding:10px 15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:48px;font-size:14px}figcaption span{font-size:12px;letter-spacing:.015em;color:#58685e}figcaption a{margin-left:auto}
+.img{height:clamp(270px,min(34vw,51vh),680px);position:relative;background:#e5e9e5;display:grid;place-items:center}.img img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;cursor:zoom-in}.img img[hidden],[hidden]{display:none!important}.img .empty{max-width:75%;text-align:center;line-height:2;color:#445e52}#views.single{grid-template-columns:minmax(0,1fr)}#views.single .img{height:clamp(337px,65vh,980px)}
+#swipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#drag{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 3px #174235;pointer-events:none}#drag:after{content:'↔';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:36px;height:36px;line-height:34px;border-radius:50%;text-align:center;background:white;color:var(--green);font-size:21px}.img:focus-within #drag:after{outline:3px solid #dea645}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:17px 0 12px}.note article{padding:0 15px;border-left:3px solid #367660}.note article+article{border-color:#bc8944}.note b{display:block;font-size:13px;color:#41705d;margin-bottom:4px}.note article+article b{color:#8b5b24}
+.refs{align-items:baseline;border-top:1px solid var(--rule);padding:10px 0;gap:7px 17px}.refs select{font-size:13px;max-width:320px}.refs a,.refs span{font-size:13px}.muted{color:#596961}.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(141px,13.75vw,215px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:9px 4px 14px} .strip button{border-radius:9px;overflow:hidden;padding:0;border:2px solid transparent;scroll-snap-align:start;text-align:left;background:#fff;color:#263831}.strip button[aria-pressed=true]{border-color:var(--green);color:#fff;background:var(--green)}
+.strip img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}.strip span{display:block;padding:6px 8px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.foot{margin-top:9px}footer{padding:10px 0 30px;border-top:1px solid var(--rule);font-size:13px;color:#566860}footer p{margin-top:8px}dialog{padding:0;max-width:98vw;max-height:96vh;background:#122420;border:none;color:white;border-radius:8px}dialog::backdrop{background:#0b1715da}dialog div{display:flex;align-items:center;gap:12px;padding:8px 12px}dialog a{color:#dae6dc}dialog img{width:95vw;height:81vh;object-fit:contain;display:block}dialog button{margin-left:auto}
+@media(max-width:824px){header{gap:8px;padding:11px 4vw}header b{font-size:20px}header .row span{font-size:13px}main{padding:15px 0}.top{gap:8px}.top select{flex:1;min-width:150px}.top .actions{width:100%}#views,.note{grid-template-columns:1fr;gap:12px}.img{height:clamp(210px,57vw,420px)}#views.single .img{height:min(68vh,108vw)}nav{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:6px;margin-bottom:0}nav button{white-space:nowrap}.tabs{max-width:100%;flex-wrap:wrap}button,select,.jump{font-size:13px;padding:7px 10px}figcaption{min-height:38px;padding:8px 10px}.refs select{max-width:100%}.note{font-size:14px}.note article{padding-right:0}.refs{gap:6px 10px}#bar{padding:10px 0}#counter{display:none}header .actions{gap:15px;font-size:13px}}
+</style>
+<header><div class="row"><b>麦庐园</b><i>@TAG@</i><span>@TITLE@</span></div>
+<div class="actions"><a href="三维浏览.html">全校三维</a><a href="05_核对/@TAG@/现场与模型.md">复查记录</a><a href="@BLEND@">Blender 工程 ↗</a></div></header>
+<main>
+<div class="top"><div><p class="eyebrow" id="group"></p><h1 id="title"></h1></div>
+<div class="actions"><button id="prev" aria-label="上一视角">←</button><select id="list" aria-label="选择镜头"></select><button id="next" aria-label="下一视角">→</button><a class="jump" id="location">三维定位 ↗</a></div></div>
+<nav id="groups" aria-label="按区域筛选"></nav>
+<div class="foot" id="bar"><div id="modes" class="tabs" aria-label="对照方式"><button data-view="ref">实景对照</button><button data-view="old">上版对照</button><button data-view="swipe">拉杆复看</button><button data-view="solo">大图</button></div><span id="counter" class="num"></span><span class="light" id="metric"></span></div>
+<div id="views">
+<figure id="left"><figcaption><b id="labelA"></b><span id="hintA"></span><a target="_blank" rel="noopener" id="original">查看原图 ↗</a></figcaption><div class="img"><img id="a" alt="参照"><div class="empty" id="err" hidden></div></div></figure>
+<figure><figcaption><b id="labelB"></b><span id="hintB"></span><a id="big" href="#">放大 ↗</a></figcaption><div class="img"><img id="b" alt="本版模型"><img id="over" alt="旧版模型" hidden><i id="drag" hidden></i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="移动新旧版本分界线" hidden></div></figure>
+</div>
+<div class="note"><article><b>可对照的部位</b><p id="evidence"></p></article><article><b>估算与待补</b><p id="limit"></p></article></div>
+<div class="refs" id="sources"><span id="sourceName"></span><select id="ref" aria-label="选一张参考照片"></select><a id="page" target="_blank" rel="noopener">查看发布页 ↗</a><a id="remote" target="_blank" rel="noopener">来源原图 ↗</a></div>
+<div class="strip" id="films"></div>
+</main>
+<footer><div class="row"><a href="00_资料/@TAG@/逐图索引.csv">参考照片索引</a><a href="00_资料/@TAG@/来源表.csv">来源与日期</a><a href="05_核对/@TAG@/逐项复查.csv">分项台账</a><a href="05_核对/@TAG@/实景对位点.csv">量读点与偏差</a> @PAST@</div>
+<p>用 ← → 换机位，点击图片放大。实景照片只读取本机的参考目录，公开版可按链接到原发布页查看。两幅模型用同一台相机复拍。与实景对照时采用近似机位，像素差不能换算成实测精度。三维定位使用当前工程的简化网格和正交视图。</p></footer>
+<dialog id="zoom"><div><b id="zoomTitle"></b><a id="full" target="_blank" rel="noopener">原尺寸 ↗</a><button id="close">关闭 ×</button></div><img id="zoomImage" alt="放大"></dialog>
+<script id="catalog" type="application/json">@DATA@</script>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),{rows,sources,tag,prev}=JSON.parse($('catalog').textContent);
+const items=Object.fromEntries(rows.map(q=>[q.id,q])),list=$('list'),modes=[...document.querySelectorAll('[data-view]')];
+const create=(t,host,label)=>{const a=document.createElement(t);host.append(a);if(label)a.textContent=label;return a};
+let selected='全部',active=rows,mode='ref',ref=0,record,failed=new Set();
+const id=()=>{const k=location.hash.slice(1);return Object.hasOwn(items,k)?k:rows[0].id};
+const go=k=>{if(location.hash==='#'+k)update();else location.hash=k};
+const pressing=(b,x)=>b.setAttribute('aria-pressed',String(!!x));
+for(const name of ['全部',...new Set(rows.map(r=>r.group))]){
+ const f=create('button',$('groups'),name);f.dataset.name=name;
+ f.onclick=()=>{selected=name;const m=rows.find(r=>name==='全部'||r.group===name);if(selected!=='全部'&&record.group!==selected)go(m.id);else update()};
+}
+function bar(){
+ active=rows.filter(r=>selected==='全部'||selected===r.group);
+ Array.from($('groups').children).forEach(b=>pressing(b,b.dataset.name===selected));
+ list.replaceChildren();$('films').replaceChildren();
+ for(const r of active){const o=create('option',list,r.id+'  '+r.short);o.value=r.id;
+ const t=create('button',$('films'));t.title=r.title;t.onclick=()=>go(r.id);
+ const i=create('img',t);i.alt='';i.loading='lazy';i.src=r.thumb;
+ create('span',t,r.id+'　'+r.short);pressing(t,r.id===record.id);t.dataset.key=r.id}
+ const p=active.indexOf(record);
+ $('counter').textContent=String(p+1).padStart(2,'0')+' / '+String(active.length).padStart(2,'0');
+ list.value=record.id;
+ const film=$('films').children[p];if(film)$('films').scrollLeft=film.offsetLeft-$('films').offsetLeft-($('films').clientWidth-film.clientWidth)/2;
+}
+function comparison(request=mode){
+ const r=record,i=r.refs[ref],src=sources[i];
+ const missing=!src||failed.has(i);
+ const v=(request==='old'||request==='swipe')&&!r.old?(src&&!missing?'ref':'solo'):request==='ref'&&missing?(r.old?'old':'solo'):request;
+ const swipe=v==='swipe',side=v==='ref'||v==='old';
+ for(const b of modes){let k=b.dataset.view;pressing(b,k===v);b.disabled=k==='ref'?missing:(k!=='solo'&&!r.old)}
+ $('left').hidden=!side;$('views').classList.toggle('single',!side);
+ $('a').hidden=!side;$('err').hidden=true;
+ $('b').src=r.image;$('b').alt=r.title;
+ for(const n of ['over','drag','swipe'])$(n).hidden=!swipe;
+ $('labelB').textContent=swipe?prev+'　←　→　'+tag:tag+'　'+r.id;
+ $('hintB').textContent=swipe?'左右拖动分界线':'Blender 重开渲染';
+ $('hintA').textContent=v==='old'?'同一机位':(src?src.date:'');
+ $('labelA').textContent=v==='old'?prev+'　'+r.id:'照片　'+(i||'');
+ if(side){
+   const file=v==='old'?r.old:src.local;
+   $('a').alt=$('labelA').textContent;
+   $('a').onerror=()=>{if($('a').getAttribute('src')!==file||r!==record)return;
+     if(v==='ref'){failed.add(i);comparison(request)}
+     else{$('a').hidden=true;$('err').hidden=false;$('err').textContent='缺少上版预览，请检查图片目录。'}};
+   $('a').src=file;$('original').href=file;
+ }
+ if(swipe){$('over').src=r.old;$('swipe').value=50;slide()}
+ $('metric').textContent=r.metric&&r.metric.ref===i?'手读 '+r.metric.n+' 点　中位偏差 '+r.metric.mid+' px　最大 '+r.metric.max+' px':src?'近似视角 · '+i:'形体与位置复查';
+ $('ref').hidden=r.refs.length<2;$('page').hidden=!src;$('remote').hidden=!src||!src.remote;
+ $('sourceName').textContent=src?((failed.has(i)?'本机未载入原照，可查发布页　':'')+i+'　'+src.label+'　'+src.date):'依据见本页说明和分项记录';
+ if(src){$('page').href=src.url;$('remote').href=src.remote}
+}
+function update(){
+ record=items[id()];const r=record;if(selected!=='全部'&&r.group!==selected)selected='全部';bar();
+ $('group').textContent=r.group+'　/　'+r.owner+'　/　'+r.id;$('title').textContent=r.title;
+ $('location').href='三维浏览.html#'+r.target;$('evidence').textContent=r.obs;$('limit').textContent=r.est;
+ $('ref').replaceChildren();for(const k of r.refs)create('option',$('ref'),k+'　'+sources[k].area).value=k;
+ ref=0;comparison();
+}
+function slide(){const a=$('swipe').value;$('drag').style.left=a+'%';$('over').style.clipPath='inset(0 '+(100-a)+'% 0 0)'}
+$('swipe').oninput=slide;
+list.onchange=()=>go(list.value);$('ref').onchange=()=>{ref=$('ref').selectedIndex;mode='ref';comparison()};
+for(const b of modes)b.onclick=()=>{mode=b.dataset.view;comparison()};
+function nav(d){go(active[(active.indexOf(record)+d+active.length)%active.length].id)}
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+addEventListener('keydown',e=>{if($('zoom').open||/^(INPUT|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
+function zoom(which){
+ const im=$(which);$('zoomTitle').textContent=im.alt;$('zoomImage').src=im.src;$('full').href=im.src;$('zoom').showModal()
+}
+$('big').onclick=e=>{e.preventDefault();zoom('b')};$('a').onclick=()=>zoom('a');$('b').onclick=()=>zoom('b');
+$('close').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+addEventListener('hashchange',update);update();
+</script>
+</html>

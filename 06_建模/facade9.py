@@ -167,8 +167,14 @@ def teaching(u):
 
 def install(sc):
     for key,u in units.items():
+        if STAGE>=10:
+            import study10
+            if study10.redrawn(key):continue
         if key in ('S2.01','S3.01'):teaching(u)
         install_other(u)
+    if STAGE>=10:
+        sc['09 建筑近景']=f'沿用 {len(detail)} 组旧近景。新建或替换细部以当前阶段台账为准。'
+        return
     path=root/('工作' if 'draft' in sys.argv else '05_核对/v09')
     path.mkdir(parents=True,exist_ok=True)
     with (path/'建筑近景.csv').open('w',encoding='utf-8-sig',newline='') as fd:

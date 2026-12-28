@@ -1,0 +1,88 @@
+"""麦庐园 v10 起的新阶段共用入口。只替换有明确依据的目标，其他专业组仍由原作者模块装配。"""
+from modules import *
+import lenses10
+import json
+from pathlib import Path
+from collections import defaultdict
+
+STAGES={10:'教学楼与中至大楼'}
+def stage_name():return f'{STAGE} {STAGES[STAGE]}'
+def file_name():return f'麦庐园_v{STAGE}_{STAGES[STAGE]}.blend'
+items={}
+parts=defaultdict(list)
+newgroups={}
+def declare(k,ids,seen,limit,views,version=10,grade='本楼实景与航拍'):
+    if k in items:raise ValueError('重复声明 '+k)
+    u=units[k];u.sources=' '.join(dict.fromkeys((u.sources+' '+ids).split()))
+    u.note=f'v{version} {grade}。{seen}。估计或待核项包括{limit}。'
+    items[k]=dict(ver=version,src=ids,obs=seen,est=limit,cams=views,grade=grade)
+def collection(u,label):
+    k=u.key;col,p=unitgroup(u)
+    item=items[k];v=item['ver']
+    c=subgroup((k,'study',v),f'{k} │ {v} '+STAGES[v],col)
+    dest=subgroup((k,'study',v,label),k+' │ '+label,c)
+    p['复查阶段']=f'v{v}';p['证据范围']=item['grade'];p['建议镜号']=item['cams']
+    return dest,p
+def piece(u,g,layer,name,bev=0,src=None,limit=None):
+    if not g.v:return None
+    k=u.key
+    i=items[k];col,p=collection(u,layer)
+    prop={'阶段':f"v{i['ver']}",'参考':src or i['src'],'形制依据':i['obs'],'估算':limit or i['est'],'部位':name,'分层':layer}
+    o=g.finish(f'{k} │ {name}',col,p,bevel=bev,prop=prop)
+    parts[k].append((o.name,layer,prop['参考'],prop['估算'],len(g.v),len(g.f)))
+    return o
+def prepare():
+    import lecture10
+    lecture10.declare_all()
+    import north10
+    north10.declare_all()
+def redrawn(key):
+    return key in ('S2.01','S3.01','N1.01')
+def replace(u):
+    if u.key in ('S2.01','S3.01'):
+        import lecture10
+        lecture10.build(u)
+        return True
+    if u.key=='N1.01':
+        import north10
+        north10.third(u)
+        return True
+    return False
+def plants(trees):
+    import lecture10
+    lecture10.court_trees(trees)
+    import north10
+    north10.move_trees(trees)
+def views(camera):
+    lenses10.add(camera)
+    # 旧 R03 视线随一教的近轴连廊平移，避免落入新柱子中。
+    cameras['R03'].location.x=-73.16
+def finish(sc):
+    import north10
+    north10.business(units['N1.02'])
+    # 只调整新增材质。旧版商街、钟面、植被配色不受此处影响。
+    for k,rough in (('floor10',.336),('hall10',.409),('pond10',.16),('post10',.482),('cap10',.367),('glassSky10',.175),('glassReflect10',.168)):
+        if k not in materials:continue
+        shader=materials[k].node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Roughness'].default_value=rough
+    for k,strength in [('ntMirror10',.91),('ntMirrorShade10',.68),('glassReflect10',.211),('glassSky10',.178)]:
+        if k not in materials:continue
+        shader=materials[k].node_tree.nodes.get('Principled BSDF')
+        shader.inputs['Emission Color'].default_value=shader.inputs['Base Color'].default_value
+        shader.inputs['Emission Strength'].default_value=strength
+    data={}
+    for k,row in items.items():
+        u=units[k]
+        assert len(parts[k]),k
+        data[k]=dict(**row,key=k,title=u.label,floors=u.floors,xy=list(u.xy),base=u.base,units=u.sources,parts=parts[k],
+                     blocks=[dict(name=b.name,form=b.form,ab=list(b.ab),h=b.h,n=b.n,z=b.z) for b in u.blocks])
+    dest=root/'工作' if 'draft'in sys.argv else root/f'05_核对/v{STAGE}'
+    dest.mkdir(parents=True,exist_ok=True)
+    (dest/f'构件_v{STAGE}.json').write_text(json.dumps(data,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
+    sc['逐栋校对']=' | '.join(k+' '+units[k].label for k in items)
+    print('T10_PARTS',[(k,len(v),sum(p[-1] for p in v))for k,v in parts.items()],flush=True)
+def intro(t):
+    t.write(f'v{STAGE} 麦庐园 · {STAGES[STAGE]}\n')
+    t.write('L01、02 为明德广场两侧航拍复位，L03–06、09 一教，L07–08、10 二教，L11–15、19–20 三教，L16–17、21 中至，L18 远观。旧版视角保留。按 02 建筑目录定位。\n')
+    t.write('资料时间不等于拍摄时间。楼号、入口、窗格的证据范围逐楼记录。没有测绘标定的尺寸及背面均属重建估计。\n')
+    t.write('商街店招沿用第九版，等待新照片。以下历史阶段的说明请结合最新台账使用。\n\n')

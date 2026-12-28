@@ -58,7 +58,7 @@ def walkdeck():
 def furniture():
     g=Mesh()
     # G31 右侧石凳、G32 三教外景，花坛配植与间距为估计
-    for i in range(9):
+    for i in range(9 if STAGE<10 else 0):
         f=Frame(45.04+.632*i,609+4.16*i,5.55,-8.87)
         if i not in [4,5]:
             f.box(g,.71,0,.061,.64,2.88,.331,'granite')

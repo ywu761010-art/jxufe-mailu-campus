@@ -80,10 +80,10 @@ def passages():
             way(zc,[(side*dx,-160),(side*dx,-132)],3.3)
         for x in (84,108):
             for y in (-153,-140):
-                bed(beds[zc],side*x,y,4.89,12.2,5.21,.63,'bush' if y==-140 else 'hedge',zone=zc)
+                if STAGE<10:bed(beds[zc],side*x,y,4.89,12.2,5.21,.63,'bush' if y==-140 else 'hedge',zone=zc)
                 plant(zc,side*x,y,R.uniform(5.7,7.4),'香樟',aspect=.86)
         pad(zc,side*117.3,-178.35,63,5.96)
-        for i in range(3):chair(extras[zc],side*(81+i*19),-148.7,4.98,180)
+        for i in range(3 if STAGE<10 else 0):chair(extras[zc],side*(81+i*19),-148.7,4.98,180)
     # 西侧学院、萃庐
     way('S2',[(-265,-225),(-265,-219)],14)
     pad('S2',-248,-189,61,21,0,'pave')

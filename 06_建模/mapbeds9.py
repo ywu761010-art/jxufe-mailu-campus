@@ -83,7 +83,7 @@ def build():
             '估算':feature['限制'],'备注':'园艺景观形状，并非地理边界。各植片可独立选择。'})
         records.append([code,side,key,title,tone,feature['估高'],len(p),' / '.join(str(round(i,2))for i in bbox(p)),
                         len(obj.data.polygons),feature['限制'],'U12 F91 F91_10 F93_03 I01 P21_07'])
-    folder=root/('工作' if 'draft' in sys.argv else '05_核对/v09')
+    folder=root/('工作' if STAGE>=10 or 'draft' in sys.argv else '05_核对/v09')
     folder.mkdir(exist_ok=True,parents=True)
     with (folder/'明德植坛分件.csv').open('w',encoding='utf-8-sig',newline='')as dst:
         w=csv.writer(dst);w.writerow(['植片','区域','题材','局部','示意叶色','估高m','轮廓点','西南东北边界m','面数','限制','依据']);w.writerows(records)

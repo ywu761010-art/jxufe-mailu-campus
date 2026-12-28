@@ -1,4 +1,4 @@
-"""从已重开核验的 v08 / v09 原件离线导出浏览用副本。使用原始网格，不求值倒角，不复制实景照片。
+"""从已重开核验的 v08 以后的原件离线导出浏览用副本。使用原始网格，不求值倒角，不复制实景照片。
 Blender 4.5 后台打开相应版本后运行。本脚本不会修改或保存当前 .blend。
 """
 import bpy,numpy as np
@@ -7,7 +7,9 @@ import math,re,json,hashlib,base64,gzip,io,collections,sys,csv,time
 root=Path(__file__).resolve().parents[1]
 def read(name):return json.loads((root/name).read_text('utf8'))
 def compact(data):return json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)
-ver='v09' if ' · 09 ' in bpy.context.scene.name else 'v08'
+version=int(re.search(r' · (\d{2}) ',bpy.context.scene.name)[1])
+assert version>=8
+ver=f'v{version:02}'
 check=read('05_核对/重开检查_'+ver+'.json')
 assert check['pass'] and Path(bpy.data.filepath).resolve()==(root/check['path']).resolve()
 assert hashlib.sha256((root/check['path']).read_bytes()).hexdigest()==check['sha256']
@@ -17,10 +19,10 @@ sc=bpy.context.scene
 start=time.time()
 index=read('06_建模/数据/导览数据.json')
 basis={v['id']:v for v in index['records'] if isinstance(v['xy'][0],(float,int)) and isinstance(v['xy'][1],(float,int))}
-if ver=='v09':
+if version>=9:
     basis['SB13']=dict(basis['TB01'],id='SB13',xy=[-145.42,-145.54],z=4.8)
 def lookup(ob):
-    if ver=='v09' and ob.name.startswith(('SB13','R39 ','MDC','MDW')):
+    if version>=9 and ob.name.startswith(('SB13','R39 ','MDC','MDW')):
         return 'SB13' if ob.name.startswith('SB13') else 'R39' if ob.name.startswith('R39 ') else 'S1.P1'
     if ob.parent and ob.parent.get('编号') in basis:return ob.parent['编号']
     for n in [ob.name]+[x.name for x in ob.users_collection]:
@@ -156,7 +158,7 @@ assert len(signs)==12
 stair=next(o for o in sc.objects if '扶梯组' in o)
 landing={k:[round(t,4)for t in stair[k]] for k in ('上口中心','下口中心')}
 meta={'tag':ver,'bronzeSlot':bronze,'signs':signs,'stair':landing,'sha':check['sha256'],'colors':palette,'levels':levels.tolist(),'meshes':payload,'features':targets,'groups':len(named),'trees':nTree,'grove':nGrove,'instances':len(allObjects),'bytes':binout.tell(),'bounds':check['bounds']}
-if ver=='v09':
+if version>=9:
     with (root/'05_核对/v09/店招定位.csv').open(encoding='utf-8-sig')as f:panels=list(csv.DictReader(f))
     meta['shops']=[dict(id=r['牌号'],title=r['可读内容'],read=r['识读'],level=r['层位'],face=r['立面'],ref=r['资料ID'],note=r['说明'],
         xy=[float(r[k])for k in ('中心X','中心Y','中心Z')],w=float(r['牌宽']),h=float(r['牌高']),angle=float(r['朝向角'])) for r in panels]

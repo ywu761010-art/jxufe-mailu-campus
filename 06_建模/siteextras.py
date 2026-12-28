@@ -102,7 +102,7 @@ def park():
         g.finish(k+' │ '+n,c,prop={'来源':'L01 · 2022-11-15 示意','说明':'不表示最新停车规定，不按实地车位数量建模。'})
         t.finish(k+' │ 车架',c)
         rec.append([k,zone,n,round(x,2),round(y,2),a,q,count,'L01','方位有出处，落点、车种、数量、排向及现状待核。'])
-    with (root/'06_建模'/'数据'/'非机动车示意.csv').open('w',encoding='utf-8-sig',newline='') as fp:
+    with (root/('工作' if STAGE>=10 else '06_建模/数据')/'非机动车示意.csv').open('w',encoding='utf-8-sig',newline='') as fp:
         w=csv.writer(fp);w.writerow(['编号','分区','位置','X','Y','排向','车位示意','车辆示意','来源','说明']);w.writerows(rec)
     print('BIKES',len(rec),'sites',sum(row[7] for row in rec),'instances',flush=True)
 def athletics_extra():
