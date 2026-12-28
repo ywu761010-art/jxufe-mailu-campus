@@ -26,6 +26,11 @@ elif stage==11:
         assert old[:2]==new[:2]
         key='Z%02d'%(10+old[0])
         scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],0))
+elif stage==12:
+    import lenses12
+    lenses12.add(shoot,{})
+    import grove12
+    grove12.layer(bpy.context.scene)
 else:raise ValueError(stage)
 sys.argv=seq[:k]+seq[k+1:]
 runpy.run_path(str(folder/'render.py'),run_name='__main__')

@@ -115,7 +115,10 @@ def court(g,t,q,pad,way,y):
             g.box(x+s*(w-.14)*.5,y,z+.25,.167,16.62,.12,'granite')
         if y==180 and x==75:
             for v,ch in [(-3.75,'和'),(3.75,'庐')]:
-                glyph('和庐南庭 │ '+ch,ch,(x+2,y+v,z+.827),4.72,9.74,.939,'hedge',group('S6','06 入口与庭院'),yaw=90,flat=True,font='msyhbd.ttc')
+                # P21_24 复位，取土面以上 0.939 m 的字顶拟合两个字框。
+                pos=(79.83,y+v-.056,z+.802) if STAGE>=12 else (x+2,y+v,z+.827)
+                o=glyph('和庐南庭 │ '+ch,ch,pos,4.875 if STAGE>=12 else 4.72,10.69 if STAGE>=12 else 9.74,.939,'hedge',group('S6','06 入口与庭院'),yaw=90,flat=True,font='msyhbd.ttc')
+                if STAGE>=12:o['定位依据']='V31 / P21_24 字顶轮廓。按相对高度拟合，修剪边界估计。'
         elif x==47.1:
             for j in range(5):
                 plant('S6',43.1,y-6.3+j*3.15,5.63+.58*(j%3),'香樟',aspect=1.54,sep=2.62)

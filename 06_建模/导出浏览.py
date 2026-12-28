@@ -57,7 +57,7 @@ extents={}
 allObjects=[]
 for o in sc.objects:
     if o.type!='MESH':continue
-    msk=(1 if o.name in ids[0] else 0)+(2 if o.name in ids[1] else 0)
+    msk=sum(1<<i for i,names in enumerate(ids) if o.name in names)
     if not msk:continue
     key=lookup(o)
     cu=' '.join(c.name for c in o.users_collection)
@@ -138,6 +138,7 @@ for i,(name,items)in enumerate(objlist.items()):
         info[-1].append([np.round(mat.ravel(),6).tolist(),np.round(centre,4).tolist(),round(radius,4),size,mask,flag,key])
     payload.append(info)
     if i%160==0:print('BROWSER_PART',i,'MB',round(binout.tell()/1e6,1),flush=True)
+print('BROWSER_GEOMETRY',len(payload),round(time.time()-start,2),flush=True)
 # 读精修台账而非重新生成。位置沿用 Blender 建模基准。
 with (root/f'05_核对/{ver}/07_分项台账.csv').open(encoding='utf-8-sig') as f:updated={r['编号']:r for r in csv.DictReader(f)}
 targets={}
@@ -152,8 +153,14 @@ for key,a in basis.items():
         bounds=extents[key].round(3).tolist() if key in extents else None,count=named.get(key,0))
 # 直接使用重开场景的父级及世界变换，附加快选视点。工程数据不以 HTML 里的硬编码替代。
 bronze=next(idx for name,idx in mats.items()if name.startswith('生肖表面 · '))
-signs=sorted([[int(o['序位估计']),o['生肖'],*[round(t,5)for t in o.matrix_world.translation],
-    round(max((o.children[0].matrix_world@v.co).z for v in o.children[0].data.vertices),4)]for o in sc.objects if '生肖' in o])
+def statue_meta(o):
+    # o.children 遍历所有对象。每尊只取一次，避免与顶点数相乘。
+    mesh=o.children[0]
+    matrix=mesh.matrix_world.copy()
+    return [int(o['序位估计']),o['生肖'],*[round(t,5)for t in o.matrix_world.translation],
+            round(max((matrix@v.co).z for v in mesh.data.vertices),4)]
+signs=sorted([statue_meta(o)for o in sc.objects if '生肖' in o])
+print('BROWSER_STATUES',len(signs),round(time.time()-start,2),flush=True)
 assert len(signs)==12
 stair=next(o for o in sc.objects if '扶梯组' in o)
 landing={k:[round(t,4)for t in stair[k]] for k in ('上口中心','下口中心')}
@@ -170,6 +177,7 @@ encoded=jsonb=compact(meta).encode('utf8')
 blob=len(jsonb).to_bytes(4,'little')+jsonb
 blob+=b' ' * ((-len(blob))%4)
 data=blob+binout.getvalue()
+print('BROWSER_ENCODE',len(data),round(time.time()-start,2),flush=True)
 zipped=gzip.compress(data,compresslevel=5,mtime=0)
 chunks=[base64.b64encode(zipped[j:j+589824]).decode('ascii')for j in range(0,len(zipped),589824)]
 out=dest/'校区数据.js'
@@ -180,5 +188,9 @@ with out.open('w',encoding='utf-8',newline='\n')as w:
 assert gzip.decompress(b''.join(base64.b64decode(k,validate=True)for k in chunks))==data
 assert out.stat().st_size<95*1024*1024
 result=dict(版本=ver,网页材质数=len(palette),扶梯位置=landing,十二生肖=signs,主工程=check['path'],原件SHA256=check['sha256'],浏览数据SHA256=hashlib.sha256(out.read_bytes()).hexdigest(),数据文件字节=out.stat().st_size,未压缩几何字节=binout.tell(),网格数=len(payload),原始几何对象=len(allObjects),默认层=len(ids[0]),早期照片层=len(ids[1]),基础三角形=nIndex,实例三角形总数=nTris,基础顶点=nVert,零面积或量化后退化三角形=nDropped,网格局部顶点最大量化位移米=round(maxError,6),可定位项目=len(targets),可直选号=len(named),树木=nTree,隐去山顶遮挡时涉及对象=nGrove,各项可直选号=named,说明='原件两层共享网格。浏览副本为无倒角基础三角网，按画幅与视距简化，材质为近似色卡，不含贴图或参考照片。局部量化位移是编码误差，不能代表实地精度。')
+if version>=12:
+    result['建筑核对层']=len(ids[2])
+    result['旧照核对层']=len(ids[3])
+    result['说明']=result['说明'].replace('原件两层共享网格','四个视图层共享同一套网格，按各层可见性单独筛选')
 (root/f'05_核对/{ver}/三维浏览数据.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')
 print('BROWSER_OK',len(payload),nTris,len(targets),out.stat().st_size,round(time.time()-start,2),flush=True)

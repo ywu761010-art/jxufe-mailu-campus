@@ -65,7 +65,7 @@ for name in names:
         raise RuntimeError('出图已暂停，请在移开 工作/暂停批量出图.txt 后继续。')
     c=cams[name]
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
-    if len(sc.view_layers)==2 and '建议视图层' in cams.get('J04',{}):
+    if len(sc.view_layers)>=2 and '建议视图层' in cams.get('J04',{}):
         which=c.get('建议视图层',sc.view_layers[0].name)
         if not cachecheck or previous_layer!=which:
             for vl in sc.view_layers:

@@ -1,7 +1,7 @@
 # 仅在独立进程里从参数生成工作副本。正式版本及手工编辑不被覆盖。
 [CmdletBinding()]
 param(
-    [ValidateSet(5,6,7,8,9,10,11)][int]$Stage=11,
+    [ValidateSet(5,6,7,8,9,10,11,12)][int]$Stage=12,
     [switch]$Verify,
     [string]$Blender = 'E:\Blender-Portable\blender-4.5.18-windows-x64\blender.exe'
 )
@@ -10,6 +10,7 @@ $project = (Resolve-Path -LiteralPath (Split-Path -Parent $PSScriptRoot)).Path
 if(-not (Test-Path -LiteralPath $Blender -PathType Leaf)){throw '请通过 -Blender 指定本机已经安装的 Blender 4.5 程序。'}
 $inputs = @('00_资料\底图\OSM.json','06_建模\数据\导览数据.json','06_建模\数据\篆印截面.json','06_建模\build.py')
 if($Stage -ge 9){$inputs += @('06_建模\数据\明德植坛_v09.json','00_资料\来源表.csv','00_资料\逐图索引.csv')}
+if($Stage -ge 12){$inputs += '06_建模\对位12.json'}
 foreach ($file in $inputs) {
     if(-not (Test-Path -LiteralPath (Join-Path $project $file))){throw "项目文件缺失，重建中止。$file"}
 }
@@ -22,6 +23,9 @@ foreach($d in @('00_资料\底图','06_建模\数据','工作\temp','05_核对\v
     New-Item -Path (Join-Path $target $d) -ItemType Directory -Force | Out-Null
 }
 Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.py' | Copy-Item -Destination (Join-Path $target '06_建模')
+if ($Stage -ge 12) {
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '对位12.json') -Destination (Join-Path $target '06_建模')
+}
 Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot '数据') -File | Copy-Item -Destination (Join-Path $target '06_建模\数据')
 Copy-Item -LiteralPath (Join-Path $project '00_资料\底图\OSM.json') -Destination (Join-Path $target '00_资料\底图')
 if ($Stage -ge 9) {

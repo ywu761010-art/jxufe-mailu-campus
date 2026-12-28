@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦庐园 · 住区平面对照</title>
+<style>
+:root{color-scheme:light;--ink:#153d37;--sub:#566960;--line:#d5ddd7;--pine:#0a6959;--red:#a44c23;--paper:#f6f6f0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.7 "Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(3.5vw,(100vw - 1510px)/2);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+main{width:min(93%,1510px);margin:24px auto 40px}a{color:var(--pine);text-underline-offset:4px}header a,.actions a{font-size:14px;text-decoration:none}
+header b{font:700 23px/1.5 SimSun,serif;margin-right:auto}span.code{letter-spacing:.07em;font:600 12px/1.4 system-ui;color:#587268}
+button,select{appearance:none;font:inherit;cursor:pointer;color:inherit;border-radius:7px;border:1px solid #c5d0c9;background:white;padding:6px 13px;max-width:100%}
+button:hover,.actions a:hover,select:hover{background:#e2f1e8}button[aria-pressed=true],.actions a.main{color:#fff;background:var(--pine);border-color:var(--pine)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e1ae48;outline-offset:3px}
+h1{font:700 32px/1.4 SimSun,serif;margin:5px 0 6px}h2{font-size:18px;margin:0}p{margin:5px 0 12px}
+.line,.actions,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.line{justify-content:space-between;margin:13px 0}.bar{padding:0 0 5px}.legend{font-size:13px;gap:16px;color:#374d46}.legend span{display:flex;align-items:center;gap:6px}.box{width:17px;height:12px;border:2px solid var(--pine);display:inline-block;background:#b2d8c9}.old{border-color:var(--red);border-style:dashed;background:rgba(220,113,60,.14)}
+.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(292px,1fr);gap:15px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+#plan{display:block;width:100%;height:clamp(360px,54vh,675px);background:#fbfbf8}
+#map .bar{padding:12px 16px;border-bottom:1px solid var(--line);margin:0;gap:13px}
+#plan a{cursor:pointer;text-decoration:none}#plan a:focus text,#plan a:hover text{fill:#964018;font-weight:700;text-decoration:underline}
+#plan a .touch{fill:transparent;stroke:none}
+#plan a:hover .touch{fill:#488b6a16}
+#plan text{font-family:"Microsoft YaHei",sans-serif;fill:var(--ink)}
+#plan text.mute{fill:#7f9588;font-family:Consolas,monospace}#plan text.name{paint-order:stroke;stroke:#f8f9f5;stroke-width:3.4px;stroke-linejoin:round;stroke-linecap:round}
+#plan .shape{fill:#3eae9325;stroke:#1b8272;stroke-width:1.55}
+#plan .before{fill:#bb703813;stroke:#ad5528;stroke-dasharray:7 4;stroke-width:1.55}
+#plan .focus .shape{stroke:#005544;fill:#168c7260;stroke-width:2.8}
+#plan .focus .before{stroke:#a83e13;stroke-width:2.4}
+#plan .focus .name{font-weight:700}
+#plan[data-mode="before"] .shape,#plan[data-mode="now"] .before,#plan:not([data-mode="both"]) .diff{display:none}
+#plan[data-mode="before"] .absent .name{fill:#8a968e}
+#map .foot{padding:13px 16px;border-top:1px solid var(--line);color:var(--sub);font-size:13px;margin:0}
+aside{padding:20px}aside img{width:100%;height:auto;max-height:216px;object-fit:cover;border-radius:7px;display:block}
+aside h2{font-size:23px;margin:3px 0 10px}.id{color:#547665;font-size:13px;margin:0 0 5px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:14px 0;padding:10px 0;border-block:1px solid var(--line)}
+.facts span{font-size:12px;color:var(--sub);display:block}.facts b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+aside p{font-size:14px}.limits{border-left:3px solid #c48550;color:#764521;padding-left:11px}
+.actions a{border:1px solid var(--line);padding:6px 11px;border-radius:6px}.actions a.main:hover{background:#034c40}
+.info{color:var(--sub);font-size:14px}#list{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));margin-top:14px}
+#list button{font-size:14px;padding:6px 7px;text-align:left}#list small{display:block;color:#6d786e}#list button[aria-pressed=true] small{color:#c4eae0}
+footer{font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:22px}
+@media(max-width:800px){header{gap:7px 13px;padding:12px 4%}header b{font-size:20px}main{margin:13px auto;width:94%}h1{font-size:26px}.layout{display:flex;flex-direction:column}.layout>div,.layout>aside{width:100%}
+#plan{height:clamp(263px,63vw,430px)}#map .bar{padding:9px 11px}.legend{gap:11px;font-size:12px}button,select{font-size:14px;padding:6px 9px}
+aside{padding:14px}aside img{max-width:340px}#list{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.id{margin:0}.actions{gap:5px}.actions a{padding:7px}header span{display:none}#map .foot{padding:9px 12px}select{flex:1}nav{gap:6px}}
+@media(prefers-reduced-motion:no-preference){a,button,.shape{transition:background-color .15s,color .15s,fill .15s}}
+</style></head>
+<body>
+<header><b>麦庐园　<span class="code">V12　/　平面复核</span></b><a href="../../三维浏览.html">全校三维</a><a href="../../12_宿舍逐栋核对.html">照片对照</a><a href="现场与模型.md">核对记录</a></header>
+<main>
+<h1>住区平面对照</h1>
+<p class="info">点选楼栋，比较模型主体和地图轮廓。坐标上北下南，单位为米。地图与校方物业清单的统计口径不同。</p>
+<div class="line"><nav id="groups" aria-label="分组"></nav><div class="row"><button id="prev" aria-label="上一栋">←</button><select id="choice" aria-label="选择楼栋"></select><button id="next" aria-label="下一栋">→</button></div></div>
+<div class="layout">
+<div>
+<section class="card" id="map">
+ <div class="line bar"><div class="row legend"><span><i class="box"></i>模型</span><span><i class="box old"></i>OSM 地图</span><span>● 主楼中心</span></div>
+ <div class="row" id="modes"><button data-m="both" aria-pressed="true">叠合</button><button data-m="now" aria-pressed="false">模型</button><button data-m="before" aria-pressed="false">地图</button><button id="zoom" aria-pressed="false">近看</button></div></div>
+ <svg id="plan" data-mode="both" aria-label="以米为单位的楼宇包络叠图"></svg>
+ <p class="foot" id="caption"></p>
+</section><div id="list" aria-label="本组逐栋数据"></div>
+</div>
+<aside class="card" aria-live="polite">
+ <div class="id" id="code"></div><h2 id="title"></h2>
+ <a id="imageLink"><img id="thumb" alt=""></a>
+ <div class="facts"><div><span>主楼长 × 宽 / 米</span><b id="size"></b></div><div><span>主楼层数</span><b id="floors"></b></div><div><span>平面交并比</span><b id="iou"></b></div><div><span>主楼中心距地图形心 / 米</span><b id="gap"></b></div></div>
+ <p id="obs"></p><p class="limits" id="est"></p>
+ <div class="actions"><a id="go" class="main">三维近看 ↗</a><a id="pic">同位比较 ↗</a><a id="source" target="_blank" rel="noopener">地图 ↗</a></div>
+</aside>
+</div>
+<footer>
+ <p>轮廓取本版主体与连廊的平面并集，静庐 A 反映北侧退进。模型包含主楼和附属体，比较不含雨篷、局部构件或屋面出挑。交并比为轮廓相交面积除以合并面积，受地图年代、分栋和连廊边界影响，不能用来判断建成精度。新宿舍没有可配对的底图轮廓，东西顺序暂定。</p>
+ <div class="line"><div>地理数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0</div><div class="row"><a href="平面叠合.csv">平面数据</a>　<a href="投影面积抽查.csv">分层面积</a>　<a href="../../00_资料/v12/逐图索引.csv">照片索引</a></div></div>
+</footer>
+</main>
+<script id="data" type="application/json">[{"id":"S5.01","n":"宁庐 A","k":"V01","p":[-230,210],"g":"南区 · 宁庐和静庐","w":96,"d":19.6,"h":6,"a":-1,"osm":"564110032","now":[[[-278.1637,201.0392],[-182.1783,199.3638],[-181.8363,218.9608],[-277.8217,220.6362]],[[-186.5,219.0],[-179.5,219.0],[-179.5,243.0],[-186.5,243.0]]],"then":[[-276.185,224.337],[-276.567,203.689],[-177.256,200.03],[-177.188,220.844],[-192.359,221.376],[-201.825,221.709]],"c":[-226.73843661855148,212.21620109177246],"hit":70.6,"dx":-3.26,"dy":-2.22,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"P20_08_f094 P20_08_f086 M01_05 C08_01","ev":"沿落下的一跨看端部格架、六层主楼和接到北排的廊。校图标宁庐 A 在南，航拍能辨大致长宽。","est":"近处格架属于北排，南楼只见后方轮廓。立面、连廊层数和两梯分配按同组外推。"},{"id":"S5.02","n":"宁庐 B","k":"V02","p":[-230,253],"g":"南区 · 宁庐和静庐","w":96,"d":19.6,"h":6,"a":-1,"osm":"1171556659","now":[[[-278.1637,244.0392],[-182.1783,242.3638],[-181.8363,261.9608],[-277.8217,263.6362]]],"then":[[-275.579,246.226],[-201.522,243.642],[-191.909,243.31],[-176.855,242.777],[-176.249,260.599],[-275.129,264.347]],"c":[-226.0891671337261,253.49583185443635],"hit":83.6,"dx":-3.91,"dy":-0.5,"note":"不计檐口、阳台突出部分和台阶。","source":"P20_08_f094 P20_08_f086 P20_08_f076 M01_05","ev":"食堂左侧浅灰山墙被深槽分开，格架下留小窗。靠院一跨比高挑白梯间低。","est":"按相邻食堂和校图辨位。树挡住底层，黑架深度、坡度和小窗数量为估计。"},{"id":"S5.11","n":"静庐 A","k":"V03","p":[-93,349],"g":"南区 · 宁庐和静庐","w":118,"d":17.6,"h":7,"a":0,"osm":"1171556649","now":[[[-152.0,340.2],[-85.97,340.2],[-85.97,358.15],[-152.0,358.15]],[[-85.97,340.2],[-34.0,340.2],[-34.0,352.07],[-85.97,352.07]]],"then":[[-149.667,343.567],[-31.709,342.38],[-31.514,354.029],[-41.586,354.106],[-53.67,354.195],[-85.33,354.428],[-85.525,363.915],[-150.263,364.503]],"c":[-99.0040807891867,352.0701873289545],"hit":61.7,"dx":6.0,"dy":-3.07,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"M03_03 P20_08_f041 P20_06_f032 M01_05","ev":"南面七层长排，用三座楼梯分段。东半段进深变小，背面留出与 C 栋相接的位置。","est":"一楼创业空间只留空牌。A、B 合计 42 间为资料数，按楼长暂分 24 和 18 间，未核租户。"},{"id":"S5.12","n":"静庐 B","k":"V04","p":[-217,350],"g":"南区 · 宁庐和静庐","w":91,"d":17.6,"h":7,"a":0,"osm":"564110029","now":[[[-262.5,341.2],[-171.5,341.2],[-171.5,358.8],[-262.5,358.8]]],"then":[[-270.224,343.835],[-178.681,343.833],[-178.67,362.01],[-269.432,362.411]],"c":[-224.41766825972445,353.00964232088324],"hit":62.0,"dx":7.42,"dy":-3.01,"note":"不计檐口、阳台突出部分和台阶。","source":"P20_08_f052 P20_08_f068 M03_03 M01_05","ev":"一食堂北侧七层楼，以蓝色端墙和竖向楼梯间分段。窄窗、阳台白边和顶层百叶对照转身镜头。","est":"蓝色面积和灰粉色局部取自不同方向的照片。树后底层和背面按本组估画。"},{"id":"S5.13","n":"静庐 C","k":"V05","p":[-62,392],"g":"南区 · 宁庐和静庐","w":68,"d":17.6,"h":6,"a":-9,"osm":"1171556650","now":[[[-96.958,388.6271],[-29.7952,377.9896],[-27.042,395.3729],[-94.2048,406.0104]],[[-48.5,351.88],[-37.5,351.88],[-37.5,380.82],[-48.5,380.82]]],"then":[[-101.009,387.622],[-62.686,381.293],[-61.426,387.278],[-54.363,386.037],[-53.67,354.195],[-41.586,354.106],[-41.927,362.441],[-37.932,366.176],[-37.141,373.89],[-39.075,379.908],[-42.152,383.997],[-41.927,385.582],[-33.37,383.421],[-30.859,396.355],[-97.922,407.25]],"c":[-62.83852778370593,387.08347700670197],"hit":70.6,"dx":0.84,"dy":4.92,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"M01_05 M03_03 P20_08_f041","ev":"校图斜列的东栋。看两列之间的门厅落在哪一端，六层主体与两端窗组分开编辑。","est":"缺这栋完整端照。蓝色山墙、阳台和门厅顶为同组估画，门厅两层未核。"},{"id":"S5.14","n":"静庐 D","k":"V06","p":[-136,404],"g":"南区 · 宁庐和静庐","w":66,"d":17.6,"h":6,"a":-9,"osm":"1171556651","now":[[[-169.9703,400.4707],[-104.7829,390.146],[-102.0297,407.5293],[-167.2171,417.854]]],"then":[[-107.622,406.918],[-110.582,390.692],[-175.476,399.083],[-172.74,417.126]],"c":[-142.15434086162273,403.54489051025],"hit":72.9,"dx":6.15,"dy":0.46,"note":"不计檐口、阳台突出部分和台阶。","source":"P20_08_f041 M03_03 M01_05","ev":"观察院口后景与中排梯间的关系。六层两梯，南阳台用浅栏和灰粉色墙间隔。","est":"从一食堂前仅见后面一部分，照片里的白色梯间可能属于邻栋。窗距和入口待补拍。"},{"id":"S5.15","n":"静庐 E","k":"V07","p":[-210,417],"g":"南区 · 宁庐和静庐","w":67,"d":17.6,"h":6,"a":-9,"osm":"1171556652","now":[[[-244.4642,413.5489],[-178.2891,403.0678],[-175.5358,420.4511],[-241.7109,430.9322]]],"then":[[-183.574,418.6],[-186.202,402.031],[-252.58,412.816],[-250.411,429.042]],"c":[-218.05289476270778,415.6085114148405],"hit":59.6,"dx":8.05,"dy":1.39,"note":"不计檐口、阳台突出部分和台阶。","source":"M01_05 M03_03 P20_08_f052","ev":"西端临竹林的斜排楼。与 C、D 分开建模，按同组六层两梯安排，两梯间距随楼长调整。","est":"只据校图定楼号，缺 E 栋正照。端部格架的位置、楼梯间与开间为同组外推。"},{"id":"S6.11","n":"祥庐 A","k":"V08","p":[129,350],"g":"南区 · 祥庐与和庐","w":65,"d":18.2,"h":6,"a":0,"osm":"564110031","now":[[[96.5,340.9],[161.5,340.9],[161.5,359.1],[96.5,359.1]],[[88.165,339.0],[103.835,339.0],[103.835,361.0],[88.165,361.0]]],"then":[[94.581,362.973],[94.532,343.422],[164.223,344.642],[164.867,364.204]],"c":[129.55116896078428,353.82410759474436],"hit":59.3,"dx":-0.55,"dy":-3.82,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"P20_09_f124 P20_09_f131 P20_09_f103 M01_05","ev":"从东侧回望连厅和西栋。顶层是蓝色横带，下部窗墙与白色梯塔交替。","est":"地面镜头主要看到西部与交接处。东翼山墙、楼梯数分配、每跨开口仍按估计。"},{"id":"S6.12","n":"祥庐 B","k":"V09","p":[63.5,350],"g":"南区 · 祥庐与和庐","w":64,"d":18.2,"h":6,"a":0,"osm":"1171556648","now":[[[31.5,340.9],[95.5,340.9],[95.5,359.1],[31.5,359.1]]],"then":[[94.581,362.973],[32.823,361.543],[33.028,341.782],[94.532,343.422]],"c":[63.68445501066105,352.43532021939274],"hit":74.8,"dx":-0.18,"dy":-2.44,"note":"不计檐口、阳台突出部分和台阶。","source":"P20_09_f115 P20_09_f124 E81_08 M01_05","ev":"二食堂旁西翼，六层。白色梯间内挂蓝挑檐，顶层细百叶和成对小窗与下层不同。","est":"照片支持蓝顶带、空调板和梯塔，门前棚的位置及西部格架还需补拍。"},{"id":"S6.01","n":"和庐 A","k":"V10","p":[83,157],"g":"南区 · 祥庐与和庐","w":122,"d":18.3,"h":7,"a":0,"osm":"564110028","now":[[[22.0,147.85],[144.0,147.85],[144.0,166.15],[22.0,166.15]],[[22.75,166.0],[33.25,166.0],[33.25,194.0],[22.75,194.0]],[[133.0,166.0],[141.0,166.0],[141.0,194.0],[133.0,194.0]]],"then":[[17.731,190.342],[18.033,150.232],[144.522,149.147],[144.023,169.695],[37.024,170.691],[36.809,190.364]],"c":[74.31574916336442,162.5691982198526],"hit":66.9,"dx":8.68,"dy":-5.57,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"P21_23 P20_10_f092 P20_10_f111 C08_01 M01_05","ev":"看运动场方向的屋顶端架和最南排外墙。七层三梯，东端桥下留出向院中走的门洞。","est":"由操场照片核大轮廓，南外墙的阳台布置参考内院。柱宽、净空和开口均为估计。"},{"id":"S6.02","n":"和庐 B","k":"V11","p":[83,203],"g":"南区 · 祥庐与和庐","w":122,"d":18.3,"h":7,"a":0,"osm":"1171556646","now":[[[22.0,193.85],[144.0,193.85],[144.0,212.15],[22.0,212.15]],[[22.75,212.0],[33.25,212.0],[33.25,240.0],[22.75,240.0]],[[133.0,212.0],[141.0,212.0],[141.0,240.0],[133.0,240.0]]],"then":[[17.731,190.342],[36.809,190.364],[131.343,192.748],[131.734,195.906],[143.652,196.305],[144.247,214.881],[131.137,215.069],[130.747,221.198],[36.223,218.825],[17.76,218.626]],"c":[78.86418182287497,205.57217034901095],"hit":58.5,"dx":4.14,"dy":-2.57,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"P21_24 M03_03 P20_10_f115","ev":"从南院看中楼。上下层不同的设备窗、白色栏带、转角楼梯及东侧通廊独立建模。","est":"楼栋与朝向依西墙上方的水塔判断。外廊宽、底层用途、每层设备量没有实测。"},{"id":"S6.03","n":"和庐 C","k":"V12","p":[83,249],"g":"南区 · 祥庐与和庐","w":122,"d":18.3,"h":7,"a":0,"osm":"1171556647","now":[[[22.0,239.85],[144.0,239.85],[144.0,258.15],[22.0,258.15]]],"then":[[17.76,218.626],[36.223,218.825],[36.223,236.802],[130.541,237.989],[130.346,241.746],[143.25,242.134],[143.455,261.297],[129.349,261.297],[129.554,267.825],[17.359,265.452]],"c":[74.1509820493504,249.8575647710891],"hit":55.8,"dx":8.85,"dy":-0.86,"note":"地图与模型对长廊、退台或门厅的分栋方式不同。","source":"N93_01 N93_04 P21_23 M01_05","ev":"北排靠近商街的一侧。对照运动场远景检查东端架、门洞上方连廊和三排的前后关系。","est":"照片无法看清后立面。此处照同组续画，窗距、贴面和楼顶设备仍待证。"},{"id":"N2.01","n":"北区 1 号","k":"V13","p":[45,561],"g":"北区 · 早期宿舍","w":61,"d":19,"h":6,"a":-9.5,"osm":"1171556662","now":[[[13.3503,556.6642],[73.5138,546.5963],[76.6497,565.3358],[16.4862,575.4037]]],"then":[[16.743,575.747],[13.168,556.096],[74.573,544.337],[78.461,564.165]],"c":[45.79691005898463,560.0822198693975],"hit":89.3,"dx":-0.8,"dy":0.92,"note":"不计檐口、阳台突出部分和台阶。","source":"TB48_08 P20_17_f010 M01_06","ev":"北排西栋，临银杏道。按验收文字做六层，以深色窗墙、挑出的窄压条和白色基座区别中排楼。","est":"验收照片中远楼有遮挡。1、2 号建筑高度 22.95 米，模型暂把它作为最高实体高度。"},{"id":"N2.02","n":"北区 2 号","k":"V14","p":[114,550],"g":"北区 · 早期宿舍","w":62,"d":19,"h":6,"a":-9.5,"osm":"566289204","now":[[[81.8572,545.7468],[143.0069,535.5138],[146.1428,554.2532],[84.9931,564.4862]]],"then":[[89.197,562.591],[85.622,542.941],[147.027,531.182],[150.925,551.01]],"c":[118.25418784718454,546.9270839686633],"hit":69.1,"dx":-4.25,"dy":3.07,"note":"不计檐口、阳台突出部分和台阶。","source":"TB48_08 P20_17_f003 M01_06","ev":"北排东栋。入口白框带成列窄翼片，角窗向屋面折回，侧墙浅灰，深色窗格内有细分扇。","est":"把验收同框照片中较近一座暂配给 2 号，前后朝向和脚下坡道未获单独带楼号的近照。"},{"id":"N2.03","n":"北区 3 号","k":"V15","p":[44,509],"g":"北区 · 早期宿舍","w":55,"d":19,"h":6,"a":-9.5,"osm":"1171556664","now":[[[15.3092,504.1691],[69.5549,495.0915],[72.6908,513.8309],[18.4451,522.9085]]],"then":[[19.606,524.31],[15.874,504.349],[69.318,493.854],[73.216,513.681]],"c":[44.48272387682124,509.05853677732114],"hit":92.0,"dx":-0.48,"dy":-0.06,"note":"不计檐口、阳台突出部分和台阶。","source":"P21_25 P20_17_f003 H01_05 M01_06","ev":"中排西栋。与验收照片里的深墙分开，改用浅色竖框、窗下深格、首层砖色和窄塔窗。","est":"只能从楼群内比对，3 号整面及具体色界待证。西侧入口和屋面构件为估计。"},{"id":"N2.04","n":"北区 4 号","k":"V16","p":[109,498],"g":"北区 · 早期宿舍","w":58,"d":19,"h":6,"a":-9.5,"osm":"1171556663","now":[[[78.8298,493.4167],[136.0343,483.8439],[139.1702,502.5833],[81.9657,512.1561]]],"then":[[86.257,511.487],[82.838,492.158],[138.998,480.721],[142.896,500.538]],"c":[112.88427092130168,496.2100217509835],"hit":78.4,"dx":-3.88,"dy":1.79,"note":"不计檐口、阳台突出部分和台阶。","source":"DB18_08 N03_07 P21_25 M01_06","ev":"中排东栋。施工照可见较远的浅色高墙，两片端墙一高一低，平台退入其间。","est":"与 8 号的对应按方位暂定。竖窗宽度、塔顶形状和贴面颜色仍受透视与树木影响。"},{"id":"N2.07","n":"北区 7 号","k":"V17","p":[44,459],"g":"北区 · 早期宿舍","w":50,"d":19,"h":6,"a":-9.5,"osm":"1171556666","now":[[[17.7749,453.7565],[67.0892,445.5041],[70.2251,464.2435],[20.9108,472.4959]]],"then":[[17.222,473.039],[14.116,454.176],[63.438,444.944],[67.013,464.306]],"c":[40.57164295834915,459.1059730703328],"hit":82.9,"dx":3.43,"dy":-0.11,"note":"不计檐口、阳台突出部分和台阶。","source":"P21_25 M03_03 P20_17_f007 M01_06","ev":"南排西栋。检查两排相望的主立面、六层竖框、窗下格栅与入口位置。","est":"照片没有同时拍到门号。立面色差和入口开间按同组照片外推，南面待核。"},{"id":"N2.08","n":"北区 8 号","k":"V18","p":[103,449],"g":"北区 · 早期宿舍","w":53,"d":19,"h":6,"a":-9.5,"osm":"1171556665","now":[[[75.2955,444.004],[127.5686,435.2565],[130.7045,453.996],[78.4314,462.7435]]],"then":[[77.505,462.743],[74.095,443.414],[126.006,434.149],[129.718,453.611]],"c":[101.87290848305179,448.48046311420916],"hit":89.4,"dx":1.13,"dy":0.52,"note":"不计檐口、阳台突出部分和台阶。","source":"DB18_08 N03_07 P21_25 M01_06","ev":"南排东栋，对照旧工地后方近处白楼。上部窄窗抬高，偏置平台逐层设栏，较宽的实墙靠左。","est":"只将照片作为这一组的方向依据。楼号、窗数、端部凸出距离和具体色调仍为推定。"},{"id":"N4.05","n":"北区 5 号","k":"V19","p":[189,478],"g":"北区 · 新宿舍","w":48,"d":17.6,"h":6,"a":-9,"osm":"","now":[[[163.9189,473.0628],[211.3279,465.5539],[214.0811,482.9372],[166.6721,490.4461]],[[211.4006,466.9309],[223.2529,465.0537],[225.5994,479.8691],[213.7471,481.7463]]],"then":[],"c":null,"hit":null,"dx":null,"dy":null,"note":"所用底图没有这栋楼的对应轮廓。按建设处方案、校图和施工照估位。","source":"N01_05 N03_10 N03_07 M01_06","ev":"按校方规划将 5、6 号放在北组，一层共用门厅在 5 号分组编辑。正面窗格与浅灰端核分开。","est":"暂按西栋为 5 号。主参考为方案，施工照仅辅助检查体量，未核外装竣工状态。"},{"id":"N4.06","n":"北区 6 号","k":"V20","p":[248,469],"g":"北区 · 新宿舍","w":48,"d":17.6,"h":6,"a":-9,"osm":"","now":[[[222.9189,464.0628],[270.3279,456.5539],[273.0811,473.9372],[225.6721,481.4461]]],"then":[],"c":null,"hit":null,"dx":null,"dy":null,"note":"所用底图没有这栋楼的对应轮廓。按建设处方案、校图和施工照估位。","source":"N01_05 N03_11 N03_09 M01_06","ev":"北组东楼暂排。六层长向窗带，楼端有深凹玻璃和突出浅墙，门厅上部保留两栋间空隙。","est":"组内东西楼号、外装颜色、端核槽宽和窗格数量待现场复核。背景不按方案虚绘。"},{"id":"N4.09","n":"北区 9 号","k":"V21","p":[180,428],"g":"北区 · 新宿舍","w":48,"d":17.6,"h":6,"a":-9,"osm":"","now":[[[154.9189,423.0628],[202.3279,415.5539],[205.0811,432.9372],[157.6721,440.4461]],[[202.4006,416.9309],[214.2529,415.0537],[216.5994,429.8691],[204.7471,431.7463]]],"then":[],"c":null,"hit":null,"dx":null,"dy":null,"note":"所用底图没有这栋楼的对应轮廓。按建设处方案、校图和施工照估位。","source":"N01_05 N03_11 N03_12 M01_06","ev":"9、10 号位于南组，以较深色的竖向窗格和单层门厅辨认。门厅作为 9 号的单独分组。","est":"暂放在西侧。方案透视和实际施工视点不同，阳台栏与转角玻璃均按方案估画。"},{"id":"N4.10","n":"北区 10 号","k":"V22","p":[239,419],"g":"北区 · 新宿舍","w":48,"d":17.6,"h":6,"a":-9,"osm":"","now":[[[213.9189,414.0628],[261.3279,406.5539],[264.0811,423.9372],[216.6721,431.4461]]],"then":[],"c":null,"hit":null,"dx":null,"dy":null,"note":"所用底图没有这栋楼的对应轮廓。按建设处方案、校图和施工照估位。","source":"N01_05 N03_12 N03_09 M01_06","ev":"南组东楼暂排。从南偏东方向观察屋面和深色竖窗，主楼与门厅之间有明确的高度变化。","est":"缺可确认楼牌的成品照片。颜色与背面、窗框分格和层高待核，没有推画地下部分。"},{"id":"S7.11","n":"教工 1 栋","k":"V23","p":[-44,163],"g":"教工公寓","w":40,"d":13.2,"h":6,"a":4.3,"osm":"564110036","now":[[[-63.4488,154.919],[-23.5614,157.9182],[-24.5512,171.081],[-64.4386,168.0818]]],"then":[[-67.044,169.007],[-65.481,154.599],[-20.964,157.669],[-21.98,171.711]],"c":[-43.973151079012176,163.2532727922563],"hit":82.4,"dx":-0.03,"dy":-0.25,"note":"不计檐口、阳台突出部分和台阶。","source":"H01_01 C08_01 M01_05","ev":"四排教工楼最南一排。根据红色屋脊方向做低坡四面屋顶和两处小凸起，南面阳台分组。","est":"只能核对远景。暂按六层建，层数、出入口、阳台、屋面凸起形制和尺寸未实测。"},{"id":"S7.12","n":"教工 2 栋","k":"V24","p":[-45,193],"g":"教工公寓","w":42,"d":13.2,"h":6,"a":4.3,"osm":"1171556639","now":[[[-65.446,184.844],[-23.5643,187.9931],[-24.554,201.156],[-66.4357,198.0069]]],"then":[[-24.618,194.021],[-66.282,191.151],[-67.327,200.926],[-25.272,204.318]],"c":[-45.705288472071466,197.6253701460187],"hit":42.1,"dx":0.71,"dy":-4.63,"note":"不计檐口、阳台突出部分和台阶。","source":"C08_01 H01_01 M01_05","ev":"看中间两排屋檐的间距。沿楼长分出入户楼梯间，小窗、雨管和屋顶突出部分可以单独修改。","est":"只看到屋面和少量外墙。楼梯位置、窗型、坡度与材料暂按同组估计。"},{"id":"S7.13","n":"教工 3 栋","k":"V25","p":[-47,223],"g":"教工公寓","w":39,"d":13.2,"h":6,"a":4.3,"osm":"1171556640","now":[[[-65.9503,214.9565],[-27.06,217.8807],[-28.0497,231.0435],[-66.94,228.1193]]],"then":[[-28.808,231.56],[-27.89,218.393],[-66.282,215.39],[-67.982,228.169]],"c":[-47.66285374996331,223.40729032208347],"hit":90.3,"dx":0.66,"dy":-0.41,"note":"不计檐口、阳台突出部分和台阶。","source":"C08_01 M01_05 P20_06_f000","ev":"从东北侧看屋脊收头。航拍边缘能对上第三排局部，门窗和两侧山墙按同组布置。","est":"只见部分屋檐，地面照片仅提供相邻楼参考。屋面小凸起、窗距和阳台都待核。"},{"id":"S7.14","n":"教工 4 栋","k":"V26","p":[-49,253],"g":"教工公寓","w":40,"d":13.2,"h":6,"a":4.3,"osm":"1171556641","now":[[[-68.4488,244.919],[-28.5614,247.9182],[-29.5512,261.081],[-69.4386,258.0818]]],"then":[[-29.199,259.312],[-28.027,249.537],[-72.964,245.37],[-74.009,255.666]],"c":[-51.23758075409833,252.4514588703238],"hit":69.5,"dx":2.24,"dy":0.55,"note":"不计檐口、阳台突出部分和台阶。","source":"P20_06_f000 E81_22 M01_05","ev":"广场南侧一排，钟楼旁露出浅色墙、红脊和高窗。照此做北面楼梯窗和屋面。","est":"按方向暂配给 4 栋。钟楼复位后屋脊仍偏高偏右，见 V49。楼距和层高保留待查。"},{"id":"S7.15","n":"教工 5 栋","k":"V27","p":[-233,153],"g":"教工公寓","w":91,"d":13.2,"h":6,"a":-0.6,"osm":"564110033","now":[[[-278.5666,146.8768],[-187.5716,145.9239],[-187.4334,159.1232],[-278.4284,160.0761]]],"then":[[-280.759,165.065],[-280.945,150.235],[-188.814,149.048],[-188.618,163.866]],"c":[-234.79014548233664,157.05371572342818],"hit":53.6,"dx":1.79,"dy":-4.05,"note":"不计檐口、阳台突出部分和台阶。","source":"C08_01 H01_01 M01_05","ev":"远离红顶四排，西侧长楼另用平屋面和多段凸出的浅色墙，检查窗组与西边球场的关系。","est":"航拍只约束长宽与分段节奏。具体阳台、走廊、楼梯及实际层数仍要单楼近照。"}]</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rows=JSON.parse($('data').textContent),idx=Object.fromEntries(rows.map((v,i)=>[v.k,i]));
+const areas=[...new Set(rows.map(x=>x.g))],map=$('plan');
+let active,closeView=false,shown=[];
+const go=k=>{if(location.hash==='#'+k)update();else location.hash=k};
+const button=(parent,label,f)=>{const b=document.createElement('button');b.textContent=label;b.onclick=f;parent.appendChild(b);return b};
+for(const name of areas){
+ const b=button($('groups'),name.replace('南区 · ','').replace('北区 · 新宿舍','北区新宿舍'),()=>go(rows.find(x=>x.g===name).k));b.dataset.zone=name;
+}
+for(const x of rows){const option=document.createElement('option');option.value=x.k;option.textContent=x.k+'　'+x.n;$('choice').append(option)}
+$('choice').onchange=e=>go(e.target.value);
+const change=n=>go(rows[(idx[active.k]+rows.length+n)%rows.length].k);
+$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);
+for(const b of $('modes').querySelectorAll('[data-m]'))b.onclick=()=>{
+ for(const item of $('modes').querySelectorAll('[data-m]'))item.setAttribute('aria-pressed',String(item===b));map.dataset.mode=b.dataset.m;draw()
+};
+$('zoom').onclick=()=>{closeView=!closeView;$('zoom').setAttribute('aria-pressed',String(closeView));draw()};
+function draw(){
+ const W=map.clientWidth,H=map.clientHeight;if(!active||W<1||H<1)return;
+ const sample=closeView?[active]:shown;
+ const all=sample.flatMap(x=>x.now.flat().concat(x.then));
+ const range=j=>[Math.min(...all.map(p=>p[j])),Math.max(...all.map(p=>p[j]))];
+ let [xmin,xmax]=range(0),[ymin,ymax]=range(1);
+ const narrow=W<590,border=narrow?30:49;
+ const scale=Math.min((W-2*border)/Math.max(1,xmax-xmin),(H-2*border-17)/Math.max(1,ymax-ymin));
+ const X=x=>(x-(xmin+xmax)/2)*scale+W/2,Y=y=>((ymin+ymax)/2-y)*scale+H/2-3;
+ const pt=([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2);
+ const step=[2,5,10,20,25,50,100,200].find(x=>x*scale>=(narrow?35:58))||200;
+ const out=[];
+ const line=(x1,y1,x2,y2,c='#e4e8e1',s=1)=>out.push('<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+s+'"/>');
+ const label=(x,y,value,size=12,cls='',anchor='middle')=>out.push('<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'">'+value+'</text>');
+ for(let a=Math.ceil((xmin+xmax-W/scale)/2/step)*step;X(a)<W;a+=step){
+   line(X(a),0,X(a),H);if(X(a)>23&&X(a)<W-45)label(X(a),14,a,10,'mute')
+ }
+ for(let b=Math.ceil((ymin+ymax-H/scale)/2/step)*step;Y(b)>0;b+=step){
+   line(0,Y(b),W,Y(b));if(Y(b)>26&&Y(b)<H-26)label(4,Y(b)-3,b,10,'mute','start')
+ }
+ for(const x of sample.toSorted((a,b)=>(a===active)-(b===active))){
+  const focus=x===active;
+  out.push('<a href="#'+x.k+'" data-key="'+x.k+'" aria-label="'+x.n+'" class="'+(focus?'focus':'')+(x.then.length?'':' absent')+'"><title>'+x.n+'</title>');
+  const width=x.w*scale,hitHeight=Math.max(16,x.d*scale);
+  out.push('<rect x="'+(X(x.p[0])-width/2)+'" y="'+(Y(x.p[1])-hitHeight/2)+'" width="'+width+'" height="'+hitHeight+'" class="touch"/>');
+  for(const shape of x.now)out.push('<polygon points="'+shape.map(pt).join(' ')+'" class="shape"/>');
+  if(x.then.length)out.push('<polygon points="'+x.then.map(pt).join(' ')+'" class="before"/>');
+  const [px,py]=[X(x.p[0]),Y(x.p[1])];
+  if(focus&&x.c&&map.dataset.mode==='both'){
+    line(px,py,X(x.c[0]),Y(x.c[1]),'#a6471d',1.9);
+    out.push('<circle cx="'+X(x.c[0])+'" cy="'+Y(x.c[1])+'" r="3.8" fill="#fff" stroke="#a6471d" stroke-width="2"/>')
+  }
+  if(map.dataset.mode!=='before')out.push('<circle cx="'+px+'" cy="'+py+'" r="'+(focus?4:2.5)+'" fill="#075347"/>');
+  const name=(narrow||width<75)?x.n.replace('北区 ','').replace('教工 ','').replace(' 栋','栋'):x.n;
+  label(px,py-Math.min(11,Math.max(6,hitHeight*.21)),name,narrow?11:14,'name');
+  out.push('</a>')
+ }
+ label(W-21,19,'北',12,'name');
+ out.push('<path d="M'+(W-21)+' 24l-7 22 7-5 7 5z" fill="#175d50"/>');
+ const to=21+scale*step;line(21,H-19,to,H-19,'#184d42',2);
+ for(const u of [21,to])line(u,H-24,u,H-15,'#184d42',2);
+ label((21+to)/2,H-5,step+' m',11,'name');
+ map.innerHTML=out.join('');
+ $('caption').textContent=active.note+(active.c?'　● 主楼中心　○ 地图形心　东向 '+active.dx.toFixed(2)+' m，北向 '+active.dy.toFixed(2)+' m。':'')+(map.dataset.mode==='before'&&!active.then.length?'　此组地图轮廓空缺，可切到模型。':'');
+}
+function update(){
+ const k=location.hash.slice(1);active=rows[Object.hasOwn(idx,k)?idx[k]:0];shown=rows.filter(x=>x.g===active.g);
+ $('choice').value=active.k;
+ for(const b of $('groups').children)b.setAttribute('aria-pressed',String(b.dataset.zone===active.g));
+ $('list').replaceChildren();
+ for(const x of shown){
+   const b=button($('list'),x.n,()=>go(x.k));b.setAttribute('aria-pressed',String(x===active));
+   const small=document.createElement('small');small.textContent=x.hit==null?'底图缺项':x.hit.toFixed(1)+'% 交并比';b.append(small)
+ }
+ const v=active;
+ $('code').textContent=v.id+'　/　'+v.g+'　/　'+v.k;$('title').textContent=v.n;
+ $('size').textContent=v.w+' × '+v.d;$('floors').textContent=v.h+' 层'+(v.id.startsWith('S7.')?'（估）':'');
+ $('iou').textContent=v.hit==null?'无配对':v.hit.toFixed(1)+'%';
+ $('gap').textContent=v.c?Math.hypot(v.dx,v.dy).toFixed(2):'无配对';
+ $('obs').textContent=v.ev;$('est').textContent=v.est;
+ $('go').href='../../三维浏览.html#'+v.k;$('pic').href=$('imageLink').href='../../12_宿舍逐栋核对.html#'+v.k;
+ $('thumb').src='../../04_预览/v12/缩略/'+v.k+'.jpg';$('thumb').alt=v.n+' 渲染预览';
+ $('source').hidden=!v.osm;if(v.osm)$('source').href='https://www.openstreetmap.org/way/'+v.osm;
+ draw()
+}
+window.addEventListener('hashchange',update);new ResizeObserver(draw).observe(map);
+window.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1)});
+update()
+</script>
+</body>
+</html>

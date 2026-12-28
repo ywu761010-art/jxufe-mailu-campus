@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦庐园 · 住区平面对照</title>
+<style>
+:root{color-scheme:light;--ink:#153d37;--sub:#566960;--line:#d5ddd7;--pine:#0a6959;--red:#a44c23;--paper:#f6f6f0}
+*{box-sizing:border-box}body{margin:0;font:15px/1.7 "Microsoft YaHei",sans-serif;background:var(--paper);color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:17px max(3.5vw,(100vw - 1510px)/2);display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+main{width:min(93%,1510px);margin:24px auto 40px}a{color:var(--pine);text-underline-offset:4px}header a,.actions a{font-size:14px;text-decoration:none}
+header b{font:700 23px/1.5 SimSun,serif;margin-right:auto}span.code{letter-spacing:.07em;font:600 12px/1.4 system-ui;color:#587268}
+button,select{appearance:none;font:inherit;cursor:pointer;color:inherit;border-radius:7px;border:1px solid #c5d0c9;background:white;padding:6px 13px;max-width:100%}
+button:hover,.actions a:hover,select:hover{background:#e2f1e8}button[aria-pressed=true],.actions a.main{color:#fff;background:var(--pine);border-color:var(--pine)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #e1ae48;outline-offset:3px}
+h1{font:700 32px/1.4 SimSun,serif;margin:5px 0 6px}h2{font-size:18px;margin:0}p{margin:5px 0 12px}
+.line,.actions,.row,nav{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.line{justify-content:space-between;margin:13px 0}.bar{padding:0 0 5px}.legend{font-size:13px;gap:16px;color:#374d46}.legend span{display:flex;align-items:center;gap:6px}.box{width:17px;height:12px;border:2px solid var(--pine);display:inline-block;background:#b2d8c9}.old{border-color:var(--red);border-style:dashed;background:rgba(220,113,60,.14)}
+.layout{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(292px,1fr);gap:15px;align-items:start}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+#plan{display:block;width:100%;height:clamp(360px,54vh,675px);background:#fbfbf8}
+#map .bar{padding:12px 16px;border-bottom:1px solid var(--line);margin:0;gap:13px}
+#plan a{cursor:pointer;text-decoration:none}#plan a:focus text,#plan a:hover text{fill:#964018;font-weight:700;text-decoration:underline}
+#plan a .touch{fill:transparent;stroke:none}
+#plan a:hover .touch{fill:#488b6a16}
+#plan text{font-family:"Microsoft YaHei",sans-serif;fill:var(--ink)}
+#plan text.mute{fill:#7f9588;font-family:Consolas,monospace}#plan text.name{paint-order:stroke;stroke:#f8f9f5;stroke-width:3.4px;stroke-linejoin:round;stroke-linecap:round}
+#plan .shape{fill:#3eae9325;stroke:#1b8272;stroke-width:1.55}
+#plan .before{fill:#bb703813;stroke:#ad5528;stroke-dasharray:7 4;stroke-width:1.55}
+#plan .focus .shape{stroke:#005544;fill:#168c7260;stroke-width:2.8}
+#plan .focus .before{stroke:#a83e13;stroke-width:2.4}
+#plan .focus .name{font-weight:700}
+#plan[data-mode="before"] .shape,#plan[data-mode="now"] .before,#plan:not([data-mode="both"]) .diff{display:none}
+#plan[data-mode="before"] .absent .name{fill:#8a968e}
+#map .foot{padding:13px 16px;border-top:1px solid var(--line);color:var(--sub);font-size:13px;margin:0}
+aside{padding:20px}aside img{width:100%;height:auto;max-height:216px;object-fit:cover;border-radius:7px;display:block}
+aside h2{font-size:23px;margin:3px 0 10px}.id{color:#547665;font-size:13px;margin:0 0 5px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin:14px 0;padding:10px 0;border-block:1px solid var(--line)}
+.facts span{font-size:12px;color:var(--sub);display:block}.facts b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+aside p{font-size:14px}.limits{border-left:3px solid #c48550;color:#764521;padding-left:11px}
+.actions a{border:1px solid var(--line);padding:6px 11px;border-radius:6px}.actions a.main:hover{background:#034c40}
+.info{color:var(--sub);font-size:14px}#list{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));margin-top:14px}
+#list button{font-size:14px;padding:6px 7px;text-align:left}#list small{display:block;color:#6d786e}#list button[aria-pressed=true] small{color:#c4eae0}
+footer{font-size:13px;color:var(--sub);border-top:1px solid var(--line);padding-top:14px;margin-top:22px}
+@media(max-width:800px){header{gap:7px 13px;padding:12px 4%}header b{font-size:20px}main{margin:13px auto;width:94%}h1{font-size:26px}.layout{display:flex;flex-direction:column}.layout>div,.layout>aside{width:100%}
+#plan{height:clamp(263px,63vw,430px)}#map .bar{padding:9px 11px}.legend{gap:11px;font-size:12px}button,select{font-size:14px;padding:6px 9px}
+aside{padding:14px}aside img{max-width:340px}#list{grid-template-columns:repeat(auto-fit,minmax(88px,1fr))}.id{margin:0}.actions{gap:5px}.actions a{padding:7px}header span{display:none}#map .foot{padding:9px 12px}select{flex:1}nav{gap:6px}}
+@media(prefers-reduced-motion:no-preference){a,button,.shape{transition:background-color .15s,color .15s,fill .15s}}
+</style></head>
+<body>
+<header><b>麦庐园　<span class="code">V12　/　平面复核</span></b><a href="../../三维浏览.html">全校三维</a><a href="../../12_宿舍逐栋核对.html">照片对照</a><a href="现场与模型.md">核对记录</a></header>
+<main>
+<h1>住区平面对照</h1>
+<p class="info">点选楼栋，比较模型主体和地图轮廓。坐标上北下南，单位为米。地图与校方物业清单的统计口径不同。</p>
+<div class="line"><nav id="groups" aria-label="分组"></nav><div class="row"><button id="prev" aria-label="上一栋">←</button><select id="choice" aria-label="选择楼栋"></select><button id="next" aria-label="下一栋">→</button></div></div>
+<div class="layout">
+<div>
+<section class="card" id="map">
+ <div class="line bar"><div class="row legend"><span><i class="box"></i>模型</span><span><i class="box old"></i>OSM 地图</span><span>● 主楼中心</span></div>
+ <div class="row" id="modes"><button data-m="both" aria-pressed="true">叠合</button><button data-m="now" aria-pressed="false">模型</button><button data-m="before" aria-pressed="false">地图</button><button id="zoom" aria-pressed="false">近看</button></div></div>
+ <svg id="plan" data-mode="both" aria-label="以米为单位的楼宇包络叠图"></svg>
+ <p class="foot" id="caption"></p>
+</section><div id="list" aria-label="本组逐栋数据"></div>
+</div>
+<aside class="card" aria-live="polite">
+ <div class="id" id="code"></div><h2 id="title"></h2>
+ <a id="imageLink"><img id="thumb" alt=""></a>
+ <div class="facts"><div><span>主楼长 × 宽 / 米</span><b id="size"></b></div><div><span>主楼层数</span><b id="floors"></b></div><div><span>平面交并比</span><b id="iou"></b></div><div><span>主楼中心距地图形心 / 米</span><b id="gap"></b></div></div>
+ <p id="obs"></p><p class="limits" id="est"></p>
+ <div class="actions"><a id="go" class="main">三维近看 ↗</a><a id="pic">同位比较 ↗</a><a id="source" target="_blank" rel="noopener">地图 ↗</a></div>
+</aside>
+</div>
+<footer>
+ <p>轮廓取本版主体与连廊的平面并集，静庐 A 反映北侧退进。模型包含主楼和附属体，比较不含雨篷、局部构件或屋面出挑。交并比为轮廓相交面积除以合并面积，受地图年代、分栋和连廊边界影响，不能用来判断建成精度。新宿舍没有可配对的底图轮廓，东西顺序暂定。</p>
+ <div class="line"><div>地理数据 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · ODbL 1.0</div><div class="row"><a href="平面叠合.csv">平面数据</a>　<a href="投影面积抽查.csv">分层面积</a>　<a href="../../00_资料/v12/逐图索引.csv">照片索引</a></div></div>
+</footer>
+</main>
+<script id="data" type="application/json">@DWELLINGS@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),rows=JSON.parse($('data').textContent),idx=Object.fromEntries(rows.map((v,i)=>[v.k,i]));
+const areas=[...new Set(rows.map(x=>x.g))],map=$('plan');
+let active,closeView=false,shown=[];
+const go=k=>{if(location.hash==='#'+k)update();else location.hash=k};
+const button=(parent,label,f)=>{const b=document.createElement('button');b.textContent=label;b.onclick=f;parent.appendChild(b);return b};
+for(const name of areas){
+ const b=button($('groups'),name.replace('南区 · ','').replace('北区 · 新宿舍','北区新宿舍'),()=>go(rows.find(x=>x.g===name).k));b.dataset.zone=name;
+}
+for(const x of rows){const option=document.createElement('option');option.value=x.k;option.textContent=x.k+'　'+x.n;$('choice').append(option)}
+$('choice').onchange=e=>go(e.target.value);
+const change=n=>go(rows[(idx[active.k]+rows.length+n)%rows.length].k);
+$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);
+for(const b of $('modes').querySelectorAll('[data-m]'))b.onclick=()=>{
+ for(const item of $('modes').querySelectorAll('[data-m]'))item.setAttribute('aria-pressed',String(item===b));map.dataset.mode=b.dataset.m;draw()
+};
+$('zoom').onclick=()=>{closeView=!closeView;$('zoom').setAttribute('aria-pressed',String(closeView));draw()};
+function draw(){
+ const W=map.clientWidth,H=map.clientHeight;if(!active||W<1||H<1)return;
+ const sample=closeView?[active]:shown;
+ const all=sample.flatMap(x=>x.now.flat().concat(x.then));
+ const range=j=>[Math.min(...all.map(p=>p[j])),Math.max(...all.map(p=>p[j]))];
+ let [xmin,xmax]=range(0),[ymin,ymax]=range(1);
+ const narrow=W<590,border=narrow?30:49;
+ const scale=Math.min((W-2*border)/Math.max(1,xmax-xmin),(H-2*border-17)/Math.max(1,ymax-ymin));
+ const X=x=>(x-(xmin+xmax)/2)*scale+W/2,Y=y=>((ymin+ymax)/2-y)*scale+H/2-3;
+ const pt=([x,y])=>X(x).toFixed(2)+','+Y(y).toFixed(2);
+ const step=[2,5,10,20,25,50,100,200].find(x=>x*scale>=(narrow?35:58))||200;
+ const out=[];
+ const line=(x1,y1,x2,y2,c='#e4e8e1',s=1)=>out.push('<line x1="'+x1+'" x2="'+x2+'" y1="'+y1+'" y2="'+y2+'" stroke="'+c+'" stroke-width="'+s+'"/>');
+ const label=(x,y,value,size=12,cls='',anchor='middle')=>out.push('<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'" font-size="'+size+'">'+value+'</text>');
+ for(let a=Math.ceil((xmin+xmax-W/scale)/2/step)*step;X(a)<W;a+=step){
+   line(X(a),0,X(a),H);if(X(a)>23&&X(a)<W-45)label(X(a),14,a,10,'mute')
+ }
+ for(let b=Math.ceil((ymin+ymax-H/scale)/2/step)*step;Y(b)>0;b+=step){
+   line(0,Y(b),W,Y(b));if(Y(b)>26&&Y(b)<H-26)label(4,Y(b)-3,b,10,'mute','start')
+ }
+ for(const x of sample.toSorted((a,b)=>(a===active)-(b===active))){
+  const focus=x===active;
+  out.push('<a href="#'+x.k+'" data-key="'+x.k+'" aria-label="'+x.n+'" class="'+(focus?'focus':'')+(x.then.length?'':' absent')+'"><title>'+x.n+'</title>');
+  const width=x.w*scale,hitHeight=Math.max(16,x.d*scale);
+  out.push('<rect x="'+(X(x.p[0])-width/2)+'" y="'+(Y(x.p[1])-hitHeight/2)+'" width="'+width+'" height="'+hitHeight+'" class="touch"/>');
+  for(const shape of x.now)out.push('<polygon points="'+shape.map(pt).join(' ')+'" class="shape"/>');
+  if(x.then.length)out.push('<polygon points="'+x.then.map(pt).join(' ')+'" class="before"/>');
+  const [px,py]=[X(x.p[0]),Y(x.p[1])];
+  if(focus&&x.c&&map.dataset.mode==='both'){
+    line(px,py,X(x.c[0]),Y(x.c[1]),'#a6471d',1.9);
+    out.push('<circle cx="'+X(x.c[0])+'" cy="'+Y(x.c[1])+'" r="3.8" fill="#fff" stroke="#a6471d" stroke-width="2"/>')
+  }
+  if(map.dataset.mode!=='before')out.push('<circle cx="'+px+'" cy="'+py+'" r="'+(focus?4:2.5)+'" fill="#075347"/>');
+  const name=(narrow||width<75)?x.n.replace('北区 ','').replace('教工 ','').replace(' 栋','栋'):x.n;
+  label(px,py-Math.min(11,Math.max(6,hitHeight*.21)),name,narrow?11:14,'name');
+  out.push('</a>')
+ }
+ label(W-21,19,'北',12,'name');
+ out.push('<path d="M'+(W-21)+' 24l-7 22 7-5 7 5z" fill="#175d50"/>');
+ const to=21+scale*step;line(21,H-19,to,H-19,'#184d42',2);
+ for(const u of [21,to])line(u,H-24,u,H-15,'#184d42',2);
+ label((21+to)/2,H-5,step+' m',11,'name');
+ map.innerHTML=out.join('');
+ $('caption').textContent=active.note+(active.c?'　● 主楼中心　○ 地图形心　东向 '+active.dx.toFixed(2)+' m，北向 '+active.dy.toFixed(2)+' m。':'')+(map.dataset.mode==='before'&&!active.then.length?'　此组地图轮廓空缺，可切到模型。':'');
+}
+function update(){
+ const k=location.hash.slice(1);active=rows[Object.hasOwn(idx,k)?idx[k]:0];shown=rows.filter(x=>x.g===active.g);
+ $('choice').value=active.k;
+ for(const b of $('groups').children)b.setAttribute('aria-pressed',String(b.dataset.zone===active.g));
+ $('list').replaceChildren();
+ for(const x of shown){
+   const b=button($('list'),x.n,()=>go(x.k));b.setAttribute('aria-pressed',String(x===active));
+   const small=document.createElement('small');small.textContent=x.hit==null?'底图缺项':x.hit.toFixed(1)+'% 交并比';b.append(small)
+ }
+ const v=active;
+ $('code').textContent=v.id+'　/　'+v.g+'　/　'+v.k;$('title').textContent=v.n;
+ $('size').textContent=v.w+' × '+v.d;$('floors').textContent=v.h+' 层'+(v.id.startsWith('S7.')?'（估）':'');
+ $('iou').textContent=v.hit==null?'无配对':v.hit.toFixed(1)+'%';
+ $('gap').textContent=v.c?Math.hypot(v.dx,v.dy).toFixed(2):'无配对';
+ $('obs').textContent=v.ev;$('est').textContent=v.est;
+ $('go').href='../../三维浏览.html#'+v.k;$('pic').href=$('imageLink').href='../../12_宿舍逐栋核对.html#'+v.k;
+ $('thumb').src='../../04_预览/v12/缩略/'+v.k+'.jpg';$('thumb').alt=v.n+' 渲染预览';
+ $('source').hidden=!v.osm;if(v.osm)$('source').href='https://www.openstreetmap.org/way/'+v.osm;
+ draw()
+}
+window.addEventListener('hashchange',update);new ResizeObserver(draw).observe(map);
+window.addEventListener('keydown',e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')change(1);if(e.key==='ArrowLeft')change(-1)});
+update()
+</script>
+</body>
+</html>

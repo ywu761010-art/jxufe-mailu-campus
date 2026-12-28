@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v11'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v12'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -127,7 +127,7 @@ gl.clearColor(0,0,0,0);gl.clearDepth(1);
 const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true,bronze:false,animal:false};
 let current='all',name='',zoom=1,yaw=-66,elev=52,at=[6,193,12],h0=1080,aspect=1,W=1,H=1,scale=1,queued=false,timer=0,quick=false,wasFast=false;
 function drawScene(axes,center,w,h,meter,fast,pass){
- const bit=opt.early?2:1;let visible=0,tri=0;
+ const bit=compareLayer()||(opt.early?2:1);let visible=0,tri=0;
  const lvls=src.levels,halfW=w*.5,halfH=h*.5;
  // 近景以各自座心隔离邻像，旋转时保留完整轮廓。退出近景立即恢复整组。
  const fig=activeFigure||(current==='Z09'?src.signs[5]:stops.get(current)?.group===zAnimals?src.signs[Number(current.slice(1))-11]:null);
@@ -135,7 +135,8 @@ function drawScene(axes,center,w,h,meter,fast,pass){
  for(const group of batches){
   let n=0,sc=Infinity,trees=false;
   for(const [m,pos,radius,size,mask,flag,k]of group.instances){
-   if(!(bit&mask)||(!opt.leaves&&flag)||(opt.hill&&flag>=3))continue;
+   if(!(bit&mask)||(!opt.leaves&&flag&&bit<=2)||(opt.hill&&flag>=3))continue;
+   if(concealed.has(k))continue;
    if(solo&&k==='S7.P'&&radius<2.45&&Math.hypot(pos[0]-fig[2],pos[1]-fig[3])>1.39)continue;
    const delta=sub(pos,center);
    if(Math.abs(dot(delta,axes[0]))>halfW+radius||Math.abs(dot(delta,axes[1]))>halfH+radius)continue;
@@ -177,7 +178,11 @@ function preset(group,k,owner,title,pos,y,e,span,tall,cut,frame,note){
  if(!optGroup){optGroup=el('optgroup',album);optGroup.label=group}
  const a=el('option',optGroup,'',title);a.value=k
 }
-const exhibit=id=>/^L\d\d$/.test(id)?'10_教学楼核对.html#'+id:/^Z\d\d$/.test(id)?'11_生肖与钟楼.html#'+id:null;
+const exhibit=id=>/^L\d\d$/.test(id)?'10_教学楼核对.html#'+id:/^Z\d\d$/.test(id)?'11_生肖与钟楼.html#'+id:/^V\d\d$/.test(id)?'12_宿舍逐栋核对.html#'+id:null;
+const dwellings=window.MAILU_HOUSING;
+if(dwellings?.length!==52)throw Error('缺少公寓视角数据，请检查 07_三维 目录。');
+const homes=new Set(dwellings.map(r=>r[1]));
+for(const row of dwellings)preset(...row);
 const zTower='新民广场 · 钟楼与围沿',zArc='十二生肖 · 半圆与盘蛇',zAnimals='十二生肖 · 逐尊检查';
 preset(zTower,'Z01','S7.01','钟楼 · 东望西正面',[-16,298.5,10.77],90,3.2,26.1,14.5,10,'Z01','以 P21_10 正面复看蓝钟、双圆端框、拱窗与叠檐。钟塔估高约 11 米，后方商街以更新照片为主。');
 preset(zTower,'Z02','S7.01','钟楼 · 表盘与拱窗',[-16,298.5,13.44],87,10.3,8.13,8.05,5.2,'Z02','按 TA28_10 区分柱头、双刻度、分针和檐边细栏。照片的装饰性白圈不在模型中。');
@@ -252,9 +257,25 @@ for(const r of src.shops){
  subviews[k]=p.owner;signsAt.set(k,r);
  stops.set(k,{...p,k,title:r.title||'未识别牌面',pos:r.xy,y:r.angle,e:0,span:wide,tall:Math.max(r.h*1.9,5.98),cut:3.46,note:r.note,frame:r.angle===90?'S06':r.angle===-90?'S07':p.frame})
 }
-const jumpLabel=st=>st.group===zTower?'钟楼与西段':st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
+const jumpLabel=st=>homes.has(st.k)?'整栋':st.group===zTower?'钟楼与西段':st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
 let activeFigure=null;
+// 仅在住区正交书签的原始朝向整栋暂隐前排，避免截出邻楼的内部截面。
+const inRange=(s)=>!!s&&s.cut&&zoom>.34&&Math.cos((s.y-yaw)*rad)>.972&&Math.abs(s.e-elev)<12;
+const concealed=new Set();
+function filterForeground(axes){
+ concealed.clear();
+ const s=stops.get(current);
+ if(!homes.has(current)||!inRange(s))return;
+ for(const [k,v]of Object.entries(features)){
+  if(k===s.owner||!v.bounds||!['建筑','校门'].includes(v.kind))continue;
+  const p=v.bounds[0].map((x,i)=>(x+v.bounds[1][i])*.5);
+  const front=dot(sub(p,at),axes[2]);
+  const a=Number(current.slice(1));
+  if(front>s.cut*.862||((a<=27||a===51||a===52)&&front>11.95))concealed.add(k);
+ }
+}
 const cutFor=k=>{
+ if(homes.has(k)&&!['V31','V32','V38','V40','V41','V47','V51','V52'].includes(k))return 0;
  if(activeFigure&&zoom>.42&&Math.hypot(at[0]-activeFigure[2],at[1]-activeFigure[3])<3)return 2.45;
  const s=stops.get(k);return s&&s.cut&&zoom>.34&&Math.cos((s.y-yaw)*rad)>.972&&Math.abs(s.e-elev)<12?s.cut:0};
 function fieldMeta(node,k){
@@ -272,6 +293,20 @@ function fieldMeta(node,k){
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
  else for(const [id,alt] of stops){
   if(id!==k&&!signsAt.has(id)&&alt.owner===key&&alt.group===a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id))
+ }
+ if(homes.has(k)){
+  for(const [id,alt] of stops){
+   if(id!==k&&homes.has(id)&&alt.owner===key&&alt.group!==a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id));
+  }
+  if(['V34','V36','V37'].includes(k)){
+   const cta={'V34':['含林木的 2 号楼','V14'],'V36':['看四栋与林木','V43'],'V37':['看现状与林木','V46']}[k];
+   action(l,cta[0],()=>goto(cta[1]));
+  }
+  const n=Number(k.slice(1)),field=j=>'V'+String(j).padStart(2,'0');
+  if(n<=27){
+   action(l,'← 上一栋',()=>goto(field(n===1?27:n-1)));
+   action(l,'下一栋 →',()=>goto(field(n===27?1:n+1)));
+  }
  }
  if(a.group===zAnimals||a.group===zArc||a.group===zTower){
   if(k!=='Z09')action(l,'看盘蛇',()=>goto('Z09'));
@@ -398,6 +433,8 @@ function labels(axes,width,height){
  }
  if(!opt.tags||(stops.has(current)&&width<128)){pins.replaceChildren(...children);return}
  for(const k of list){
+  if(concealed.has(k))continue;
+  if(compareLayer()===8&&['N4.05','N4.06','N4.09','N4.10'].includes(k))continue;
   const a=features[k];if(!a)continue;
   if(isStair(current)&&k==='S7.01')continue;
   if(isEast(current)&&['S7.01','S7.02','S7.P','S6.04'].includes(k))continue;
@@ -422,6 +459,7 @@ const sizeRatios=[1,2,5,10,20,50,100,200,500];
 function render(fast){
  const axes=basis(yaw,elev),h=h0/zoom,w=h*aspect,ppm=w/cv.width;
  if(W<1||H<1)return;
+ filterForeground(axes);
  const shadeWidth=Math.min(1910,Math.max(95,Math.hypot(w,h)+65));
  const sunVP=ortho(at,lightAxes,shadeWidth,shadeWidth);
  if(!fast&&opt.shadows){
@@ -437,7 +475,7 @@ function render(fast){
  gl.useProgram(view.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lut);gl.uniform1i(view.u.card,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shade.z);gl.uniform1i(view.u.shadowMap,1);
  gl.uniformMatrix4fv(view.u.vp,false,ortho(at,axes,w,h,cutFor(current)));
- const note=$('.cutstate');if(note){const text=cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
+ const note=$('.cutstate');if(note){const text=homes.has(current)?(inRange(stops.get(current))?(cutFor(current)?'近景已裁切前景并暂隐前排建筑，转动可恢复。':'正交核对暂隐前排遮挡建筑，转动可恢复。'):'当前显示周围建筑，复位可再看原角度。'):cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
  gl.uniform3fv(view.u.sun,lightAxes[2]);gl.uniform3fv(view.u.eye,axes[2]);
  gl.uniform1i(view.u.shadow,Number(!fast&&opt.shadows));gl.uniform1i(view.u.white,Number(opt.white));
  gl.uniform1f(view.u.texel,1/lightSize);gl.uniform1f(view.u.bias,.52*shadeWidth/(lightSize*3700));
@@ -447,7 +485,8 @@ function render(fast){
  $('#scale b').textContent=length+' m';$('#scale i').style.width=(length*H/h)+'px';
  $('#readout').textContent='X '+Math.round(at[0])+'　Y '+Math.round(at[1])+'　'+Math.round(elev)+'°';
  $('#runtime').textContent=(tri/1e4).toFixed(1)+' 万面';
- $('#qualityText').textContent=fast?'旋转与平移中':(opt.early?'02 · 横臂灯':'01 · 装饰灯');
+ $('#qualityText').textContent=fast?'旋转与平移中':compareLayer()===8?'04 · 旧照核对':compareLayer()===4?'03 · 建筑核对':opt.early?'02 · 横臂灯':'01 · 装饰灯';
+ cv.dataset.layer=String(compareLayer()||(opt.early?2:1));
  labels(axes,w,h);
  if(!wasFast&&!fast&&gl.getError()!==gl.NO_ERROR)throw Error('图形设备无法显示模型，请尝试图册或 Blender。');
  wasFast=fast;
@@ -584,9 +623,21 @@ function explain(key){
  $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true
 }
+// 第三、四层直接使用 Blender 已验证的可见组合，退出后保留原先的显示选择。
+function compareLayer(){return current==='V37'?8:current==='V36'||current==='V34'?4:0}
+function switchBook(k){
+ const view=compareLayer();
+ for(const id of ['leaves','hill','early']){
+  const input=$('#'+id);input.disabled=!!view||(id==='hill'&&!opt.leaves);
+  input.checked=view?false:opt[id];
+ }
+ const take=stops.get(k);
+ const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
+ $('#pairedBook').href=paired||(k==='S7.P'||k==='S7.01'?'11_生肖与钟楼.html':k==='S2.01'||k==='S3.01'||k==='N1.01'||k==='N1.02'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
+}
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
- activeFigure=null;current=k;if(move)camera(k);explain(k);
+ activeFigure=null;current=k;switchBook(k);if(move)camera(k);explain(k);
  if(location.hash.slice(1)!==k)location.hash=k;
  request()
 }

@@ -13,7 +13,7 @@ def table(p):return list(csv.DictReader(p.open('r',encoding='utf-8-sig',newline=
 def emit(p,rows):
     with p.open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]));w.writeheader();w.writerows(rows)
-pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼')}
+pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼'),12:('宿舍逐栋核对','学生宿舍与教工公寓')}
 def run(stage,path1=None,path2=None):
     tag=f'v{stage:02}';prev=f'v{stage-1:02}';book,title=pages[stage]
     loc=root/'05_核对'/tag;directory=root/'04_预览'/tag
@@ -71,6 +71,8 @@ def run(stage,path1=None,path2=None):
     past=''.join(f'<a href="{i}_{pages[i][0]}.html">第 {i} 版 · {pages[i][1]}</a>'for i in pages if i<stage)
     bookdata=json.dumps(dict(rows=data,sources=src,tag=tag,prev=prev),ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     contents=text(base/'图册模板.html')
+    if stage==12:
+        contents=contents.replace('<div class="actions">','<div class="actions"><a href="05_核对/v12/宿舍平面对照.html">楼栋平面</a>')
     for key,value in {'TAG':tag,'TITLE':title,'BLEND':check['path'],'PAST':past,'DATA':bookdata}.items():
         contents=contents.replace('@'+key+'@',value)
     assert not re.search(r'@[A-Z]+@',contents)

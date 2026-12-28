@@ -209,6 +209,9 @@ def build():
     if STAGE>=6:
         from detail6 import layers6,fill6
         fill6(sc);layers6(sc)
+        if STAGE>=12:
+            import grove12
+            grove12.layer(sc)
         readme.write(sc['视图层']+'\nJ04 需使用 02 P21 视图层。切换视图层可直接在视口对读，出图时仅勾选对应层。\n')
         readme.write('J01 从图文楼中庭向上看采光顶，J02 观察环廊，J03 核对屋面。只做照片可见局部，层高、柱径和进深估算。\n')
     if STAGE>=7:
