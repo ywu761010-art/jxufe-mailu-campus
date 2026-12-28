@@ -55,17 +55,18 @@ def mat(k):
         b.inputs['Emission Color'].default_value=col;b.inputs['Emission Strength'].default_value=.61
     if k=='led':
         b.inputs['Emission Color'].default_value=col;b.inputs['Emission Strength'].default_value=.5
-    if (k=='sand' and STAGE>=5) or k.startswith('叶') or k in ['turf','grass','lawn','meadow','parkland','pitch','pitch2','pitch3','asphalt','concrete','roof','granite','water','pool','bark','stone','dirt','running','hedge','leaf','bush','copper','wine','earth','marble','pave','wall','tile','brick','walk','terracotta','clayred','ivory']:
+    sport=STAGE>=20 and k in ('field20','fieldEdge20','track20','westGrass20','grassedge20','slope20','westStone20','westSeat20','westTop20','gymstone20','ramp20','ramp2_20','rearBrick20')
+    if sport or (k=='sand' and STAGE>=5) or k.startswith('叶') or k in ['turf','grass','lawn','meadow','parkland','pitch','pitch2','pitch3','asphalt','concrete','roof','granite','water','pool','bark','stone','dirt','running','hedge','leaf','bush','copper','wine','earth','marble','pave','wall','tile','brick','walk','terracotta','clayred','ivory']:
         tc=n.new('ShaderNodeTexCoord');tc.location=(-930,50)
         no=n.new('ShaderNodeTexNoise');no.location=(-745,50)
         L(tc.outputs['Object'],no.inputs['Vector'])
         veg=k.startswith('叶') or k in ['turf','grass','lawn','meadow','parkland','bush','leaf','hedge','wine']
         wash=k in ['water','pool']
-        no.inputs['Scale'].default_value=1.75 if wash else 4.85 if k.startswith('叶') or k in ['hedge','bush','wine','leaf','copper'] else .37 if veg else 2.6
+        no.inputs['Scale'].default_value=2.669 if sport else 1.75 if wash else 4.85 if k.startswith('叶') or k in ['hedge','bush','wine','leaf','copper'] else .37 if veg else 2.6
         no.inputs['Detail'].default_value=4.3;no.inputs['Roughness'].default_value=.72
         ramp=n.new('ShaderNodeValToRGB');ramp.location=(-450,200)
         r=ramp.color_ramp
-        s=.41 if k=='sand' else .74 if k.startswith('叶') else .39 if veg else .23 if k in ['asphalt','roof','running','water','earth'] else .10 if k!='ivory' else .048
+        s=.33 if sport else .41 if k=='sand' else .74 if k.startswith('叶') else .39 if veg else .23 if k in ['asphalt','roof','running','water','earth'] else .10 if k!='ivory' else .048
         r.elements[0].color=tuple(v*(1-s) for v in col[:3])+(1,)
         r.elements[1].color=tuple(v*(1+s) for v in col[:3])+(1,)
         r.elements[0].position=.25;r.elements[1].position=.75

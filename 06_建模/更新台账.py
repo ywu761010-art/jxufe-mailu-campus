@@ -69,9 +69,12 @@ def run(stage):
         if stage==16:
             import garden16
             garden16.ledger(ways)
-        if stage==19:
+        if stage>=19:
             import way19
             way19.ledger(ways)
+        if stage>=20:
+            import way20
+            way20.ledger(ways)
         emit(out/'07_道路清单.csv',ways)
     plants=read(f'06_建模/数据/树点_{tag}.csv')
     trees=Counter(i['分区'] for i in plants)

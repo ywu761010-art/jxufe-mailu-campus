@@ -106,7 +106,9 @@ def goal(t,fr):
     for i in range(9):fr.box(t,0,1.54,i*.214,7.29,.018,.017,'line')
 def soccer(g,t,x,y,w,d,z):
     f=Frame(x,y,z)
-    for j in range(14):f.box(g,0,-d/2+(j+.5)*d/14,0,w,d/14+.004,.046,'pitch' if j%2 else 'pitch2')
+    if STAGE>=20 and y>100:f.box(g,0,0,0,w,d,.046,'field20')
+    else:
+        for j in range(14):f.box(g,0,-d/2+(j+.5)*d/14,0,w,d/14+.004,.046,'pitch' if j%2 else 'pitch2')
     if STAGE>=9:
         line_rect(t,f,0,0,w,d,.0469,s=.114,h=.0022)
         f.box(t,0,0,.047,w,.106,.0023,'line')
@@ -137,12 +139,12 @@ def soccer(g,t,x,y,w,d,z):
 def track_marks9(g,t,x,y,z):
     # S4.T 直段面 +0.1768，弯道面 +0.176。薄漆线与底面相差不超过毫米级。
     # 与 v08 共用 8 道参考尺寸。标位按常见形式估排，非这块场地的放样数据。
-    g.box(x-42.29,y-3,z+.135,11.48,129,.0418,'running')
+    g.box(x-(41.697 if STAGE>=20 else 42.29),y-3,z+.135,10.283 if STAGE>=20 else 11.48,155.274 if STAGE>=20 else 129,.0418,'running')
     straight=84.39
     for i in range(9):
         r=36.5+i*1.22
         # 向西侧延长段采用一条连续直线，取消原来两层重复的道线。
-        t.box(x-r,y-3,z+.1772,.053,129,.0022,'line')
+        t.box(x-r,y-3,z+.1772,.053,121.282 if STAGE>=20 else 129,.0022,'line')
         t.box(x+r,y,z+.1764,.053,straight,.0022,'line')
         for k in (-1,1):
             # 内圈绿地略高。仅把边界设为低沿，其他分道线全部贴地。
@@ -165,6 +167,10 @@ def track_marks9(g,t,x,y,z):
     for p0 in (y-55,y-42.195,y+42.195):
         t.box(x-41.38,p0,z+.1777,9.813,.059,.0024,'white')
     t.box(x+41.38,y-42.195,z+.1777,9.81,.067,.0022,'white')
+    if STAGE>=20:
+        import track20
+        track20.arcs(g,t,x,y,z)
+        return
     for k in (-1,1):
         g.arcb(x,y+k*42.195,4,35.88,15 if k>0 else 195,165 if k>0 else 345,z+.187,.008,'running',97)
     # 看台基部到跑道之间连续铺装。铺装及分段排水槽样式为估建。
@@ -176,13 +182,13 @@ def track_marks9(g,t,x,y,z):
             t.box(174.736,v,z+.201,.175,.701,.014,'silver')
             for j in range(5):t.box(174.736,v+(j-2)*.13,z+.215,.132,.02,.004,'slate')
 def athletics():
-    if STAGE>=9:palette['running']='b74142'
+    if STAGE>=9:palette['running']='733130' if STAGE>=20 else 'b74142'
     c=group('S4','04 田径与足球')
     x,y=track;z=height(x,y)
     g=Mesh();t=Mesh();h=Mesh();p=Mesh()
     g.box(x+2,y,z-.15,101,181,.24,'pitch3')
-    g.prism(capsule(x,y,47.85,84.39,72),z+.04,.136,'running')
-    g.prism(capsule(x,y,36.48 if STAGE>=9 else 36.5,84.39,144 if STAGE>=9 else 72),z+.16,.029 if STAGE>=9 else .075,'pitch3')
+    g.prism(capsule(x,y,46.84 if STAGE>=20 else 47.85,84.39,72),z+.04,.136,'running')
+    g.prism(capsule(x,y,36.48 if STAGE>=9 else 36.5,84.39,144 if STAGE>=9 else 72),z+.16,.029 if STAGE>=9 else .075,'fieldEdge20' if STAGE>=20 else 'pitch3')
     if STAGE>=9:
         track_marks9(g,t,x,y,z)
     else:
@@ -203,15 +209,16 @@ def athletics():
         g.arcb(x,y+42.195,4,35.88,15,165,z+.221,.017,'running',65)
         g.arcb(x,y-42.195,4,35.88,195,345,z+.222,.017,'running',65)
     soccer(p,t,x,y,66,104,z+(.161 if STAGE>=9 else .266))
-    for s in [-1,1]:
+    for s in ([] if STAGE>=20 else [-1,1]):
         for j in range(4):
             # W81_07、N93_01、P21_23 在台口至跑道的近侧带没有这两根估放场灯。
             if STAGE>=9 and s<0 and j in (1,2):continue
             light(h,x+s*49.6,y-80.5+j*53.3,z+.15,13.6,'road')
     for j,(fr,L) in enumerate(front(x+2,y,101,181,0,z+.14)):
-        if j!=3:fence(h,fr,L,2.67,4.8,'wiregreen',False)
+        if STAGE<20 and j!=3:fence(h,fr,L,2.67,4.8,'wiregreen',False)
     g.finish('田径 │ 直道与双半圆',c,prop={'半径':36.5,'直段':84.39,'分道':'8 条推定','第1道理论长度_m':2*84.39+2*pi*36.8})
-    t.finish('田径 │ 八道分道线及内场标线',c);p.finish('田径 │ 内场草坪',c);h.finish('田径 │ 围挡与高灯',c)
+    t.finish('田径 │ 八道分道线及内场标线',c);p.finish('田径 │ 内场草坪',c)
+    if STAGE<20:h.finish('田径 │ 围挡与高灯',c)
     x,y,w,d=field
     g=Mesh();t=Mesh();h=Mesh()
     g.box(x,y,z+.005,w+10,d+3,.131,'pitch3')

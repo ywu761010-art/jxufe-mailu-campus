@@ -58,7 +58,10 @@ def body(u,f,g,t,r,w,d,L,offset,h,s):
     f.box(g,s*(w+d)/2,(L+offset)/2,0,d,L-offset,h-1.24,'dhall14','roof')
     typical(g,t,f.sub(-w*s/2,L/2,0,-90*s),L,h,14)
     typical(g,t,f.sub(s*(w/2+d),(L+offset)/2,0,90*s),L-offset,h-1.16,13)
-    typical(g,t,f.sub(s*d/2,L,0,180),w+d,h,11)
+    if not first and STAGE>=20:
+        import backhall20
+        backhall20.build(u,f.sub(0,L,0,180))
+    else:typical(g,t,f.sub(s*d/2,L,0,180),w+d,h,11)
     f.box(g,s*w/2,(offset+1.18)*.5,.11,.311,offset-1.17,h-1,'dhall14')
     for xx,begin,ww,ht in [(0,1.,w,h),(s*(w+d)/2,offset,d,h-1.16)]:
         ff=f.sub(xx,(L+begin)*.5)
@@ -67,6 +70,9 @@ def body(u,f,g,t,r,w,d,L,offset,h,s):
             ff.box(r,0,(L-begin)*(i/9-.5),ht-.134,ww-.426,.074,.057,'djoin14')
         for i in range(4):
             ff.box(r,(i-1.5)*ww/4,0,ht-.135,.094,L-begin-.45,.079,'djoin14')
+        if STAGE>=20 and not first:
+            hvac(r,ff.sub(0,-14.347),ww,L-begin-29.84,ht-.112,2)
+            continue
         hvac(r,ff,ww,L-begin,ht-.112,3)
         ff.box(r,ww*.169,L*.204,ht-.142,4.247,4.08,1.737,'dhall14')
         ff.box(r,ww*.169,L*.204,ht+1.59,4.377,4.291,.255,'djoin14')

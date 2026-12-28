@@ -17,7 +17,13 @@ def main(stage,folder,*ids):
         out=base/f'{k}.jpg'
         with Image.open(png)as i:
             assert i.format=='PNG'
-            i.convert('RGB').save(out,quality=94,subsampling=0,optimize=True)
+            rgb=i.convert('RGB')
+            rgb.save(out,quality=94,subsampling=0,optimize=True)
+            if int(stage)>=20:
+                small=base/'缩略'
+                small.mkdir(exist_ok=True)
+                rgb.thumbnail((408,268),Image.Resampling.LANCZOS)
+                rgb.save(small/out.name,quality=87,optimize=True)
         with Image.open(out)as i:
             i.load();w,h=i.size
             assert abs(w/h-meta['宽']/meta['高'])<.009 and min(w,h)>380

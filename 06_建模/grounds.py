@@ -63,6 +63,10 @@ def margins():
 def passages():
     g0=defaultdict(Mesh);beds=defaultdict(Mesh);extras=defaultdict(Mesh)
     def way(zone,poly,w,clr='walk',z=.099):
+        if STAGE>=20 and zone=='S4' and (poly[0][0] in (90,145,153) or poly[0]==(162,210)):
+            # 旧东侧横路会穿过体育馆墙或压在坡地上。保留旧取样位置，门路由现场层补。
+            avoidway(poly,w+.92)
+            return
         g0[zone].stripe(spans(poly,1.76),w,z,clr,.193,True)
         avoidway(poly,w+.92)
     def pad(zone,x,y,w,d,a=0,m='walk',z=.105,margin=.35):
@@ -123,7 +127,8 @@ def passages():
     pad('S4',-124,13.8,54,13,0,'pave')
     if STAGE<18:pad('S4',-125,97,54,7.6)
     else:avoid(rect(-125,97,54,7.6),.35)
-    pad('S4',119,14,57,34)
+    if STAGE<20:pad('S4',119,14,57,34)
+    else:avoid(rect(119,14,57,34),.35)
     pad('S4',-124,59,24,38,0,'stone2')
     pad('S4',-104,-81,23,20)
     pad('S4',-184,8,35,21)
@@ -143,7 +148,7 @@ def passages():
             plant('S6',x-4,y,R.uniform(7.2,8.1))
             plant('S6',x+4,y+1.25,R.uniform(6.3,8),'红枫' if i==2 else '香樟')
         way('S6',[(0,y),(160,y)],4)
-    way('S6',[(0,261),(76,262),(162,263)],3.8)
+    way('S6',[(0,261),(76,262),(158.154 if STAGE>=20 else 162,263)],3.8)
     for x in [20,149]:way('S6',[(x,124),(x,271)],4.15)
     pad('S5',-184,298,24,46)
     if STAGE<14:mark('S5',(-187,277),(-187,320),17)

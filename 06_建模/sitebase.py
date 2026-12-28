@@ -20,6 +20,7 @@ def surface(g,p,z,m,step=20,side=None):
     if STAGE>=14 and b<340 and t>265:
         import grade14
         xp,yp=grade14.knots(xp,yp,grid,l,b,r,t)
+        if STAGE>=20:xp=grid(l,r,xp+[149.6,156.72,158.145,279.,280.,281.,282.,283.,284.,285.,286.,287.])
     basin=STAGE>=17 and m=='grass' and l<-250 and b<-264 and r>250 and t>300
     if basin:xp=grid(l,r,xp+[-24.55,-20.07,20.07,24.55])
     if basin and STAGE>=19:
@@ -69,6 +70,9 @@ def paths():
         if STAGE>=19 and name in ('西湖路','西湖步道'):
             import way19
             p=way19.path(name,p)
+        if STAGE>=20 and name in ('南区东缘步径','田径场北侧接驳'):
+            import way20
+            p=way20.EAST if name=='南区东缘步径' else way20.NORTH
         g=Mesh();a=spans(p,2.5)
         z={'city':.015,'path':.081,'campus':.126}[k]+(i%10)*.0026
         if STAGE>=9 and name=='南北区过街轴线':

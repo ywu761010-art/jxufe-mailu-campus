@@ -39,6 +39,7 @@ def road():
                     if STAGE>=17 and -170<x<-156 and -151<y<-141:continue
                     if STAGE>=15 and n=='北区南大道' and x>2 and (494<y<505 or 532<y<548 or 452<y<464 or 505<y<511 or 554<y<564):continue
                     if STAGE>=15 and n in ('北区宿舍中路','北宿舍中路','北区东西路') and x<154:continue
+                    if STAGE>=20 and n=='乐群大道' and x<160 and (-80.3<y<-68.8 or -60<y<-48 or 21.58<y<32.82):continue
                     if STAGE>=18 and -127.78<x<-120.18 and 117<y<119:continue
                     if STAGE>=14 and -168<x<-156 and 290<y<306:continue
                     a,b=v.xy(-1.72 if city else -1.213,s*(w/2+.074)),v.xy(1.72 if city else 1.213,s*(w/2+.074))
@@ -53,6 +54,7 @@ def road():
                 if STAGE>=17 and n in ('尚仁路','敬业大道'):continue
                 for v in along(p,8.3 if city else 7.62):
                     if at_split(v.x,v.y,k):continue
+                    if STAGE>=20 and n=='乐群大道' and -88<v.y<313:continue
                     if not city and abs(v.x)<12 and 249<v.y<332:continue
                     g.stripe([v.xy(-1.39,gap),v.xy(1.39,gap)],.12 if city else .096,z+.037,'line' if city else 'yellow',.016,True)
         if city or w>5.9:
@@ -61,6 +63,7 @@ def road():
                 x,y=v.xy(0,s*(w/2+.96))
                 if at_split(x,y,k) or (not city and (abs(x)<26 or n=='北区北大道')):continue
                 if city and (abs(y+382)<30 and abs(x)<93 or abs(y-411)<20 and abs(x)<20):continue
+                if STAGE>=20 and n=='乐群大道' and x<160 and -88<y<265:continue
                 if STAGE>=19 and n=='西湖路' and -203<y<-181:continue
                 if STAGE>=18 and -130<x<-117 and 115<y<119:continue
                 if STAGE>=15 and n=='北区东西路' and x<155:continue
@@ -69,6 +72,7 @@ def road():
                 light(h if city else camp,x,y,height(x,y)+z-.15,9.48 if city else 6.93,'road',v.a+90)
     for x in [-164,162]:
         for y in [-272,-92,122,272,332]:
+            if STAGE>=20 and x==162 and y==272:continue  # F095、F100 端部道路，无依据的旧斑马纹跨到后墙
             if y<330:cross(m,x+(1 if x<0 else -1),y+11,90,8.43,3.45)
             if y>-260:cross(m,x+(1 if x<0 else -1),y-11,90,8.37,3.35)
             cross(m,x+(11 if x<0 else -11),y,0,7.53,3.54)

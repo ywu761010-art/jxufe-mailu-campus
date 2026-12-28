@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v19'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v20'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -126,7 +126,10 @@ gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.dis
 gl.clearColor(0,0,0,0);gl.clearDepth(1);
 const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true,bronze:false,animal:false};
 let current='all',name='',zoom=1,yaw=-66,elev=52,at=[6,193,12],h0=1080,aspect=1,W=1,H=1,scale=1,queued=false,timer=0,quick=false,wasFast=false;
+// 体育馆入口的三个正交近景剖到外梯前，忽略被剖开的近排树冠。转动时恢复完整实景布局。
+const nearGym=()=>/^(W21|W23|W26)$/.test(current)&&inRange(stops.get(current));
 function drawScene(axes,center,w,h,meter,fast,pass){
+ const trim=nearGym();
  const bit=compareLayer()||(opt.early?2:1);let visible=0,tri=0;
  const lvls=src.levels,halfW=w*.5,halfH=h*.5;
  // 近景以各自座心隔离邻像，旋转时保留完整轮廓。退出近景立即恢复整组。
@@ -137,6 +140,7 @@ function drawScene(axes,center,w,h,meter,fast,pass){
   for(const [m,pos,radius,size,mask,flag,k]of group.instances){
    if(!(bit&mask)||(!opt.leaves&&flag&&bit<=2)||(opt.hill&&flag>=3))continue;
    if(concealed.has(k))continue;
+   if(trim&&flag&&pos[0]>148.3&&pos[0]<161.6&&Math.abs(pos[1]-at[1])<19.6)continue;
    if(solo&&k==='S7.P'&&radius<2.45&&Math.hypot(pos[0]-fig[2],pos[1]-fig[3])>1.39)continue;
    const delta=sub(pos,center);
    if(Math.abs(dot(delta,axes[0]))>halfW+radius||Math.abs(dot(delta,axes[1]))>halfH+radius)continue;
@@ -502,7 +506,7 @@ function render(fast){
  gl.useProgram(view.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lut);gl.uniform1i(view.u.card,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shade.z);gl.uniform1i(view.u.shadowMap,1);
  gl.uniformMatrix4fv(view.u.vp,false,ortho(at,axes,w,h,cutFor(current)));
- const note=$('.cutstate');if(note){const text=homes.has(current)?(inRange(stops.get(current))?(cutFor(current)?'近景已裁切前景并暂隐前排建筑，转动可恢复。':'正交核对暂隐前排遮挡建筑，转动可恢复。'):'当前显示周围建筑，复位可再看原角度。'):cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
+ const note=$('.cutstate');if(note){const text=nearGym()?'为看清门和楼梯，正交近景暂隐前排行道树，转动视角可恢复。':homes.has(current)?(inRange(stops.get(current))?(cutFor(current)?'近景已裁切前景并暂隐前排建筑，转动可恢复。':'正交核对暂隐前排遮挡建筑，转动可恢复。'):'当前显示周围建筑，复位可再看原角度。'):cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
  gl.uniform3fv(view.u.sun,lightAxes[2]);gl.uniform3fv(view.u.eye,axes[2]);
  gl.uniform1i(view.u.shadow,Number(!fast&&opt.shadows));gl.uniform1i(view.u.white,Number(opt.white));
  gl.uniform1f(view.u.texel,1/lightSize);gl.uniform1f(view.u.bias,.52*shadeWidth/(lightSize*3700));

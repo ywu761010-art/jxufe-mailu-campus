@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend','03_全校/麦庐园_v18_服务中心图书馆与至善广场.blend','03_全校/麦庐园_v19_荟庐湖侧与西湖.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend','03_全校/麦庐园_v18_服务中心图书馆与至善广场.blend','03_全校/麦庐园_v19_荟庐湖侧与西湖.blend','03_全校/麦庐园_v20_体育馆与田径场西看台.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -72,6 +72,8 @@ def inspect_file(stage):
            vertices=sum(len(m.vertices) for m in bpy.data.meshes),collections=len(bpy.data.collections),groups=len(ids),
            materials=len(bpy.data.materials),cameras=len(cams),camera=maincamera,lights=len([o for o in objs if o.type=='LIGHT']),bounds=bbox,
            externalPaths=[p.replace(str(root),'项目') for p in links],libraries=len(bpy.data.libraries),scripts=[o.name for o in bpy.data.texts if o.use_module],tower=tower,errors=errors)
+    if code>=20:
+        errors['external']=list(links)+[lib.name for lib in bpy.data.libraries]
     if code>=5:
         guides=next(c for c in bpy.context.view_layer.layer_collection.children if c.name.startswith('Z9 '))
         gs=guides.collection

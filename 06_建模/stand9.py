@@ -5,6 +5,11 @@ N93_01、H01_09 与 W81_07、14 交叉确认台面后的高差、浅色背墙、
 """
 from modules import *
 from facade9 import finish,door
+if STAGE>=20:
+    # 新阶段仍沿用既有台下器材示意和两列台阶。入口与外墙由现场层替换。
+    def finish(u,g,title,bev=0):
+        import study10
+        return study10.piece(u,g,'中央平台与前梯',title,bev)
 B=0.206                  # 相对看台地坪，接跑道外沿
 H=3.266                  # 中间平台
 A=8.65                   # 中间台面半长
@@ -12,6 +17,9 @@ L=5.40                   # 台阶沿 Y 方向水平长度
 F=177.41                 # 前缘。跑道最西侧白线约在 X178.74
 N=18
 CS=(-12.15,-4.05,4.05,12.15)
+if STAGE>=20:
+    # 按 F091–094 中台口、两侧楼梯、前后柱与下部砖缝的相对比例重定。
+    H,A,L,F,N=3.193,7.961,4.865,177.342,17
 palette.update({'standFace':'d3d1cb','standLip':'eeefec','standEdge':'aaa9ac','standRiser':'ada59c',
                 'standSeat':'c7bfb3','standBeam':'706d6a','standLow':'717b80','standJoin':'797875'})
 def platform(u,f):
@@ -42,13 +50,13 @@ def platform(u,f):
     finish(u,g,'主席台 · 前伸平台、下廊及挑梁')
     g=Mesh()
     f.box(g,175.66,0,B-.25,3.616,28.73,.25,'concrete','walk')
-    for d in [-1,1]:
+    for d in ([] if STAGE>=20 else [-1,1]):
         f.box(g,175.834,d*16.615,B-.22,3.26,.898,.22,'concrete','walk')
     finish(u,g,'主席台 · 台下前廊铺地')
     # 主席台前沿的低护栏。H01_09 台下没有整面红墙。
     g=Mesh()
     railing(g,f.sub(F-.115,0,0,90),0,0,H+.017,2*A-.097,1.027,'silver',1.466,3,.041)
-    for s in (-1,1):
+    for s in (() if STAGE>=20 else (-1,1)):
         railing(g,f.sub(174.33,s*15.097,0,90),0,0,H,1.94,1,'silver',1.4,3,.039)
     finish(u,g,'主席台 · 前沿与两端防护')
 def undercroft(u,f):
@@ -62,7 +70,7 @@ def undercroft(u,f):
         locate(bpy.data.objects.new('S4.04 │ 台下补光',lamp),group('V0','02 采光'),f.pt(171.54,y,2.59))
     # 连续地面、后墙与平台两端的边墙
     f.box(g,171.483,0,B-.314,5.681,32.563,.314,'concrete','walk')
-    f.box(g,168.86,0,.015,.218,28.211,H-.426,'standFace')
+    if STAGE<20:f.box(g,168.86,0,.015,.218,28.211,H-.426,'standFace')
     f.box(g,174.013,0,2.526,.248,28.17,.361,'standLip')
     for y in (-14.078,-7.937,0,7.937,14.078):
         f.box(g,171.46,y,.013,5.41,.163,H-.427,'standFace')
@@ -80,7 +88,7 @@ def undercroft(u,f):
             for j in range(5):q.box(t,s*.507,-.124,.348+.061*j,.643,.041,.027,'silver')
         q.box(t,0,-.051,2.185,1.949,.15,.163,'silver')
         for xx in (-1.05,1.05):q.box(t,xx,-.013,0,.092,.213,2.432,'standEdge')
-    for y in (-15.211,15.211):
+    for y in (() if STAGE>=20 else (-15.211,15.211)):
         # 最内、外两个立边之间一直通至看台背后。按照片可见的方向，将门扇示意为沿通道打开。
         for ss in (-1,1):
             f.box(g,171.501,y+ss*.956,B,5.581,.147,H-B-.321,'standFace')
@@ -95,8 +103,8 @@ def undercroft(u,f):
         for x in (170.387,173.28):f.box(t,x,y,B+2.461,.417,.265,.039,'led')
         f.box(g,166.912,y,B-.146,3.847,2.069,.146,'walk')
         f.box(g,175.84,y,B-.145,3.42,1.931,.145,'walk')
-    finish(u,g,'台下 · 两侧穿行门洞与中央器材间')
-    finish(u,t,'台下 · 器材门与两侧打开的通道门')
+    finish(u,g,'台下 · 中央器材间' if STAGE>=20 else '台下 · 两侧穿行门洞与中央器材间')
+    finish(u,t,'台下 · 器材门' if STAGE>=20 else '台下 · 器材门与两侧打开的通道门')
     # 不假定器材库存。简化一组球架、一叠垫和若干跨栏架，独立对象可直接关闭。
     for s in (-1,1):
         q=f.sub(170.017,s*4.435,B,90)
@@ -124,14 +132,14 @@ def flights(u,f):
     for s in (-1,1):
         g=Mesh();t=Mesh()
         top='南' if s<0 else '北'
-        x1,x2=174.427,F
+        x1,x2=(175.161 if STAGE>=20 else 174.427),F
         zstep=(H-B)/N
         walk=L/N
         for i in range(N):
             y=s*(A+L-walk*(i+.5));z=B+(i+1)*zstep
-            f.box(g,(x1+x2)/2,y,z-zstep-.095,x2-x1,walk+.002,zstep+.095,'standRiser','standSeat')
-            f.box(g,(x1+x2)/2,y+s*(walk*.5-.031),z-.032,x2-x1+.009,.062,.034,'standLip')
-            for j in (.045,.077):f.box(g,(x1+x2)/2,y+s*(walk*.5-j),z+.002,2.862,.011,.004,'standJoin')
+            f.box(g,(x1+x2)/2,y,z-zstep-.095,x2-x1,walk+.002,zstep+.095,'stepRed20' if STAGE>=20 else 'standRiser','redTop20' if STAGE>=20 else 'standSeat')
+            f.box(g,(x1+x2)/2,y+s*(walk*.5-.031),z-.032,x2-x1+.009,.062,.034,'redLip20' if STAGE>=20 else 'standLip')
+            for j in (.045,.077):f.box(g,(x1+x2)/2,y+s*(walk*.5-j),z+.002,(x2-x1-.135) if STAGE>=20 else 2.862,.011,.004,'stepRed20' if STAGE>=20 else 'standJoin')
         # 梯板底面与两侧白色压边，截面随台阶斜率改变
         for x,w,drop in [((x1+x2)/2,2.92,.268),(x1+.048,.136,.37),(x2-.048,.136,.37)]:
             pos0=(x,s*(A+L),B+.047-drop/2)
@@ -152,7 +160,7 @@ def seats(u,f):
     # C08_06、P20_07：两侧前排有一段白色挡墙，不是落地的一整坡，也没有三座等距玻璃门脸。
     g=Mesh();t=Mesh();z0=1.916;rise=.376
     # I01 西看台南北全长目读约 113 米，端点有树冠遮挡。保留台中心 X、Y，南端取 152，北端取 264。
-    for s in (-1,1):
+    for s in (() if STAGE>=20 else (-1,1)):
         end=58 if s<0 else 54
         width=end-16.2
         mid=s*(16.2+width/2)
@@ -222,6 +230,7 @@ def seats(u,f):
     b['依据']='N93_01 H01_09 W81_07 W81_14'
     b['说明']='影像支持阶座与矮背墙。模型暂取四级，上席小阶、挡边与分缝按遮挡范围估建。'
     finish(u,edges,'主席台 · 背墙压顶、低栏与阶座边缘')
+    if STAGE>=20:return
     finish(u,g,'散座 · 白挡墙、混凝土阶座与上席小阶')
     finish(u,t,'散座 · 分段防护与后沿栏杆')
 def canopy(u,f):
@@ -270,7 +279,8 @@ def canopy(u,f):
     finish(u,g,'主席台 · 浅灰屋面与上扬檐口分板')
 def install(u):
     f=Frame(0,210,u.base)
-    platform(u,f);flights(u,f);seats(u,f);canopy(u,f)
+    platform(u,f);flights(u,f);seats(u,f)
+    if STAGE<20:canopy(u,f)
 def views(camera):
     for k,name,eye,target,kw,size,ref in [
         ('W01','西看台同角度复看',(298.8,202.34,35.3),(173.68,210,12.87),dict(ortho=66.97),(2700,1060),'U08 · 依截图中朝向复核'),

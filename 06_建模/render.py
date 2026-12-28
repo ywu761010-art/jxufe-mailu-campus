@@ -56,6 +56,7 @@ def frame_check(path):
         return max(vals)>.004 and max(vals)-min(vals)>.003
     finally:bpy.data.images.remove(image)
 exposure=sc.view_settings.exposure
+suns={o:(o.rotation_euler.copy(),o.data.energy,o.data.angle)for o in sc.objects if o.type=='LIGHT' and o.data.type=='SUN'}
 previous_layer=None
 restore={}
 for name in names:
@@ -73,6 +74,13 @@ for name in names:
     if '14商街复核' in sc and name in ('S16','S17'):
         # 东段立面检查剖面推至窗前，避开被剖成黑斑的树冠，街景相机仍显示全部植被。
         c.data.clip_start=54.17
+    # 现场参考在上午拍摄。同一对比的前后两版采用相同的东南侧日光，未测现场照度。
+    for light,(rot,energy,angle)in suns.items():
+        if '上午日照近似'in c:
+            light.rotation_euler=Vector(c['上午日照近似']).to_track_quat('-Z','Y').to_euler()
+            light.data.energy=4.15;light.data.angle=math.radians(2.21)
+        else:
+            light.rotation_euler=rot;light.data.energy=energy;light.data.angle=angle
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
     if len(sc.view_layers)>=2 and '建议视图层' in cams.get('J04',{}):
         which=c.get('建议视图层',sc.view_layers[0].name)
