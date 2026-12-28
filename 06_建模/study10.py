@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓',13:'钟楼围沿与生肖两翼'}
+STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓',13:'钟楼围沿与生肖两翼',14:'东西商业街与两座食堂'}
 def stage_name():return f'{STAGE} {STAGES[STAGE]}'
 def file_name():return f'麦庐园_v{STAGE}_{STAGES[STAGE]}.blend'
 items={}
@@ -45,9 +45,17 @@ def prepare():
     if STAGE>=13:
         import court13
         court13.prepare()
+    if STAGE>=14:
+        import market14
+        market14.prepare()
 def redrawn(key):
+    if STAGE>=14 and key in ('S5.03','S6.04'):return True
     return key in ('S2.01','S3.01','N1.01') or (STAGE>=12 and items.get(key,{}).get('ver')==12)
 def replace(u):
+    if STAGE>=14 and u.key in ('S5.03','S6.04'):
+        import halls14
+        halls14.build(u)
+        return True
     if STAGE>=12 and items.get(u.key,{}).get('ver')==12:
         import residence12
         residence12.build(u)
@@ -68,6 +76,9 @@ def plants(trees):
     north10.move_trees(trees)
     if STAGE>=12:
         import grove12
+        if STAGE>=14:
+            import market14
+            market14.planting(trees)
         grove12.scale_trees(trees)
 def views(camera):
     lenses10.add(camera)
@@ -80,6 +91,9 @@ def views(camera):
     if STAGE>=13:
         import lenses13
         lenses13.add(camera,cameras)
+    if STAGE>=14:
+        import lenses14
+        lenses14.add(camera,cameras)
     # 旧 R03 视线随一教的近轴连廊平移，避免落入新柱子中。
     cameras['R03'].location.x=-73.16
 def finish(sc):
@@ -94,6 +108,9 @@ def finish(sc):
     if STAGE>=13:
         import court13
         court13.finish()
+    if STAGE>=14:
+        import market14
+        market14.finish(sc)
     # 只调整新增材质。旧版商街、钟面、植被配色不受此处影响。
     for k,rough in (('floor10',.336),('hall10',.409),('pond10',.16),('post10',.482),('cap10',.367),('glassSky10',.175),('glassReflect10',.168)):
         if k not in materials:continue
@@ -117,6 +134,7 @@ def finish(sc):
     print('T10_PARTS',[(k,len(v),sum(p[-1] for p in v))for k,v in parts.items()],flush=True)
 def intro(t):
     t.write(f'v{STAGE} 麦庐园 · {STAGES[STAGE]}\n')
+    if STAGE>=14:t.write('S21–40 西街两层与楼梯，S41–43 一食堂，S44–52 东街，S53–55 二食堂，S56 后为专项复查。店招逐块查 14 · 商街店招与出处。\\n'.replace('\\n','\n'))
     if STAGE>=12:t.write('V01–12 南区学生宿舍，V13–22 北区学生宿舍，V23–27 教工公寓，V28 起为照片复位和专项镜头。按楼号和部位分组，相同构件共享网格，单独编辑前可单用户化。北区新宿舍遵照方案估绘。\n')
     if STAGE>=13:t.write('N01–08 现场补拍的围沿与塔身，N09 起为两组六尊和街口。N21–32 逐座观察，镜头按座位编排。总球数、背面和尺寸仍有推定。\n')
     elif STAGE>=11:t.write('Z01–07 钟楼及池墙，Z08–10 马蛇龙及半圆，Z11–22 十二尊逐一观察。P25_06 图外的五尊按同组风格估画。旧 K05、B08 调整为新视点。\n')

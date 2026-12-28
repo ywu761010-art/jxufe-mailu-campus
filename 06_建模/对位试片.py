@@ -44,6 +44,15 @@ elif stage==13:
         old=list(arc11.seats())[5];new=list(arc13.seats())[5]
         scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],.396))
         scene.cameras[key].data.lens*=.811
+elif stage>=14:
+    import importlib
+    importlib.import_module(f'lenses{stage}').add(shoot,{})
+    if stage==14:
+        # v13 没有街口落差。食堂前的站位保持离地高度及视轴，不把相机埋入旧地坪。
+        import grade14,lenses14
+        for key in lenses14.positions():
+            c=scene.cameras[key]
+            c.location.z-=grade14.level(*c.location[:2])
 else:raise ValueError(stage)
 sys.argv=seq[:k]+seq[k+1:]
 runpy.run_path(str(folder/'render.py'),run_name='__main__')

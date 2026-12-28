@@ -37,7 +37,7 @@ def zodiac_arc(col,z):
     c['入口中线']=list(A.CENTER)
     for i,name,x,y,ang in A.seats():
         key=f'S7.P │ {i:02} {name}'
-        label,src,note=observed[name];src='U15 '+src
+        label,src,note=observed[name];src=('U19 ' if STAGE>=14 else 'U15 ')+src
         g=plinth()
         dest=subgroup(('s7.twin13',i),key+' · '+label,c)
         proxy={'编号':'S7.P','阶段':'v13','生肖':name,'序位估计':i,'方位角':ang,'依据':src,'范围':label,'备注':note,'镜号':f'N{20+i:02}','翼':'南'if i<7 else '北'}

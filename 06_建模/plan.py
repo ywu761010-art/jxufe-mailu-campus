@@ -29,6 +29,7 @@ def segdist(x,y,u,v,h,k):
     return hypot(x-(u+t*(h-u)),y-(v+t*(k-v)))
 def pdist(p,poly):
     return min(segdist(*p,*a,*b) for a,b in zip(poly,poly[1:]))
+grade=None
 def height(x,y):
     # 局部高程，仅为还原照片中的两组级差，非海拔。
     f=sat((abs(x)-58)/114)
@@ -39,7 +40,7 @@ def height(x,y):
     fieldrim=sat((x-167)/10)*sat((303-x)/22)
     slope=(1-fieldrim)*slope+fieldrim*sat((y-301)/29)
     city=sat((abs(x)-280)/24)
-    return (4.8*low+3.0*high-2.25*slope)*(1-city)+city*(7.8*sat((y+320)/232)-2.25*sat((y-205)/139))
+    return (4.8*low+3.0*high-2.25*slope)*(1-city)+city*(7.8*sat((y+320)/232)-2.25*sat((y-205)/139))+(grade(x,y) if grade else 0.)
 # U01 实地补充，I01 林冠中的圆形屋盖与 P21_18 的远景用于估放。
 tower=(-96.,180.)
 def hill(x,y):

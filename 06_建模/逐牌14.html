@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>麦庐园 · 商街逐牌索引</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef1eb;color:#122e2b;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+header{color:#eff9ed;background:#0c3e38;padding:22px 0 17px}main,.top{max-width:1530px;padding:0 4.2vw;margin:auto}header small{letter-spacing:.14em;color:#acccc3}header a{color:#0d493d;font-weight:600}h1{font-size:clamp(23px,2.1vw,34px);margin:4px 0}a{color:#08635d;text-underline-offset:4px}
+.top{display:flex;gap:22px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+input,select,button{font:inherit;color:inherit;border:1px solid #ccd7d0;background:#fffcf4;cursor:pointer;border-radius:5px;padding:7px 10px;max-width:100%}
+input{flex:1 1 220px;cursor:text}nav,#tools,.bar,.links{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+nav{margin-top:22px}nav button{flex:1 1 auto}button:hover,a:hover{color:#00574a;background:#d6e9d8}
+button[aria-pressed="true"],button.current,.primary{background:#09564a;color:#fff;border-color:#09564a}
+#tools{margin:13px 0 20px}#total{color:#48645d;font-variant-numeric:tabular-nums}
+article{background:white;padding:16px;border-radius:11px;box-shadow:0 3px 15px #172f2420;min-width:0}
+.bar{justify-content:space-between}h2{font-size:20px;margin:0}h3{font-size:21px;margin:4px 0}
+.scroller{overflow:auto;margin-top:13px;background:#192c29;border-radius:6px;scrollbar-color:#83aaa1 #192c29}
+#pic{position:relative;line-height:0;width:100%;margin:auto}#pic.elev{min-width:780px}
+img{width:100%;height:auto;display:block}#pic:not(.elev){max-width:630px}#pic:not(.elev) img{max-height:48vh;object-fit:contain}
+#pic a{position:absolute;border:1px solid transparent;outline-offset:2px}
+#pic a:hover,#pic a:focus-visible{border:2px solid white;background:#e8f7de26}
+#pic a.selected{outline:3px solid #ffd365;border-color:#fffbef;box-shadow:0 0 0 6px #14372983;background:#fee16e18}
+section{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) minmax(246px,31%);margin-top:16px}
+#info{display:flex;flex-direction:column;align-items:flex-start;gap:9px}
+#meta{font-size:13px;color:#486059}.badge{border:1px solid #96b8aa;color:#185647;border-radius:3px;padding:3px 7px}.note,footer{color:#506660;font-size:14px}
+#proof{font-weight:600;font-size:14px;color:#544630;overflow-wrap:anywhere}.links a{display:inline-block;border-radius:6px;padding:8px 12px;text-decoration:none;background:#e0ece5}.links a.primary{background:#09564a}
+aside img{aspect-ratio:2.12;object-fit:contain;background:#f1f1ef;border-radius:5px}aside a{font-size:13px}
+#list{display:grid;gap:7px;grid-template-columns:repeat(auto-fill,minmax(182px,1fr));margin:20px 0}
+#list button{text-align:left;background:white;display:grid;grid-template-columns:1fr auto;align-content:start;border-radius:5px}
+#list button.current{background:#0b554b;color:white}#list button:hover{border-color:#0b554b}#list strong{grid-column:1/-1;font-size:15px;line-height:1.43;padding:6px 0;overflow-wrap:anywhere;font-weight:600}
+#list span{font-size:12px;color:#567368}#list button.current span{color:#dbebdc}
+footer{padding:12px 0 24px}footer a{margin-right:12px}#empty{padding:17px;background:white}#origin{font-size:14px;margin-top:7px;color:#586a62}
+:focus-visible{outline:3px solid #dc8739;outline-offset:2px}
+@media(max-width:745px){header{padding:14px 0}.top{gap:5px}.top a{font-size:13px}main,.top{padding:0 12px}nav{gap:5px;margin-top:13px}nav button{font-size:14px;padding:6px}section{display:block}aside{margin:12px 0 0}aside img{max-height:178px}article{padding:10px}#list{grid-template-columns:repeat(2,minmax(0,1fr))}#list button{padding:7px}#list strong{font-size:14px}#tools{margin-bottom:12px}input{flex-basis:100%}h2,h3{font-size:17px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div><small>江西财经大学　/　麦庐园　/　v14</small><h1>从钟楼走进商业街</h1>2026 年 12 月 28 日　·　114 块牌板及广告</div>
+<div class="links"><a href="../../14_商街和食堂实景.html">街景对照册</a><a href="../../三维浏览.html#S21">进入校园</a></div></div></header>
+<main>
+<nav aria-label="选择沿街立面"></nav>
+<div id="tools"><input id="query" type="search" placeholder="搜名称、牌号或实景编号，如 菜鸟、E-2-03、F024" aria-label="搜索"><select aria-label="选择层位" id="level"><option value="">全部层位</option><option value="1F">一楼</option><option value="2F">二楼</option><option value="桥牌">桥牌</option><option value="其他">高牌、竖招、墙面</option></select><select aria-label="选择识读程度" id="status"><option value="">全部识读程度</option><option>实景可读</option><option>部分可读</option><option>仅留底板</option></select><button id="reset">清空</button><span id="total" role="status"></span></div>
+<div id="empty" hidden>没有匹配的牌面。可用名称的部分文字，或清空筛选。</div>
+<article id="card">
+<div class="bar"><h2 id="spot"></h2><div><button id="prev">上一块</button> <button id="next">下一块</button></div></div>
+<div class="scroller"><div id="pic"><img alt="商街模型预览"></div></div>
+<div id="origin"></div>
+<section>
+<div id="info"><span class="badge"></span><h3></h3><div id="meta"></div><div id="proof"></div><div id="note"></div>
+<div class="links"><a class="primary" id="locate">三维定位 ↗</a><a id="compare">照片线索与前版 ↗</a><a id="url">本牌链接</a></div></div>
+<aside><a id="photo"><img id="other" alt="沿街方向模型"><span id="caption"></span></a></aside>
+</section>
+</article>
+<div id="list"></div>
+<footer><p>从钟楼朝一食堂走，左手依次为 C、E，右手为 D、F。转身朝二食堂，左手为 B，右手为 A。图中金框按 Blender 里的牌面宽高投影。楼层指安装高度，同一家可有多面牌，不能用牌数推算店数或实际营业状态。字形、材质与进深为近似。F 加三位数字对应本机私藏的现场照片，公开版只含文字索引和模型。</p>
+<a href="店招定位.csv">逐牌表</a><a href="店招网格复核.csv">网格复核</a><a href="现场与模型.md">偏差说明</a></footer>
+</main>
+<script type="application/json" id="rows">@@DATA@@</script>
+<script>
+'use strict';
+const $=s=>document.querySelector(s), data=JSON.parse($('#rows').textContent);
+const groups={'':'全街',C:'C 钟楼以西 · 南',D:'D 钟楼以西 · 北',E:'E 一食堂侧 · 南',F:'F 一食堂侧 · 北',M:'M 中桥',B:'B 东段 · 北',A:'A 东段 · 南'};
+const p=$('#pic'),photo=k=>'../../04_预览/v14/'+k+'.jpg';
+let group='',visible=[],current='';
+function make(tag,root,text){const v=document.createElement(tag);root.append(v);if(text)v.textContent=text;return v}
+function move(k){if(location.hash.slice(1)===k)sync();else location.hash=k}
+for(const [k,text]of Object.entries(groups)){
+ const b=make('button',$('nav'),text);b.dataset.key=k;b.onclick=()=>{clear(k);move(k||'all')}
+}
+function part(v){return v.level.startsWith('2F')?'2F':['1F','桥牌'].includes(v.level)?v.level:'其他'}
+function clear(k=''){group=k;for(const el of ['#query','#status','#level'])$(el).value=''}
+function filter(){
+ const s=$('#query').value.trim().toLowerCase().replace(/\s+/g,'');
+ visible=data.filter(r=>(!group||r.u===group)&&(!$('#level').value||part(r)===$('#level').value)&&(!$('#status').value||r.read===$('#status').value)&&(r.title+r.id+r.src).toLowerCase().replace(/\s+/g,'').includes(s));
+ $('#total').textContent=visible.length+' / '+data.length+' 块';
+ for(const button of document.querySelectorAll('nav button'))button.setAttribute('aria-pressed',button.dataset.key===group);
+ $('#list').replaceChildren();
+ $('#empty').hidden=Boolean(visible.length);$('#card').hidden=!visible.length;
+ for(const r of visible){
+  const button=make('button',$('#list'));button.dataset.id=r.id;make('span',button,r.id+'　'+r.level);make('span',button,r.read);make('strong',button,r.title||'未识读的牌面');
+  button.onclick=()=>{move(r.id);$('#card').scrollIntoView({block:'start'})}
+ }
+}
+function show(id){
+ const r=visible.find(v=>v.id===id)||visible[0];if(!r)return;
+ current=r.id;const idx=visible.indexOf(r);
+ $('#spot').textContent=groups[r.u]+'　'+(idx+1)+' / '+visible.length;
+ $('#prev').onclick=()=>move(visible[(idx+visible.length-1)%visible.length].id);
+ $('#next').onclick=()=>move(visible[(idx+1)%visible.length].id);
+ for(const b of $('#list').children)b.classList.toggle('current',b.dataset.id===current);
+ p.querySelectorAll('a').forEach(a=>a.remove());
+ p.classList.toggle('elev',!!r.rect);p.querySelector('img').src=photo(r.frame);
+ if(r.rect)for(const v of data.filter(m=>m.frame===r.frame&&m.rect)){
+  const a=make('a',p);a.href='#'+v.id;a.title=v.id+' '+(v.title||'无字牌');a.setAttribute('aria-label',a.title);
+  ['left','top','width','height'].forEach((q,j)=>a.style[q]=v.rect[j]+'%');
+  if(v.id===r.id){a.className='selected';requestAnimationFrame(()=>{p.parentNode.scrollLeft=a.offsetLeft+a.offsetWidth*.5-p.parentNode.clientWidth*.5})}
+ }
+ $('#origin').textContent=r.frame+(r.rect?'　正交立面 · 金框为当前牌面，点击其他牌面即可切换。窄屏可水平滑动。':'　相近方向 · 转角、竖招和桥牌用街景辨认，精确位置请用三维定位。');
+ $('.badge').textContent=r.id+'　'+r.level+'　'+r.face;
+ $('h3').textContent=r.title||'只建底板';
+ $('#meta').textContent=r.read+'　·　对应模型牌号 '+r.id;$('#proof').textContent='依据　'+r.src;$('#note').textContent=r.note;
+ $('#locate').href='../../三维浏览.html#sign-'+r.id;$('#compare').href='../../14_商街和食堂实景.html#'+r.shot;$('#url').href='#'+r.id;
+ const side=r.rect?r.shot:({A:'S44',B:'S44',C:'S59',D:'S59',E:'S39',F:'S39',M:'S27'})[r.u];
+ $('#photo').href=photo(side);$('#other').src=photo(side);$('#caption').textContent=side+'　查看相邻环境 ↗';
+}
+function sync(){
+ const id=location.hash.slice(1);if(id in groups||id==='all')clear(id==='all'?'':id);
+ const target=data.find(r=>r.id===id);
+ if(target&&(!visible.some(r=>r.id===id)||!current))clear(target.u);
+ filter();show(id)
+}
+for(const s of ['#query','#level','#status'])$(s).addEventListener('input',()=>{filter();show(current)});
+$('#reset').onclick=()=>{clear();move('all')};addEventListener('hashchange',sync);sync();
+</script>
+</body>
+</html>

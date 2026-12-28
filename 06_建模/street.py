@@ -29,6 +29,7 @@ def road():
                 for v in along(p,3.46 if city else 2.45):
                     x,y=v.xy(0,s*(w/2+.055))
                     if at_split(x,y,k):continue
+                    if STAGE>=14 and -168<x<-156 and 290<y<306:continue
                     a,b=v.xy(-1.72 if city else -1.213,s*(w/2+.074)),v.xy(1.72 if city else 1.213,s*(w/2+.074))
                     c.beam((*a,height(*a)+z+.033),(*b,height(*b)+z+.033),.205,.123,'stone2')
             if city:

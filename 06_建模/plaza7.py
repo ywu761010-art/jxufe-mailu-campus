@@ -110,7 +110,7 @@ def connect(u,gr):
                 p=xx+w/2
             if xr>p+.05:gr(g,Frame((p+xr)/2,yy,z),0,0,4.53,xr-p)
             for ex in (min(xl,brs[0][0]-brs[0][1]/2),xr):
-                gr(g,Frame(ex,yy+sign*1.5,z,90),0,0,4.53,3.)
+                if not (STAGE>=14 and ex<xl and sign>0):gr(g,Frame(ex,yy+sign*1.5,z,90),0,0,4.53,3.)
                 if ex<xl:m.box((ex+xl)/2,yy+sign*1.5,z+4.05,xl-ex,3,.48,'shopB',top='shopTile')
             if unit==u:
                 # 补齐 E/F 与 C/D 楼之间的两条纵向走廊。构造留独立网格。

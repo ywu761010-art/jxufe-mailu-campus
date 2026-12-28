@@ -29,7 +29,7 @@ palette['graphite']='3e424a'
 def sign_group(pa,key):
     u=units[pa['编号']]
     collection,_=unitgroup(u)
-    return subgroup('S9.'+key,'09 店招 │ '+key,collection)
+    return subgroup('S9.'+key,('14 店招 │ ' if STAGE>=14 else '09 店招 │ ')+key,collection)
 def sign(f,w,h,key,level,b,pa,group,kind='沿街'):
     """牌面原点在底边背面。透视相机面对 +Y，字面朝局部 -Y。"""
     c=sign_group(pa,group);g=Mesh()
@@ -58,6 +58,11 @@ def sign(f,w,h,key,level,b,pa,group,kind='沿街'):
             f.box(g,x,-.145,z+s*dh*.5,dw,.027,.019,col)
             f.box(g,x+s*dw*.5,-.145,z-dh*.5,.02,.027,dh,col)
     a=b.accent
+    if STAGE>=14:
+        from signs14 import special
+        if special(f,g,b,w,h,textline,disc,frame):
+            g.finish(label,c,pa,.008,prop={**props,'部件':'牌面'})
+            return
     if a=='honey':
         # P24_29，图形可辨，右侧字太小。不给商家虚构名称。
         x=-w*.32;z=h*.514
@@ -213,8 +218,11 @@ def western(u,b,F,w,count):
     side=b.name[0]
     step=w/count
     m=Mesh()
+    if STAGE>=14:
+        from signs14 import western as west14
+        west14(u,b,F,w,pa,m)
     for k in range(count):
-        for j in (1,2):
+        for j in (() if STAGE>=14 else (1,2)):
             entry=W.get((side,j,k),(1,blank(k*5+j*2+ord(side))))
             if entry is None:continue
             num,d=entry
@@ -292,18 +300,22 @@ def corner_west(u,b,side,pa):
         f.box(m,.13*j,-.394,1.093,.036,.095,.992,'metal9')
         f.box(m,j*3.141,-.251,.385,.22,.294,3.2,'walkframe9')
     f.box(m,0,-.311,3.157,6.533,.293,.137,'signedge9')
-    sign(f.sub(0,-.428,3.28),6.462,1.109,side+'-FRONT','1F',BEND[side+'-FRONT'],pa,side+' 段 钟楼面','钟楼面')
-    if side=='D':
+    if STAGE>=14:
+        from signs14 import corner,inscribe
+        corner(side,f,m,pa)
+        if side=='C':inscribe(pa,f.sub(0,-.428,3.28),6.462,1.109,'C-FRONT','1F','C 段 钟楼面','钟楼面')
+    else:sign(f.sub(0,-.428,3.28),6.462,1.109,side+'-FRONT','1F',BEND[side+'-FRONT'],pa,side+' 段 钟楼面','钟楼面')
+    if side=='D' and STAGE<14:
         sign(f.sub(0,-.438,4.415),6.448,.84,'D-HIGH','高牌',BEND['D-HIGH'],pa,'D 段 钟楼面','钟楼面')
-    else:
+    elif side=='C':
         # 面向桥下的黑色小灯箱与外挑圆牌（Z02_13），不另计商户。
         low=Frame(-46.267,292.542,u.base+2.909,180)
         low.box(m,0,0,.0,4.828,.222,.541,'ebony')
         glyph('C · 桥下转角字','COTTI COFFEE',low.pt(0,-.152,.274),3.456,.341,.059,'chalk',c,pa,yaw=180,font='arialbd.ttf')
         # M03、E83_04、Z10_06 中的高处导向牌，留出拱廊与行人在桥下的通道。
-        sign(Frame(-44.428,296.988,u.base+4.556,90),5.22,1.008,'C-UP','高牌',BEND['C-UP'],pa,'C 段 钟楼面','朝广场指示牌')
-        m.box(-44.615,296.988,u.base+4.533,.183,5.36,1.057,'signedge9')
-        for py in (294.834,296.25,297.53,299.141):
+        if STAGE<14:sign(Frame(-44.428,296.988,u.base+4.556,90),5.22,1.008,'C-UP','高牌',BEND['C-UP'],pa,'C 段 钟楼面','朝广场指示牌')
+        if STAGE<14:m.box(-44.615,296.988,u.base+4.533,.183,5.36,1.057,'signedge9')
+        for py in (() if STAGE>=14 else (294.834,296.25,297.53,299.141)):
             m.box(-44.779,py,u.base+4.559,.211,.097,.092,'steel')
             m.box(-44.769,py,u.base+5.414,.223,.09,.08,'steel')
         arches(Frame(-38.509,284,u.base+10.196,90),m,0,0,0,3.045)
@@ -318,6 +330,9 @@ def corner_west(u,b,side,pa):
     m.finish('S7.01 │ '+side+' 玻璃门和导向',c,pa,prop={'来源':'E83_04 C10_06 Z10_06 Z02_13','说明':'按立面方向，导向牌宽高估计'})
 
 def eastern(f,c,pa,name,word,x,y,z,w,h,panelColor):
+    if STAGE>=14:
+        from signs14 import eastern as east14
+        return east14(f,c,pa,name,x,y,z,w,h)
     side='B' if 'B 段' in name else 'A'
     q=f.sub(x,y,z)
     key=side+'-'
@@ -383,7 +398,15 @@ def eastern(f,c,pa,name,word,x,y,z,w,h,panelColor):
 
 def westtower(f,w,d,h,g,t,r):
     # 与东段角楼相近，E83_04、05 的塔墙为深色，窗旁有浅色铜边。
-    f.box(g,0,0,0,w,d,h,'graphite','blackbrick9')
+    gate=STAGE>=14 and f.y>300
+    if gate:
+        # F008 的入口在这一侧。塔基里留转折至上层的空腔。
+        f.box(g,0,0,6.848,w,d,h-6.848,'graphite','blackbrick9')
+        f.box(g,-2.154,0,.0,w-4.308,d,6.848,'graphite')
+        for dy in (-1,1):f.box(g,1.846,dy*(d*.25+.65),0,4.308,d*.5-1.3,6.848,'graphite')
+        f.box(g,1.846,0,.0,4.308,2.601,1.731,'blackbrick9')
+        f.box(g,3.768,0,4.54,.463,2.601,2.31,'graphite')
+    else:f.box(g,0,0,0,w,d,h,'graphite','blackbrick9')
     for i,(ff,L) in enumerate(front(f.x,f.y,w,d,0,f.z)):
         for j in (-1,1):
             ff.box(g,j*(L/2-.315),-.116,0,.795,.453,h,'greyblank')
@@ -392,6 +415,7 @@ def westtower(f,w,d,h,g,t,r):
                 ff.box(t,j*(L/2-.315),-.184,h0,.92,.506,.145,'blackbrick9')
             ff.box(t,j*(L/2-.315),-.131,.042,.943,.596,.48,'curb9')
         for j in (0,1):
+            if gate and i==1 and j==0:continue
             glazing(t,ff,0,-.098,.564+4.067*j,3.327,2.566,'glass5',4,2,'blackbrick9',.092)
             ff.box(t,0,-.158,3.196+4.067*j,3.927,.341,.176,'gilt9')
             ff.box(t,0,-.191,2.926+4.067*j,.44,.374,.334,'honey9')
@@ -411,6 +435,7 @@ def westtower(f,w,d,h,g,t,r):
                 hh=L*.5-2.731
                 ff.box(t,s*(L*.5-.834-hh*.5),-.019,.345+row*.542,hh,.06,.018,'blackbrick9')
     for z0 in (4.112,8.001,12.413):
+        if gate and z0<5:continue
         f.box(g,0,0,z0,w+.876,d+.861,.238,'greyblank')
         f.box(t,0,0,z0+.212,w+.903,d+.891,.039,'blackbrick9')
     roofhip(r,f,w+.64,d+.72,h+.267,3.678,'shopB',1)
@@ -465,14 +490,16 @@ def bridge_under():
     g.finish('S7.01 │ 排水格栅与栏板夹座',c,p)
 def write_data(sc):
     path=root/('工作' if STAGE>=10 or 'draft' in sys.argv else '05_核对/v09')
+    if STAGE>=14 and 'draft' not in sys.argv:path=root/f'05_核对/v{STAGE}'
     path.mkdir(parents=True,exist_ok=True)
     keys=[r['牌号'] for r in records]
     assert len(keys)==len(set(keys)),[a for a in keys if keys.count(a)>1]
     with (path/'店招定位.csv').open('w',encoding='utf-8-sig',newline='') as handle:
         writer=csv.DictWriter(handle,fieldnames=list(records[0]))
         writer.writeheader();writer.writerows(sorted(records,key=lambda r:r['牌号']))
-    catalog=bpy.data.texts.new('09 · 商街店招与出处')
-    catalog.write('格号为模型定位，非现场门牌。高处广告不推断营业楼层。先查使用者补充 U05 和校方后期照片，再用 P24 序列补充缺位。\\n'.replace('\\n','\n'))
+    catalog=bpy.data.texts.new(('14' if STAGE>=14 else '09')+' · 商街店招与出处')
+    if STAGE>=14:catalog.write('现场复查 · 格号标识模型中的牌面，非营业户统计。仅留可读主字，宽度、牌序分界及材质近似。\\n'.replace('\\n','\n'))
+    else:catalog.write('格号为模型定位，非现场门牌。高处广告不推断营业楼层。先查使用者补充 U05 和校方后期照片，再用 P24 序列补充缺位。\\n'.replace('\\n','\n'))
     for row in sorted(records,key=lambda r:r['牌号']):
         catalog.write(f"{row['牌号']:14}  {row['层位']}  {row['可读内容'] or '无字牌'}  {row['识读']}  {row['资料ID']}  {row['说明']}\n")
     sc['09门头数量']=len(keys)
@@ -493,6 +520,10 @@ def storefront9(m,F,w,j,index):
     while cell>0 and (side,j+1,cell) in W and W[(side,j+1,cell)] is None:cell-=1
     mk=W.get((side,j+1,cell),(1,blank(k)))[1]
     typ='parcel' if side=='E' and j else 'shelf' if ('天猫' in mk.text or '药房' in mk.text) else 'fruit' if any(s in mk.text for s in ('果然','瓜果','水果')) else 'cafe' if mk.text else 'stand'
+    if STAGE>=14:
+        from signs14 import use
+        mk,typ=use(side,j+1,k,w,n)
+        if typ!='parcel':cell=k
     pick=random.Random(ord(side)*100+index*11+k*19+j)
     tile=pick.choice(('店铺地砖','通廊釉砖','stone2'))
     interior='二层吊顶' if typ=='cafe' and (k+j)%2 else 'walkframe9' if typ=='parcel' else 'curb9'
@@ -583,32 +614,36 @@ def square_portico(u,x,y,z):
     c,p=unitgroup(u)
     group=subgroup('S9.Clock','09 钟楼 │ 广场弧廊',c)
     shell,edge,joints=Mesh(),Mesh(),Mesh()
-    # 上层檐梁与上下退台。中央的短弧位于下层两段长弧廊后方，并不延伸到东街。
-    for ri,ro,level,h,material in [
-        (22.53,27.46,7.157,.122,'granite'),(22.31,27.52,7.279,.438,'limestone'),
-        (22.246,27.591,7.717,.079,'warm'),(22.132,27.64,7.796,.157,'stone2'),
-        (22.26,27.57,7.953,.088,'granite'),(22.362,27.515,8.041,.061,'slate')]:
-        shell.arcb(x,y,ri,ro,150,210,z+level,h,material,48)
-    for a in (150.08,209.92):
-        f=Frame(*polar(x,y,24.9,a),z,a)
-        for lev,h,w,mat0 in [(7.226,.062,4.88,'granite'),(7.695,.074,5.236,'warm'),(7.961,.065,5.343,'stone')]:
-            f.box(edge,0,0,lev,w,.123,h,mat0)
-    for a in (157.,168.6,191.4,203.):
-        f=Frame(*polar(x,y,24.00,a),z,a)
-        for bot,w,h,col in [(.179,1.34,.178,'granite'),(.357,1.179,.604,'stone'),(.961,1.202,.13,'stone2'),
-                            (1.091,.784,5.572,'limestone'),(6.663,.867,.091,'warm'),(6.754,.982,.166,'granite'),
-                            (6.92,1.087,.149,'stone2'),(7.069,1.244,.133,'stone')]:
-            f.box(shell,0,0,bot,w,w,h,col)
-        for j in range(1,10):
-            f.box(joints,0,0,1.094+j*.548,.794,.794,.019,'stone')
-        for sign in (-1,1):
-            f.box(edge,-.399,.314*sign,1.123,.021,.051,5.477,'stone2')
-    # 短弧下的横楣及两侧暗缝。参考照片中没有可核实题字。
-    for ri,ro,bot,h,col in [(23.811,24.227,5.969,1.198,'limestone'),(23.68,24.323,5.915,.133,'stone'),
-                             (23.677,24.35,7.023,.143,'warm'),(23.74,23.809,6.095,.811,'stone2')]:
-        shell.arcb(x,y,ri,ro,168.6,191.4,z+bot,h,col,18)
-    for a in (169.87,190.13):
-        f=Frame(*polar(x,y,23.726,a),z,a);f.box(edge,0,0,6.05,.176,.159,.918,'granite')
+    if STAGE>=14:
+        from plaza14 import short
+        short(u,x,y,z)
+    else:
+        # 上层檐梁与上下退台。中央的短弧位于下层两段长弧廊后方，并不延伸到东街。
+        for ri,ro,level,h,material in [
+            (22.53,27.46,7.157,.122,'granite'),(22.31,27.52,7.279,.438,'limestone'),
+            (22.246,27.591,7.717,.079,'warm'),(22.132,27.64,7.796,.157,'stone2'),
+            (22.26,27.57,7.953,.088,'granite'),(22.362,27.515,8.041,.061,'slate')]:
+            shell.arcb(x,y,ri,ro,150,210,z+level,h,material,48)
+        for a in (150.08,209.92):
+            f=Frame(*polar(x,y,24.9,a),z,a)
+            for lev,h,w,mat0 in [(7.226,.062,4.88,'granite'),(7.695,.074,5.236,'warm'),(7.961,.065,5.343,'stone')]:
+                f.box(edge,0,0,lev,w,.123,h,mat0)
+        for a in (157.,168.6,191.4,203.):
+            f=Frame(*polar(x,y,24.00,a),z,a)
+            for bot,w,h,col in [(.179,1.34,.178,'granite'),(.357,1.179,.604,'stone'),(.961,1.202,.13,'stone2'),
+                                (1.091,.784,5.572,'limestone'),(6.663,.867,.091,'warm'),(6.754,.982,.166,'granite'),
+                                (6.92,1.087,.149,'stone2'),(7.069,1.244,.133,'stone')]:
+                f.box(shell,0,0,bot,w,w,h,col)
+            for j in range(1,10):
+                f.box(joints,0,0,1.094+j*.548,.794,.794,.019,'stone')
+            for sign in (-1,1):
+                f.box(edge,-.399,.314*sign,1.123,.021,.051,5.477,'stone2')
+        # 短弧下的横楣及两侧暗缝。参考照片中没有可核实题字。
+        for ri,ro,bot,h,col in [(23.811,24.227,5.969,1.198,'limestone'),(23.68,24.323,5.915,.133,'stone'),
+                                 (23.677,24.35,7.023,.143,'warm'),(23.74,23.809,6.095,.811,'stone2')]:
+            shell.arcb(x,y,ri,ro,168.6,191.4,z+bot,h,col,18)
+        for a in (169.87,190.13):
+            f=Frame(*polar(x,y,23.726,a),z,a);f.box(edge,0,0,6.05,.176,.159,.918,'granite')
     # 两侧弧廊边石、细檐线与排水口。柱间保留开口。
     for a,e in [(98,171),(189,262)]:
         for ri,ro,bot,h,col in [(19.112,19.237,4.966,.265,'limestone'),(19.044,19.24,5.208,.077,'stone'),
@@ -624,4 +659,5 @@ def square_portico(u,x,y,z):
             # P21_10 两道檐之间能见较高的柱身。保持下檐和全部店面位置，
             # 只抬高短弧上段，避开横穿商业街的连桥与门楣。
             m.v=[(px,py,h+.62*min(1,max(0,(h-z-5.56)/.33)))for px,py,h in m.v]
+        if not m.v:continue
         m.finish('S7.01 │ 钟楼 · '+name,group,p,bevel,prop={'街口立面隐藏':True,'来源':'P21_10 E83_04 E83_05','限制':'上下檐、方柱和横楣依据照片，柱数、曲率、线脚及背面估计。'})

@@ -44,13 +44,17 @@ def snapshot():
             h.update(part)
         panels.setdefault(uid,[]).append(h.hexdigest())
         if o.get('部件','')=='牌面':faces.append(uid)
-    assert len(set(faces))==84==len(panels)
+    assert len(set(faces))==len(faces)==(114 if stage>=14 else 84)==len(panels)
     return {k:hashlib.sha256(''.join(sorted(v)).encode()).hexdigest()for k,v in sorted(panels.items())}
 base=root/'工作/店招基准09.json'if stage==9 else root/'06_建模/数据/店招基准_v09.json'
 snap=snapshot()
 if stage==9:
     dump(base.name,snap)
     print('CHECK_SIGNS BASELINE',len(snap))
+elif stage>=14:
+    from inspect14 import panels14
+    dump('店招指纹.json',snap)
+    diff=panels14(sc,snap,dest,ret,sheet)
 else:
     before=json.loads(base.read_text('utf8'))
     diff=[k for k in sorted(set(before)|set(snap)) if before.get(k)!=snap.get(k)]
@@ -105,11 +109,14 @@ if stage>=10:
     if stage>=12:
         from inspect12 import dorms
         cases.update(dorms(sc,cams,units,ray,ret,sheet))
+    if stage>=14:
+        from inspect14 import visit
+        cases.update(visit(dest,ray,tests,ret))
     rows,summary=project(cases)
     sheet('实景对位点.csv','镜号 照片 原宽 原高 手读特征 X米 Y米 Z米 参考u 参考v 渲染u 渲染v 偏差像素 偏差占宽百分比 参考权重',rows)
     ret.update(说明='手读点与重开镜头的投影差。卷入了选机位、定比例和估画的误差，非实测精度。权重为零表示未作为调相机的目标，仍可能用于估画。没有检验点的无遮挡性。',
         取样对位=summary,穿视=tests,线段数=len(tests),需查=[k for k,v in tests.items()if v['结果']!='通过'])
-    ok=not(diff or ret['需查'])
+    ok=not(diff or ret['需查'] or ret.get('牌前近距被挡待查'))
     ret['通过']=ok
     dump('重开复核.json',ret)
     print('CHECK_RAYS',len(tests),'OK',ok)

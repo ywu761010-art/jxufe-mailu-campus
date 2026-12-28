@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v13'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v14'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -240,9 +240,9 @@ preset(p1,'W08','S4.04','西看台北侧 · 靠和庐的门',[174.96,225.19,9.97
 preset(p1,'W07','S4.04','台下剖视 · 器材间与两条通道',[171.74,210,9.4],90,90,40,18,.734,'W07','剖掉屋面和平台，图左为南侧。中间房间放体育器材，两端各一条通道。器材种类和分隔数量待拍。');
 preset(p2,'D01','S7.T1','假山水塔 · 与商街、大活的位置',[-94,178,17],-89,45,360,208,0,'D01','水塔位于商业街与大学生活动中心之间的假山上。方位按现场说明，塔高及山形为估计。');
 preset(p2,'K04','S7.P','十二生肖 · 朝钟楼展开的两列',[-1.55,298.52,7],0,90,71,47,0,'K04','向西边钟楼展开，马、蛇分处东段入口两侧。各六尊，次序和造型按补拍推定。');
-preset(p2,'Q01','S7.02','东段 · 二楼窗带和敞开街口',[39.5,297.18,9.63],-85.66,16.03,53.88,36.24,24,'Q01','东段从广场至二食堂，上层没有沿店走廊，两个街口也没有横桥。');
-preset(p2,'S09','S7.01','西段 · 从钟楼看双扶梯',[-89.69,298.45,9.34],90,14,17.7,10.2,13.63,'S09','面向第一食堂，先到下口。暂按右手边上行至中桥。');
-preset(p2,'S02','S7.01','西段 · 天猫、菜鸟与顺丰',[-123,291.43,10.37],180,0,35,13.2,3.9,'S02','由钟楼向一食堂走，过中桥在左手边，与麦当劳同侧。识读依据是各拍摄日期的招牌，营业情况未逐店核准。');
+preset(p2,'Q01','S7.02','东段 · 二楼窗带和敞开街口',[39.5,297.18,9.63],-85.66,16.03,53.88,36.24,24,'S44','东段从广场至二食堂，上层没有沿店走廊，两个街口也没有横桥。');
+preset(p2,'S09','S7.01','西段 · 从钟楼看双扶梯',[-89.69,298.45,9.34],90,14,17.7,10.2,13.63,'S27','面向第一食堂，先到下口。暂按右手边上行至中桥。');
+preset(p2,'S02','S7.01','西段 · 超市、菜鸟与顺丰',[-123,291.43,10.37],180,0,35,13.2,3.9,'S34','由钟楼向一食堂走，过中桥在左手边，与麦当劳同侧。识读依据是各拍摄日期的招牌，营业情况未逐店核准。');
 preset(p3,'P37','N3.P','问鼎广场 · 向南看组雕',[3,628.94,8.9],181,14,48,21.5,34,'P37','从北区问鼎广场向南看组雕与环路。以 2024 年迎春跑照片复核，雕塑字形及绿化修剪未量测。');
 preset(p3,'G10','N2.07G','过街 · 六号门与七号门',[1,409.5,5.6],0,90,84,76,0,'G10','南区北口与北区南口隔菊圃路相对。');
 for(const [k,key,n,x,y,yaw] of [['G06','S7.06',6,1,390,171],['G07','N2.07G',7,2,435,-9],['G08','N1.08',8,20,770,171]]){
@@ -251,14 +251,29 @@ for(const [k,key,n,x,y,yaw] of [['G06','S7.06',6,1,390,171],['G07','N2.07G',7,2,
 preset(p3,'P35','R39','北区 · 从过街口到三教环岛',[2,511.7,8.8],-54,48,181,146,0,'P35','七号门向北，止于北区三教前的环岛。该处按校图记为问鼎广场，明德广场在南区。按秋景示意。');
 preset(p3,'P34','R39','北区 · 银杏大道近景',[2,484,10.72],-12,16,42.2,30,32,'P34','道路两侧为银杏。树距、株数和树冠尺寸尚未实测。');
 const rowKeys={};
+const shopPage='05_核对/v14/店招逐牌.html#';
+const shopViews={A:'S48',B:'S47',C:'S25',D:'S26',E:'S34',F:'S35',M:'S39'};
+function nearSign(r){
+ const u=r.id[0],x=r.xy[0],high=r.level.startsWith('2F');
+ if(r.level==='桥牌')return u==='C'?(r.id==='C-IN'?'S37':'S21'):u==='M'?'S39':r.angle===90?'S33':'S40';
+ if(u==='A')return x<33?'S46':x<48?'S48':'S49';
+ if(u==='B')return x<30?'S45':x<50?'S47':'S50';
+ if(u==='C')return x>-47?'S21':high?(x<-67?'S37':'S57'):x<-83?'S28':x<-64?'S25':'S24';
+ if(u==='D')return x>-46?(r.id==='D-FRONT'?'S21':'S22'):high?'S36':x<-80?'S27':x<-61?'S26':'S23';
+ if(u==='E')return x<-151?'S40':high?(x<-124?'S38':'S34'):x<-123?'S32':'S29';
+ if(u==='F')return high?(x<-134?'S56':'S35'):x<-140?'S56':x<-116?'S31':'S30';
+ return shopViews[u];
+}
 for(const [j,c,x,y,a,w] of [[12,'C',-68.5,291.37,180,52.7],[13,'D',-68.5,305.46,0,52.7],[14,'E',-124.87,291.37,180,55.01],[15,'F',-124.87,305.46,0,55.01],[16,'A',45,291,180,38.1],[17,'B',45,306,0,38.1]]){
  const k='S'+j;rowKeys[c]=k;
- preset(p4,k,c<'C'?'S7.02':'S7.01',c+' 排 · '+(c<'C'?'东段':c<'E'?'西段靠钟楼':'西段靠一食堂')+(a?'南侧':'北侧'),[x,y,10.56],a,0,w,13.8,3.58,k,'平视店面时临时剖去对面一排。点下方牌号可检查文字、楼层及来源。')
+ preset(p4,k,c<'C'?'S7.02':'S7.01',c+' 排 · '+(c<'C'?'东段':c<'E'?'西段靠钟楼':'西段靠一食堂')+(a?'南侧':'北侧'),[x,y,10.56],a,0,w,13.8,3.58,shopViews[c],'平视店面时临时剖去对面一排。点下方牌号可检查文字、楼层及来源。')
 }
+rowKeys.M='S18';
+preset(p4,'S18','S7.01','中桥 · 扶梯上口',[-96.35,298.415,10.31],-90,6,13.26,8.96,4.62,'S39','西口桥上回看挡板。没有看清的文字保留单色。');
 for(const r of src.shops){
  const k='sign-'+r.id,wide=Math.max(9.5,r.w*1.63),p=stops.get(rowKeys[r.id[0]]);
  subviews[k]=p.owner;signsAt.set(k,r);
- stops.set(k,{...p,k,title:r.title||'未识别牌面',pos:r.xy,y:r.angle,e:0,span:wide,tall:Math.max(r.h*1.9,5.98),cut:3.46,note:r.note,frame:r.angle===90?'S06':r.angle===-90?'S07':p.frame})
+ stops.set(k,{...p,k,title:r.title||'未识别牌面',pos:r.xy,y:r.angle,e:0,span:wide,tall:Math.max(r.h*1.9,5.98),cut:3.46,note:r.note,frame:nearSign(r)})
 }
 const jumpLabel=st=>homes.has(st.k)?'整栋':st.group===zTower?'钟楼与西段':st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
 let activeFigure=null;
@@ -290,7 +305,7 @@ function fieldMeta(node,k){
  if(r&&r.title)el('p',node,'note','按拍摄时可读内容显示。楼层为招牌所在高度，不能据此断定营业楼层和现状。');
  if(a.cut)el('span',node,'cutstate','');
  const l=el('div',node);l.id='links';
- if(r)link(l,'在立面标记本牌 ↗','09_实地核对.html#stores/'+r.id[0]+'/'+r.id);
+ if(r){link(l,'在立面标记本牌 ↗',shopPage+r.id);link(l,'相近视角 ↗',exhibit(a.frame))}
  else link(l,'照片与模型 ↗',exhibit(a.frame)||('09_实地核对.html#'+a.frame));
  action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
@@ -336,13 +351,13 @@ function fieldMeta(node,k){
  if(key==='SB13')action(l,'一教与连廊',()=>goto('P31'));
  if(a.group!==zTower&&['S7.01','S7.02'].includes(key)){
   const row=Object.keys(rowKeys).find(c=>rowKeys[c]===k)||r?.id[0]||(k==='S02'?'E':null);
-  if(row&&!r)link(l,'核对这一排招牌 ↗','09_实地核对.html#stores/'+row);
+  if(row&&!r)link(l,'核对这一排招牌 ↗',shopPage+row);
   if(!row){for(const [c,id] of Object.entries(rowKeys))if(stops.get(id).owner===key)action(l,c+' 排',()=>goto(id))}
   else{
    const panel=el('details',node,'rowGrid');panel.open=true;el('summary',panel,'',row+' 排全部牌面');
    for(const z of src.shops.filter(b=>b.id[0]===row)){
     const btn=action(panel,'',()=>goto('sign-'+z.id));btn.classList.toggle('picked',r?.id===z.id);
-    el('i',btn,'',z.id);el('span',btn,'',z.title||'待补拍')
+    el('i',btn,'',z.id);el('span',btn,'',z.title||'只留底板')
    }
   }
  }
@@ -609,6 +624,7 @@ function explain(key){
    action(l,'中桥扶梯',()=>goto('S7.E'));
    link(l,'生肖照片对照 ↗','13_现场钟楼与生肖.html#N12')
   }
+  if(['S7.01','S7.02','S5.03','S6.04'].includes(key))link(l,'商街与食堂 ↗','14_商街和食堂实景.html#'+({'S7.01':'S21','S7.02':'S44','S5.03':'S41','S6.04':'S53'})[key]);
   if(key==='S7.P'||key==='S7.01')link(l,'v09 对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
   const id=f.views[0];
@@ -639,7 +655,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(k==='S7.P'||k==='S7.01'?'13_现场钟楼与生肖.html':k==='S2.01'||k==='S3.01'||k==='N1.01'||k==='N1.02'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
+ $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':k==='S2.01'||k==='S3.01'||k==='N1.01'||k==='N1.02'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';

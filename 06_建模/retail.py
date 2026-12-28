@@ -139,6 +139,12 @@ def bridges():
         detailed(u,-55.24,298.49,z,-90)
     elif STAGE<6:
         escalator(-141.86,298.52,90);escalator(-55.24,298.49,-90)
+    if STAGE>=14:
+        from signs14 import bridges as advertising
+        advertising(u)
+        from plaza14 import stairs,ends
+        stairs(u);ends(u)
+        return
     # 两色石材错缝，沿中线留深色方格
     R=random.Random(817)
     for x0,x1 in ([(-155,-41)] if STAGE>=8 else [(-155,-41),(27,67)]):

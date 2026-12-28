@@ -1,7 +1,7 @@
 # 仅在独立进程里从参数生成工作副本。正式版本及手工编辑不被覆盖。
 [CmdletBinding()]
 param(
-    [ValidateSet(5,6,7,8,9,10,11,12,13)][int]$Stage=13,
+    [ValidateSet(5,6,7,8,9,10,11,12,13,14)][int]$Stage=14,
     [switch]$Verify,
     [string]$Blender = 'E:\Blender-Portable\blender-4.5.18-windows-x64\blender.exe'
 )
@@ -11,6 +11,7 @@ if(-not (Test-Path -LiteralPath $Blender -PathType Leaf)){throw '请通过 -Blen
 $inputs = @('00_资料\底图\OSM.json','06_建模\数据\导览数据.json','06_建模\数据\篆印截面.json','06_建模\build.py')
 if($Stage -ge 9){$inputs += @('06_建模\数据\明德植坛_v09.json','00_资料\来源表.csv','00_资料\逐图索引.csv')}
 if($Stage -ge 12){$inputs += '06_建模\对位12.json'}
+if($Stage -ge 14){foreach($n in 14..$Stage){$inputs += "06_建模\对位$n.json"}}
 if($Stage -ge 13){$inputs += '06_建模\对位13.json'}
 if($Verify -and $Stage -ge 10){$inputs += '06_建模\数据\店招基准_v09.json'}
 foreach ($file in $inputs) {
@@ -25,6 +26,9 @@ foreach($d in @('00_资料\底图','06_建模\数据','工作\temp','05_核对\v
     New-Item -Path (Join-Path $target $d) -ItemType Directory -Force | Out-Null
 }
 Get-ChildItem -LiteralPath $PSScriptRoot -File -Filter '*.py' | Copy-Item -Destination (Join-Path $target '06_建模')
+if ($Stage -ge 14) {
+    foreach($n in 14..$Stage){Copy-Item -LiteralPath (Join-Path $PSScriptRoot "对位$n.json") -Destination (Join-Path $target '06_建模')}
+}
 if ($Stage -ge 13) {
     Copy-Item -LiteralPath (Join-Path $PSScriptRoot '对位13.json') -Destination (Join-Path $target '06_建模')
 }

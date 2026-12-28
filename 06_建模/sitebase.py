@@ -17,6 +17,9 @@ def surface(g,p,z,m,step=20,side=None):
         return [s]+sorted(set(u for u in keys if s+.001<u<t-.001))+[t]
     xp=grid(l,r,[-304,-280,-172,-58,-18,-4,0,4,18,58,167,177,281,303,304]+[x for x in range(-170,171,step) if abs(x)>58]) if b<344 and t>-320 else [l,r]
     yp=grid(b,t,[-320,-264,-196,-245,-119,-114,-99,-92,-88,205,251,260,266,270,301,330,344]+list(range(-268,-90,min(step,5)))+list(range(252,270,5)))
+    if STAGE>=14 and b<340 and t>265:
+        import grade14
+        xp,yp=grade14.knots(xp,yp,grid,l,b,r,t)
     a=[Vector((x,y,0)) for x,y in p]
     for ids in tessellate_polygon([a]):
         tri=[p[i] for i in ids]

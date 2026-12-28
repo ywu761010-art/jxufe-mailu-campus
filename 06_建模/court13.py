@@ -107,7 +107,7 @@ def basin(u,z):
     piece(u,g,layer,'四段弧墙 │ 深灰立板与方折',.004,'F007 F008 F009','以东南和东北两角推定另一侧转点，墙高约0.45米。')
     piece(u,t,layer,'矮墙 │ 双层薄压顶',.001)
     piece(u,joints,layer,'矮墙 │ 分块石缝')
-    piece(u,p,layer,'干池 │ 深灰反光铺地',0,'F009 U15','当次现场无积水。留板缝和光泽，不由亮斑推断水面。')
+    piece(u,p,layer,'干池 │ 深灰反光铺地',0,('F009 U19' if STAGE>=14 else 'F009 U15'),'当次现场无积水。留板缝和光泽，不由亮斑推断水面。')
     piece(u,gr,layer,'干池 │ 内外排水篦',.001,'F009','近端可见，另一侧数量和位置按对称推定。')
     for idx,txt in enumerate(('南 · 青灰','东 · 乳白','北 · 杏色','西 · 浅暖色（推断）')):
         b=Mesh();bowl(f.sub(0,0,0,idx*90).sub(0,-A.BALL),b,idx)

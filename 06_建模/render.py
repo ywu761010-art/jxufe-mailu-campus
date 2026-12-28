@@ -64,6 +64,9 @@ for name in names:
         print('PAUSE_BEFORE_VIEW',name,flush=True)
         raise RuntimeError('出图已暂停，请在移开 工作/暂停批量出图.txt 后继续。')
     c=cams[name]
+    if '14商街复核' in sc and name in ('S16','S17'):
+        # 东段立面检查剖面推至窗前，避开被剖成黑斑的树冠，街景相机仍显示全部植被。
+        c.data.clip_start=54.17
     sc.view_settings.exposure=exposure+c.get("曝光补偿EV",0.)
     if len(sc.view_layers)>=2 and '建议视图层' in cams.get('J04',{}):
         which=c.get('建议视图层',sc.view_layers[0].name)

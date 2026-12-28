@@ -44,6 +44,8 @@ def run(stage):
                 q['建议镜号']=union('L11',q['建议镜号'])
             else:q['建议镜号']=union('P33 L03',q['建议镜号'])
     for q in records:
+        if stage==14 and q['编号']in ('S7.01','S7.P','S7.02'):
+            q['资料ID']=union(q['资料ID'].replace('U15','U19'),'U20')
         if any(str(s).startswith(('=','+','@'))for s in q.values()):raise ValueError(q['编号'])
     emit(out/'逐项复查.csv',selected)
     emit(out/'逐件核对.csv',checklist)

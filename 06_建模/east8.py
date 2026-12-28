@@ -285,8 +285,12 @@ def east_shop(u,b,g,t,r,z):
     f.box(g,0,0,3.731,w,d,5.208,'东街炭灰','东街平顶')
     inner(inside,w,s,name,c,pa,g,t)
     west(f.sub(-w/2,0,0,-90),s,name,c,pa)
+    if STAGE>=14:
+        from plaza14 import eastfinish
+        eastfinish(u,b,f,inside,w,d,s,c,pa)
     # 外侧及东端未见完整新照，按分格作中性简化。不外推角塔和山墙。
     for unit,breadth,num in ((out,w,8),(f.sub(w/2,0,0,90),d,3)):
+        if STAGE>=14 and num==3:continue
         for k in range(num):
             i=unit.sub((k+.5-num/2)*breadth/num,0)
             if num==8 and i.x<32:continue
@@ -314,7 +318,7 @@ def east_shop(u,b,g,t,r,z):
         for k in range(14):ff.box(r,(k-6.5)*.124,0,9.648,.063,.923,.031,'东街压顶')
         ff.cyl(r,1.22,.163,8.941,.111,.651,'东街压顶',14)
         ff.cyl(r,1.22,.163,9.58,.183,.107,'东街烟蓝',16)
-    if s>0:paving(u,z)
+    if s>0 and STAGE<14:paving(u,z)
 
 def paving(u,z):
     c,pa=unitgroup(u);t=Mesh()

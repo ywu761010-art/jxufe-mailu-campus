@@ -175,10 +175,10 @@ stair=next(o for o in sc.objects if '扶梯组' in o)
 landing={k:[round(t,4)for t in stair[k]] for k in ('上口中心','下口中心')}
 meta={'tag':ver,'bronzeSlot':bronze,'signs':signs,'stair':landing,'sha':check['sha256'],'colors':palette,'levels':levels.tolist(),'meshes':payload,'features':targets,'groups':len(named),'trees':nTree,'grove':nGrove,'instances':len(allObjects),'bytes':binout.tell(),'bounds':check['bounds']}
 if version>=9:
-    with (root/'05_核对/v09/店招定位.csv').open(encoding='utf-8-sig')as f:panels=list(csv.DictReader(f))
+    with (root/(f'05_核对/{ver}/店招定位.csv' if version>=14 else '05_核对/v09/店招定位.csv')).open(encoding='utf-8-sig')as f:panels=list(csv.DictReader(f))
     meta['shops']=[dict(id=r['牌号'],title=r['可读内容'],read=r['识读'],level=r['层位'],face=r['立面'],ref=r['资料ID'],note=r['说明'],
         xy=[float(r[k])for k in ('中心X','中心Y','中心Z')],w=float(r['牌宽']),h=float(r['牌高']),angle=float(r['朝向角'])) for r in panels]
-    assert len(meta['shops'])==84 and all(targets[q]['count']>0 for q in ['S7.01','S7.02','SB13','R39','S4.04','S1.P1','S1.P2','S7.T1'])
+    assert len(meta['shops'])==(114 if version>=14 else 84) and all(targets[q]['count']>0 for q in ['S7.01','S7.02','SB13','R39','S4.04','S1.P1','S1.P2','S7.T1'])
     meta['stair']['上行侧']='暂按面向一食堂右侧上行'
     for key in targets:targets[key]['sources']=updated[key]['资料ID']
 # 本地 HTML 无需服务端。分段 gzip 数据只能解出顶点、索引和元数据，不执行解压后的内容。
