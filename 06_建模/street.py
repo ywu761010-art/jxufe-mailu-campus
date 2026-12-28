@@ -29,6 +29,8 @@ def road():
                 for v in along(p,3.46 if city else 2.45):
                     x,y=v.xy(0,s*(w/2+.055))
                     if at_split(x,y,k):continue
+                    if STAGE>=15 and n=='北区南大道' and x>2 and (494<y<505 or 532<y<548 or 452<y<464 or 505<y<511 or 554<y<564):continue
+                    if STAGE>=15 and n in ('北区宿舍中路','北宿舍中路','北区东西路') and x<154:continue
                     if STAGE>=14 and -168<x<-156 and 290<y<306:continue
                     a,b=v.xy(-1.72 if city else -1.213,s*(w/2+.074)),v.xy(1.72 if city else 1.213,s*(w/2+.074))
                     c.beam((*a,height(*a)+z+.033),(*b,height(*b)+z+.033),.205,.123,'stone2')
@@ -38,6 +40,7 @@ def road():
         if city or i<7 or n in ['北区宿舍东路','北区南大道','北区教学路','新民北路','北区东西路','钟楼南路']:
             stripes=([-w*.333,-w*.167,w*.167,w*.333] if w>=20 else [-w*.25,w*.25]) if city else [0]
             for gap in stripes:
+                if STAGE>=15 and n in ('北区南大道','北区东西路'):continue
                 for v in along(p,8.3 if city else 7.62):
                     if at_split(v.x,v.y,k):continue
                     if not city and abs(v.x)<12 and 249<v.y<332:continue
@@ -48,6 +51,7 @@ def road():
                 x,y=v.xy(0,s*(w/2+.96))
                 if at_split(x,y,k) or (not city and (abs(x)<26 or n=='北区北大道')):continue
                 if city and (abs(y+382)<30 and abs(x)<93 or abs(y-411)<20 and abs(x)<20):continue
+                if STAGE>=15 and n=='北区东西路' and x<155:continue
                 if STAGE>=4 and n=='北区教学路' and 65<x<88:continue
                 light(h if city else camp,x,y,height(x,y)+z-.15,9.48 if city else 6.93,'road',v.a+90)
     for x in [-164,162]:
@@ -56,6 +60,7 @@ def road():
             if y>-260:cross(m,x+(1 if x<0 else -1),y-11,90,8.37,3.35)
             cross(m,x+(11 if x<0 else -11),y,0,7.53,3.54)
     for x,y,a,w in [(-3,-274,1,7.63),(1,122,0,7.7),(2,272,0,7.77),(2,331,0,7.97),(2,380,90,10.34),(2,444,90,10.34),(2,578,90,10.34),(20,539,-10,6.21),(17,488,-9.4,4.02),(143,517,-9,6.01),(52,689,-8.6,7.6),(154,575,8,6.23)]:
+        if STAGE>=15 and y in (380,444,578,539,488,517):continue
         cross(m,x,y,a,w,4.1)
     for x,y,a,w in [(2,413.5,-9,17.61),(22,796,-8.3,20),(-317,-349,-5.5,19),(-341,-319,86,21),(-292,488,87,21),(-297,439,87,21),(-276,460,-11,17),(310,363,-9,17.31),(331,379,86,15.44),(329,337,86,15.34),(256,-409,-6.2,19.4),(281,-389,86,15)]:
         cross(uc,x,y,a,w,5.92,True)

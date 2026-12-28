@@ -56,7 +56,7 @@ def put(u,f,layer,title,token,source,scale=(1,1,1)):
     o.rotation_euler[2]=radians(f.a)
     o.scale=scale
     i=stage.items[u.key]
-    for k,v in [('编号',u.key),('阶段','v12'),('参考',i['src']),('分层',layer),('部位',title),('估算',i['est']),
+    for k,v in [('编号',u.key),('阶段','v'+str(i['ver'])),('参考',i['src']),('分层',layer),('部位',title),('估算',i['est']),
                 ('形制依据',i['obs']),('共享单元',mesh.name)]:o[k]=v
     stage.parts[u.key].append((o.name,layer,i['src'],i['est'],len(mesh.vertices),len(mesh.polygons)))
     return o

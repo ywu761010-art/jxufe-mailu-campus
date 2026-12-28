@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -88,7 +88,7 @@ def inspect_file(stage):
             layers.append(dict(name=vl.name,render=vl.use,visibleMeshes=len(visible),G34=counts[0],P21=counts[1],sign=counts[2],flag=counts[3]))
         r['layers']=layers
         errors['layers']=[]
-        expected=[(4,0,True,True),(0,4,False,False)]+([(4,0,True,True)]*2 if code>=12 else [])
+        expected=[(4,0,True,True),(0,4,False,False)]+([(4,0,True,True)]*(3 if code>=15 else 2) if code>=12 else [])
         if len(layers)!=len(expected) or [k['render'] for k in layers]!=[i==0 for i in range(len(expected))] or [(k['G34'],k['P21'],bool(k['sign']),bool(k['flag']))for k in layers]!=expected or cams['J04'].get('建议视图层')!=layers[1]['name']:
             errors['layers']=['视图层灯具和构架分组不符']
         if code>=12:
@@ -102,6 +102,16 @@ def inspect_file(stage):
                 errors['layers'].append('公寓核对层应只暂隐乔木，且机位一致')
             if not history or not new or names(core)-trees-new!=names(history):
                 errors['layers'].append('旧照核对层应只暂隐乔木和新宿舍')
+            if code>=15:
+                import season15
+                winter=sc.view_layers[4]
+                autumn={o.name for o in core.objects if o.get('叶相')=='银杏秋'}
+                twigs={o.name for o in winter.objects if o.get('叶相')=='银杏冬'}
+                if not autumn or len(autumn)!=len(twigs) or (names(core)-autumn-{o.name for o in core.objects if o.get('叶相')=='散叶'})!=(names(winter)-twigs) or winter.name!=season15.NAME:
+                    errors['layers'].append('冬叶层有额外差异')
+                if any(cams[k].get('建议视图层')!=season15.NAME for k in season15.cold):
+                    errors['layers'].append('冬季机位建议图层错误')
+                r['冬季切换']=dict(秋季=len(autumn),冬季=len(twigs),核对机位=sorted(season15.cold))
             r['核对层暂隐']=dict(乔木数=len(trees),四栋新楼构件数=len(new))
         eye=cams['J01'].matrix_world.translation
         hits=[]

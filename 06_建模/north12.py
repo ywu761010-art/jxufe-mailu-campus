@@ -216,7 +216,10 @@ def early(u):
     for s in (-1,1):
         e=end(f,w,s)
         e.box(c,0,2.481,G,d-1.433,.923,h-G,'north12')
-        if recent:east1(u,f,w,d,h,peak,s)
+        if STAGE>=15 and (recent or s==-1):
+            import residence15
+            residence15.tip(u,f,w,d,h,peak,s,num)
+        elif recent:east1(u,f,w,d,h,peak,s)
         else:east2(u,f,w,d,h,peak,s)
     eave(cap,f,w,d,h,'darkN12' if recent else 'northW12')
     for s in (-1,1):
@@ -228,6 +231,10 @@ def early(u):
         for i in range(cnt):
             x=(i+.5-cnt/2)*pitch;first=int(has and start<=i<start+count)
             var=(i*11+num)%3
+            if STAGE>=15 and recent:
+                import residence15
+                residence15.bay(u,edge.sub(x,0),i,s,peak,first,pitch,num)
+                continue
             put(u,edge.sub(x,0),L2,('南'if s<0 else '北')+f'{i+1:02} '+style+'窗组',
                 (style,first,var),lambda g:oldbay(g,style,peak,var,first),(pitch/3.65,1,1))
         for q in (-1,1):
@@ -235,7 +242,10 @@ def early(u):
             if not recent:drain(c,edge,q*(w/2-.274),-.451,G,h-.33,'northW12')
         if has:
             at=(start+count/2-cnt/2)*pitch
-            if recent:entry1(u,edge,at,pitch*count,p,style)
+            if recent and STAGE>=15:
+                import residence15
+                residence15.porch(u,edge,at,pitch*count,p,num)
+            elif recent:entry1(u,edge,at,pitch*count,p,style)
             else:entry2(u,edge,at,pitch*count,p,'north12' if s<0 else 'stoneN12')
     # 地面实景未示屋顶机房，沿梯间落位给出紧凑的低矮出屋面。
     for j,x in enumerate(stairs[u.key]):

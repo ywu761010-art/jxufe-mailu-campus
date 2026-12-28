@@ -49,6 +49,9 @@ def grounds():
         g.finish(('S2' if name=='西湖' else 'S3')+' · '+name,group('S2' if name=='西湖' else 'S3','03 水景'),prop={'水岸':'OSM 轮廓按校图稍作光顺，水位示意'})
 def paths():
     for i,(name,(p,w,k,ident)) in enumerate(roads.items()):
+        if STAGE>=15 and name=='北宿舍中路':
+            import redway15
+            p=redway15.road(p)
         g=Mesh();a=spans(p,2.5)
         z={'city':.015,'path':.081,'campus':.126}[k]+(i%10)*.0026
         if STAGE>=9 and name=='南北区过街轴线':

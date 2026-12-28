@@ -27,6 +27,7 @@ def run(stage):
         q.update(名称=a['title'],局部X米=round(a['xy'][0],3),局部Y米=round(a['xy'][1],3),基底或点位地表相对Z米=round(a['base'],4),
             体块=len(a['blocks']),层数说明=a['floors'],已建或已记录=a['obs'],资料ID=union(a['units'],q['资料ID']),
             证据限度=a['grade']+' · 尺寸估算',未核与待完成=a['est'],建议镜号=union(a['cams'],q['建议镜号']))
+        if k.startswith('R') and k[1:].isdigit():q['体块']=''
         if k=='S2.01':q['已建或已记录']+='。西口穿堂通行，湖侧非机动车单边停车见 SB13'
         if k=='S7.01' and stage<=13:
             q['已建或已记录']+='。商铺及招牌保留 v09，待现场更新'
@@ -52,6 +53,20 @@ def run(stage):
     emit(out/'07_分项台账.csv',records)
     assert previous.joinpath('07_道路清单.csv').exists()
     (out/'07_道路清单.csv').write_bytes((previous/'07_道路清单.csv').read_bytes())
+    if stage>=15:
+        ways=read(previous/'07_道路清单.csv')
+        for r in ways:
+            bid=r['编号']
+            if bid in items and items[bid]['ver']==stage:
+                r['依据']=union(r['依据'],items[bid]['src'])
+                r['限制']=items[bid]['est']+'。仅复原校园景观，路幅与高程未经测量。'
+        if stage==15:
+            import redway15,math
+            line=next(q for q in ways if q['编号']=='R47')
+            p=redway15.road(json.loads(line['中心线XY米']))
+            line.update(起Y=round(p[0][1],3),折线长m=round(sum(math.dist(a,b)for a,b in zip(p,p[1:])),2),
+                     中心线XY米=json.dumps([[round(x,3),round(y,3)] for x,y in p],separators=(',',':')))
+        emit(out/'07_道路清单.csv',ways)
     plants=read(f'06_建模/数据/树点_{tag}.csv')
     trees=Counter(i['分区'] for i in plants)
     print(tag,len(selected),'条目',len(checklist),'组',len(records),'总表',len(plants),'乔木',sum(trees.values()))

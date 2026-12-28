@@ -25,6 +25,11 @@ def update_trees():
             # U11 平整场地，移除原插在步道中线上的一株估栽树，保留外侧行道树。
             remove.append(v);continue
         if not (443.5<y<588 and abs(abs(x-2)-8.57)<.385):continue
+        if STAGE>=15 and x>2 and 498<y<503:
+            # 红砖路口让开至三石球外侧。
+            y=502.85
+            bpy.data.objects[n].location.y=y
+            v[3]=y
         o=bpy.data.objects[n]
         s=1 if x>2 else -1
         counts[s]+=1;side='东' if s==1 else '西'

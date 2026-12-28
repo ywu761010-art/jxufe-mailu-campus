@@ -201,5 +201,8 @@ if version>=12:
     result['建筑核对层']=len(ids[2])
     result['旧照核对层']=len(ids[3])
     result['说明']=result['说明'].replace('原件两层共享网格','四个视图层共享同一套网格，按各层可见性单独筛选')
+if version>=15:
+    result['银杏落叶期']=len(ids[4])
+    result['说明']=result['说明'].replace('四个视图层','五个视图层')
 (root/f'05_核对/{ver}/三维浏览数据.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')
 print('BROWSER_OK',len(payload),nTris,len(targets),out.stat().st_size,round(time.time()-start,2),flush=True)

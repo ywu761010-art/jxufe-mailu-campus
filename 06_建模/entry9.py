@@ -23,7 +23,7 @@ class Gate:
         return {5:3,6:1,7:1,8:2}[self.number]
     @property
     def src(self):
-        return 'I01 U18 '+{5:'M01_05 J07_07 P21_06 P22_15 U06',6:'M01_05 J03 U06',7:'M01_06 J03 U06',8:'M01_06 U06'}[self.number]
+        return 'I01 U18 '+{5:'M01_05 J07_07 P21_06 P22_15 U06',6:('M01_05 J03 U06 F115 F116 F117 F118' if STAGE>=15 else 'M01_05 J03 U06'),7:('M01_06 J03 U06 F119 F120 F121' if STAGE>=15 else 'M01_06 J03 U06'),8:'M01_06 U06'}[self.number]
 GATES=[
  Gate('S1.01',5,0,-310,.272,0,13.05,5.616,1),
  Gate('S7.06',6,1,390,5.701,-9,6.37,3.68,-1),
@@ -209,7 +209,7 @@ def assemble(a):
         if a.number in (6,7,8):
             F.box(walk,s*k0,0,-.39,right-left,13.09,.226,'底座硅灰')
         walk.finish(tag+' · 铺地与止滑带',c,pa)
-        if a.number!=5:frontage(t,F,s*a.clear,-.139 if a.number in (6,7) else -.204)
+        if a.number!=5 and not (STAGE>=15 and a.number in (6,7)):frontage(t,F,s*a.clear,-.139 if a.number in (6,7) else -.204)
     m.finish(base+' · 中央短岛',c,pa,.012)
     if t.v:t.finish(base+' · 岗亭值守窗',c,pa,.013)
 def install(sc):
@@ -260,6 +260,7 @@ def approaches():
             dh=.0 if gate.number!=8 else .216
             g.prism([f.xy(a,b)for a,b in ((s*x1,-5.12*gate.facing),(s*x2,-5.12*gate.facing),(s*x2,-gate.facing*(5.12+length)),(s*x1,-gate.facing*(5.12+length)))],
                 5.46,.094+dh*.038,'底座硅灰','walk')
+        if STAGE>=15 and gate.number in (6,7):continue
         # 人行口两侧保留低矮的种植边缘，沿原有门卫尺度收口。
         for s in (-1,1):
             for j in range(4):

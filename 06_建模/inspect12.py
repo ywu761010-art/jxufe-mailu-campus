@@ -69,7 +69,7 @@ def dorms(sc,cams,units,ray,ret,sheet):
     stage=int(sys.argv[sys.argv.index('--')+1])
     folder=root/'工作' if 'draft' in sys.argv else root/f'05_核对/v{stage}'
     items=json.loads((folder/f'构件_v{stage}.json').read_text('utf8'))
-    ids=[k for k,v in items.items() if v['ver']==12]
+    ids=[k for k,v in items.items() if v['ver']==12 or v.get('residence')]
     assert len(ids)==27 and len(set(ids))==27
     rows=[];issues=[];links=Counter();total=0
     def check(test,label):
@@ -85,9 +85,9 @@ def dorms(sc,cams,units,ray,ret,sheet):
         for name,o in by_name.items():
             val=info.get(name)
             check(val and (len(o.data.vertices),len(o.data.polygons))==tuple(val[-2:]),name+' 点面')
-            check(o.get('阶段')=='v12' and o.get('参考') and o.get('估算') and not o.hide_render,name+' 依据或可见状态')
+            check(o.get('阶段')=='v'+str(item['ver']) and o.get('参考') and o.get('估算') and not o.hide_render,name+' 依据或可见状态')
             links[o.data.name]+=1
-        check(u.get('主楼层数')==b['n'] and u['复查阶段']=='v12',k+' 主体楼层')
+        check(u.get('主楼层数')==b['n'] and u['复查阶段']=='v'+str(item['ver']),k+' 主体楼层')
         z=item['base'];x,y,w,d,a=b['ab']
         corners=[o.matrix_world@Vector(p) for o in children for p in o.bound_box]
         top=max(p.z for p in corners)-z;bottom=min(p.z for p in corners)-z

@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v14'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v15'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -506,7 +506,7 @@ function render(fast){
  $('#scale b').textContent=length+' m';$('#scale i').style.width=(length*H/h)+'px';
  $('#readout').textContent='X '+Math.round(at[0])+'　Y '+Math.round(at[1])+'　'+Math.round(elev)+'°';
  $('#runtime').textContent=(tri/1e4).toFixed(1)+' 万面';
- $('#qualityText').textContent=fast?'旋转与平移中':compareLayer()===8?'04 · 旧照核对':compareLayer()===4?'03 · 建筑核对':opt.early?'02 · 横臂灯':'01 · 装饰灯';
+ $('#qualityText').textContent=fast?'旋转与平移中':compareLayer()===16?'05 · 银杏落叶期':compareLayer()===8?'04 · 旧照核对':compareLayer()===4?'03 · 建筑核对':opt.early?'02 · 横臂灯':'01 · 装饰灯';
  cv.dataset.layer=String(compareLayer()||(opt.early?2:1));
  labels(axes,w,h);
  if(!wasFast&&!fast&&gl.getError()!==gl.NO_ERROR)throw Error('图形设备无法显示模型，请尝试图册或 Blender。');
@@ -624,6 +624,8 @@ function explain(key){
    action(l,'中桥扶梯',()=>goto('S7.E'));
    link(l,'生肖照片对照 ↗','13_现场钟楼与生肖.html#N12')
   }
+  const northBook={'S7.06':'D21','N2.07G':'D23',R39:'D26',R44:'D34',R46:'D43',R47:'D30',R60:'D45','N2.01':'D37','N2.02':'D41','N2.03':'D31','N2.04':'D49','N2.07':'D29','N2.08':'D49'};
+  if(northBook[key])link(l,'北区宿舍与道路 ↗','15_北区宿舍沿路核对.html#'+northBook[key]);
   if(['S7.01','S7.02','S5.03','S6.04'].includes(key))link(l,'商街与食堂 ↗','14_商街和食堂实景.html#'+({'S7.01':'S21','S7.02':'S44','S5.03':'S41','S6.04':'S53'})[key]);
   if(key==='S7.P'||key==='S7.01')link(l,'v09 对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
@@ -646,7 +648,8 @@ function explain(key){
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true
 }
 // 第三、四层直接使用 Blender 已验证的可见组合，退出后保留原先的显示选择。
-function compareLayer(){return current==='V37'?8:current==='V36'||current==='V34'?4:0}
+const winter15=new Set([21,22,23,24,25,26,28,29,30,31,32,33,50,51,52,53,54].map(n=>'D'+n));
+function compareLayer(){return winter15.has(current)?16:current==='V37'?8:current==='V36'||current==='V34'?4:0}
 function switchBook(k){
  const view=compareLayer();
  for(const id of ['leaves','hill','early']){

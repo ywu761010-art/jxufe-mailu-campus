@@ -69,7 +69,7 @@ def furniture():
             if i%3:
                 x,y=f.xy(5.8,j*.92)
                 kettle(g,x,y,5.622,1.38,1.02,.71,['wine','copper','privet'])
-    for i in range(9):
+    for i in range(9 if STAGE<15 else 0):
         f=Frame(59.6+i*9.43,587.3-i*1.608,5.55,-9.49)
         if i==4:continue
         f.box(g,0,0,.044,4.2,1.13,.44,'hedge')
