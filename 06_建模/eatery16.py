@@ -8,6 +8,10 @@ CX,CY=179.116,741.646
 B=208.298
 step=4.391
 h=11.882
+# v21 根据西端和中至东角的相对位置收短西弧，东侧台阶及后勤定位沿用原版。
+def station(a):return a
+if STAGE>=21:
+    from datum21 import START as lo,mapped as station
 def face(d,r=R):
     return Frame(CX,CY,5.55,d+90).sub(0,-r)
 def arc(g,a,b,l,r,z,dh,m,top=None,n=0):
@@ -16,15 +20,16 @@ def build(u):
     global h
     assert tuple(u.blocks[0].ab)==(CX,CY,33.,R,lo,hi)
     g,d,t,v,r=Mesh(),Mesh(),Mesh(),Mesh(),Mesh()
+    edge=station(B)
     arc(g,lo,hi,33,R,.023,h-.023,'white16','ntLightRoof10',140)
     arc(r,lo,hi,R-.188,R+.011,h-.041,.143,'upper16',n=140)
     arc(r,lo,hi,33,33.27,h,.323,'frame16',n=100)
     for a,dh,w,m in [(.031,.379,.064,'stone16'),(3.948,.144,.538,'frame16'),(7.737,.113,.688,'upper16'),
                       (7.674,.066,.544,'drip16'),(10.12,.062,.13,'cream16')]:
-        arc(d,B,hi,R-.038,R+w,a,dh,m,n=129)
+        arc(d,edge,hi,R-.038,R+w,a,dh,m,n=129)
     # 规定等角节距，只在 F153 与 F154 共同覆盖的西半弧按窗位复查。
     for j in range(24):
-        f=face(B+step*(j+.5))
+        f=face(station(B+step*(j+.5)))
         glazing(v,f,0,-.07,8.356,1.431,1.579,'window16'if j%4 else 'clean16',2,1,'iron16',.057)
         f.box(t,0,-.303,10.017,1.86,.916,.131,'frame16')
         f.box(t,0,-.757,10.094,1.895,.154,.115,'upper16')
@@ -33,12 +38,12 @@ def build(u):
         if j in (2,3,4,6,15,18,20):
             northfront.ac(t,f,-.943,-.012,7.841,.773)
         if j in (3,6,9,14,19):
-            x=face(B+j*step)
+            x=face(station(B+j*step))
             for i in (-1,1):
                 x.cyl(t,.143*i,-.171,.102,.068,11.388,'iron16',9)
                 for z in range(2,10,2):x.box(t,.143*i,-.089,z,.169,.269,.039,'drip16')
         if j%2:continue
-        q=face(B+step*(j+1))
+        q=face(station(B+step*(j+1)))
         glazing(v,q,0,-.099,4.814,5.616,2.115,'window16' if j%4 else 'clean16',7,1,'edge16',.055)
         q.box(d,0,-.205,6.537,5.68,.071,.051,'iron16')
         q.box(d,0,-.113,4.723,5.669,.291,.117,'cream16')
@@ -50,8 +55,8 @@ def build(u):
                 q.box(d,-2.39+.798*i,-.179,4.944,.659,.032,1.473,('leaf16','ocean16','text16','holly15','teal15')[(i+j)%5])
                 q.box(d,-2.39+.798*i,-.204,5.989,.436,.022,.119,'bone16')
         if not j:
-            for s in range(14):q.box(d,0,-.101,.288+.204*s,6.66,.182,.198,'fog16'if s%2 else'grey15')
-            q.box(t,-.241,-.312,3.159,6.563,.486,.772,'market16')
+            for s in range(14):q.box(d,0,-.101,.288+.204*s,6.508 if STAGE>=21 else 6.66,.182,.198,'fog16'if s%2 else'grey15')
+            q.box(t,-.105 if STAGE>=21 else -.241,-.312,3.159,6.342 if STAGE>=21 else 6.563,.486,.772,'market16')
             letter(u,q,'03 餐厅低层','校园超市','校园超市',1.176,-.579,3.573,2.68,.445,'bone16','F153','超市主字可读，旁边较小的商标待核，留出色块。',.023)
             q.box(t,-1.784,-.554,3.539,1.971,.017,.064,'paving15')
         else:
@@ -65,7 +70,7 @@ def build(u):
             for m in (-1,1):
                 for k in range(2):northfront.ac(t,q,3.652+.52*m,-.029,.227+k*.73,.855)
     # 西端的方框向后延续。框架上方和中间皆不填平。
-    f=face((lo+B)/2)
+    f=face((lo+edge)/2)
     f.box(g,0,.143,.075,3.802,.554,13.031,'white16')
     for j in range(3):
         glazing(v,f,0,-.191,.94+j*3.678,1.448,1.769,'graph16',2,1,'iron16',.069)
@@ -97,7 +102,7 @@ def build(u):
     roofedge(r,a,19.64,16.88,5.08,'white16',.24,.14)
     for i in (-1,0,1):glazing(v,a.sub(5.112*i,8.47,0,180),0,-.076,1.435,3.514,2.385,'window16',4,2,'edge16',.07)
     for a,n,l in [(g,'三层连续外弧与独立后厅','01 弧墙'),(t,'短窗檐、落水管与外机','02 立面细部'),(v,'一二层横窗、顶层独窗及后侧估计','02 立面细部'),(d,'低层檐口、店招底色和竖贴','03 餐厅低层'),(r,'西端镂空框与后弧屋面','04 屋面')]:
-        piece(u,a,l,n,0,'F153 F154 I01 OSM','外侧窗按共有地标匹配，东背弧、内弧、后厅和屋面设施估计。三层进深暂沿用下层包络。')
+        piece(u,a,l,n,0,'F150 F152 F153 F154 I01 OSM' if STAGE>=21 else 'F153 F154 I01 OSM','外侧窗按共有地标匹配，东背弧、内弧、后厅和屋面设施估计。三层进深暂沿用下层包络。')
     gate(u)
     plaza(u)
 def gate(u):
@@ -160,6 +165,10 @@ def plaza(u):
     tile(t,f,-33.48,10.806,15.984,22.201,.177,16,22,'grey15')
     slab(g,f,35.703,9.332,17.851,21.004,.18,'paving15')
     tile(t,f,35.703,9.339,17.848,21,.18,18,22,'grey15')
+    if STAGE>=21:
+        # 框架后缩后，前场铺装仍在。石板止于原路缘，和低绿篱相接。
+        arc(g,203.931,lo,49.04,56.883,-.032,.219,'stone15','paving15')
+        slab(g,f,-32.637,20.145,13.537,7.98,.175,'paving15')
     arc(g,lo,hi,50.291,56.883,-.032,.219,'stone15','paving15')
     for k in range(67):
         a=face(lo+(hi-lo)*k/66)
@@ -167,6 +176,7 @@ def plaza(u):
     for k in range(1,7):
         arc(t,lo,hi,R+k-.06,R+k-.044,.183,.009,'grey15')
     for start,end in [(205.61,208.017),(226.62,233.4),(234.8,244.423),(245.92,254.414),(271.26,277.27),(279.61,291.34),(295.12,308.391)]:
+        start,end=station(start),station(end)
         arc(g,start,end,R+.891,R+2.724,.159,.229,'curb16','holly15')
         count=max(1,round((end-start)/3.225))
         for i in range(count):
@@ -177,13 +187,16 @@ def plaza(u):
             for j in range(3):
                 b.ball(*q.pt(.631*cos(j*2),-1.784+.624*sin(j*2),3.951+.392*sin(j)),1.238,1.043,1.537,'ball15'if j==1 else 'holly15',9,6,noise=.168,smooth=False)
     # 靠西侧的两轮车棚，沿弧面前坪南北放置。后方旧 NB01 点位留在更北侧。
-    p=Frame(133.606,694.627,5.55,79)
-    p.box(t,0,0,2.771,13.431,3.084,.123,'iron16','white16')
-    for i in range(4):
+    if STAGE>=21:
+        import forecourt21
+        p=forecourt21.shelter(u,t,b,g)
+    else:p=Frame(133.606,694.627,5.55,79)
+    if STAGE<21:p.box(t,0,0,2.771,13.431,3.084,.123,'iron16','white16')
+    for i in range(4 if STAGE<21 else 0):
         x=-6.594+4.393*i
         p.box(t,x,1.241,.17,.113,.126,2.622,'ivory16')
         p.beam(t,(x,1.248,2.073),(x,-.395,2.757),.11,.079,'iron16')
-    for j in range(11):
+    for j in range(11 if STAGE<21 else 0):
         p.box(t,-6.582+j*1.318,0,2.882,.043,3.048,.027,'upper16')
     for j in range(16):
         if j%6==2:continue
@@ -199,6 +212,9 @@ def plaza(u):
     for x,d in [(-12.019,11.927),(11.85,8.216)]:
         f.box(g,x,-14.095,.093,d,.987,.261,'frame16')
         hedge(b,f,x,-14.091,.194,d,.968,.681,'holly15',342)
-    hedge(b,p,0,2.245,.173,14.051,1.036,.844,'wine15',489)
+    if STAGE>=21:
+        from forecourt21 import eastlot
+        eastlot(u,f,g,t)
+    if STAGE<21:hedge(b,p,0,2.245,.173,14.051,1.036,.844,'wine15',489)
     for mesh,title in [(g,'弧形铺地与方形前坪'),(t,'车棚、石缝和停车线'),(b,'乔灌组合与路缘矮篱')]:
         piece(u,mesh,'06 前场停车',title,0,'F153 F154 I01 L01','前坪宽深、车辆、树列和车棚开间估计，车辆为无牌示意。')

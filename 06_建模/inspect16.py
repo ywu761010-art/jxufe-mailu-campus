@@ -38,8 +38,14 @@ def extra(sc,cams,units,ray,ret,sheet,dest,tests):
         for y in [-2.78,-1.257]:
             ray(f'第三食堂踏步 {i} {y}',f(x,y,z+.06),f(x,y,z-.065),True)
             ray(f'第三食堂梯段头顶 {i} {y}',f(x,y,z+.063),f(x,y,z+2.031))
+    import sys
+    current=int(sys.argv[sys.argv.index('--')+1])
     for i in range(11):
-        f=radial(208.298+4.391*(i+.5))
+        a=208.298+4.391*(i+.5)
+        if current>=21:
+            from datum21 import mapped
+            a=mapped(a)
+        f=radial(a)
         ray('食堂正弧外墙 '+str(i),f(0,-.821,9.932),f(0,.283,9.932),True)
     f=frame(2.022,541.3,5.55,-9.888)
     from garden16 import U,V

@@ -305,6 +305,37 @@ def sports():
        60:((219.33,210.102,8.216),0,89.86,153.74,198.681,93.114)}
     return lenses20.positions(),{k-20:v for k,v in poses.items()}
 
+def extend21(out,book,stage):
+    # 已有的跨楼视角沿用编号。旧版册页不覆盖；现场入口链接到新图。
+    import lenses21
+    from 对照册 import pages
+    with (base/'视角21.csv').open(encoding='utf-8-sig',newline='')as f:
+        rows={r['镜号']:r for r in csv.DictReader(f)}
+    poses={
+        21:(264,154,0,43.2),22:(65,38,37,20),23:(104,59,72,13),
+        24:(36,25,23,14),25:(15,10,7.1,11),26:(96,56,55,9),
+        27:(36,20,16.4,8),28:(116,91,0,39),29:(129,87,0,45),
+        30:(226,105,84,17),31:(40,29,31,45),32:(61,39,38,28),
+        33:(68,40,29,16),34:(56,38,22,11)}
+    group='教学路与实训楼'
+    for k,camera in lenses21.positions().items():
+        r=rows[k];coords,yaw,pitch,span,height,cut=framed(camera,*poses[int(k[1:])])
+        assert k not in book and r['三维位置']==k
+        out.append([group+' · '+r['组别'],k,r['对象'],camera[0],[round(q,4)for q in coords],
+                   *[round(q,3)for q in (yaw,pitch,span,height,cut)],k,r['观察项']+r['边界']])
+        book[k]=f'21_{pages[21][0]}.html#{k}'
+    # 与旧版同名的机位，仅更新这轮新拍的册页和说明。
+    for a in out:
+        k=a[1]
+        if k not in rows or k.startswith('I'):continue
+        q=rows[k]
+        book[k]=f'21_{pages[21][0]}.html#{k}'
+        a[-1]=q['观察项']+q['边界']
+        if k in ('B47','B48','B49'):
+            p=lenses21.adjust[k]
+            dims={'B47':(44,26,29,16),'B48':(15,9,5.12,9),'B49':(35,20,17,12)}[k]
+            center,yaw,pitch,w,h,d=framed(('',p[0],p[1]),*dims)
+            a[4:10]=[center,round(yaw,3),pitch,w,h,d]
 def save(stage):
     from 对照册 import pages
     out=[];book={}
@@ -332,6 +363,7 @@ def save(stage):
     if stage>=16:
         for a,b in [('D45','B56'),('D46','B57'),('D47','B56'),('D48','B59')]:
             book[a]=book[b]
+    if stage>=21:extend21(out,book,stage)
     dump=lambda a:json.dumps(a,ensure_ascii=False,separators=(',',':'))
     (root/'07_三维/现场视角.js').write_text('/* 由 06_建模/现场浏览.py 生成。米制位置、简化视角与对照册索引。 */\nwindow.MAILU_SCENES=[\n'+',\n'.join(map(dump,out))+'\n];\nwindow.MAILU_BOOKS='+dump(book)+';\n',encoding='utf8')
     print('FIELD VIEWS',stage,len(book))

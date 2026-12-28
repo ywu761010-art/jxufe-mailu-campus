@@ -165,6 +165,7 @@ def embellish(cameras):
         if not any((u-x)**2+(v-y)**2<21**2 for u,v,_ in positions):continue
         o=bpy.data.objects[name]
         if STAGE>=20 and '乐群树列'in o:continue
+        if STAGE>=21 and '核冬枝'in o:continue
         typ,num=idx[o.data]
         o.data=tree_model(typ,num,1);n+=1
     print('NEAR_PLANTS',n,flush=True)

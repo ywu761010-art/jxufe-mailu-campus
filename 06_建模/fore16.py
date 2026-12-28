@@ -21,6 +21,7 @@ def business(u):
         for j in range(5):
             f.box(t,x,-9.339-2.46*j,.17,5.41,.087,.019,'line15')
             if j==4 or (i<0 and j==2):continue
+            if STAGE>=21 and i>0 and j==3:continue  # L16 侧前方留空一格，保留停车线。
             car(u,f.sub(x,-10.636-2.46*j,.186,90 if i<0 else -90),j+2*i+2,'F151 F152','04 两列泊车')
         f.box(t,7.091*i,-14.265,.17,.083,9.878,.019,'line15')
     # 东端靠裙房的垂直车位及后方一列树、篱和压顶。

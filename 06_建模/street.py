@@ -39,6 +39,10 @@ def road():
                     if STAGE>=17 and -170<x<-156 and -151<y<-141:continue
                     if STAGE>=15 and n=='北区南大道' and x>2 and (494<y<505 or 532<y<548 or 452<y<464 or 505<y<511 or 554<y<564):continue
                     if STAGE>=15 and n in ('北区宿舍中路','北宿舍中路','北区东西路') and x<154:continue
+                    if STAGE>=21 and n=='北区教学路':
+                        if s<0 and 98<x<134:continue
+                        if s>0 and (78<x<91 or 99<x<114 or 122<x<131):continue
+                    if STAGE>=21 and n=='北区东西路' and s<0 and 219.061<x<226.812:continue
                     if STAGE>=20 and n=='乐群大道' and x<160 and (-80.3<y<-68.8 or -60<y<-48 or 21.58<y<32.82):continue
                     if STAGE>=18 and -127.78<x<-120.18 and 117<y<119:continue
                     if STAGE>=14 and -168<x<-156 and 290<y<306:continue
@@ -54,6 +58,7 @@ def road():
                 if STAGE>=17 and n in ('尚仁路','敬业大道'):continue
                 for v in along(p,8.3 if city else 7.62):
                     if at_split(v.x,v.y,k):continue
+                    if STAGE>=21 and n=='北区教学路' and 56<v.x<190:continue
                     if STAGE>=20 and n=='乐群大道' and -88<v.y<313:continue
                     if not city and abs(v.x)<12 and 249<v.y<332:continue
                     g.stripe([v.xy(-1.39,gap),v.xy(1.39,gap)],.12 if city else .096,z+.037,'line' if city else 'yellow',.016,True)

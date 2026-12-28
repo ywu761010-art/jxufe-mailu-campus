@@ -186,7 +186,11 @@ def portal(u):
     b.ball(*f.pt(-8.179,-6.245,.586),1.227,.549,.721,'copper15',9,5,noise=.231,smooth=False)
     f.box(g,-7.11,-9.833,.093,.156,11.654,.194,'curb16')
     f.box(g,7.323,-9.833,.082,.137,11.654,.214,'curb16')
-    for j,x in enumerate((-37.927,-44.08,-50.235)):
-        car(u,f.sub(x,-14.633,.168,90),2+j,'F149','12 北翼路侧')
+    if STAGE>=21:
+        import forecourt21
+        forecourt21.roadside(u,f,g,d)
+    else:
+        for j,x in enumerate((-37.927,-44.08,-50.235)):
+            car(u,f.sub(x,-14.633,.168,90),2+j,'F149','12 北翼路侧')
     for mesh,name in ((g,'低翼与石材正门框、侧坡道'),(v,'上部蓝玻与主门窗'),(d,'竖格栅、吊顶、台阶、扶手和坡道栏杆'),(b,'树荫下的置石与球灌木')):
         piece(u,mesh,'11 北向正门',name,0,'F147 F148 F149','门廊厚度、坡道和绿化落点按遮挡处估计。')

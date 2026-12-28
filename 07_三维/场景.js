@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v20'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v21'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -163,7 +163,7 @@ function drawScene(axes,center,w,h,meter,fast,pass){
 const refNames={
  'S1.01':'南门','S1.02':'图文信息大楼','S2.01':'一教','S3.01':'二教','S4.01':'大学生活动中心','S4.02':'大礼堂','S4.03':'体育馆','S4.T':'田径场',
  'S7.01':'商业街西段','S7.02':'商业街东段','S7.T1':'假山水塔','S7.P':'十二生肖广场','S6.01':'和庐 A','S6.02':'和庐 B','S6.03':'和庐 C',
- 'N1.01':'三教','N1.02':'中至大楼','N4.01':'实训楼 · 方案','N3.M':'管理思想文化园','N3.R':'红色文化广场','S7.06':'6 号门','N2.07G':'7 号门','N1.08':'8 号门'
+ 'N1.01':'三教','N1.02':'中至大楼','N4.01':'实训大楼','N3.M':'管理思想文化园','N3.R':'红色文化广场','S7.06':'6 号门','N2.07G':'7 号门','N1.08':'8 号门'
 };
 const major=['S7.T1','S4.01','S7.01','S1.02','N1.01','S4.T','S1.01','N1.02','S2.01','S3.01','N4.01','S4.03','S6.02','N3.R','N2.03','S5.11','S7.P','S2.L','S3.L','N1.08','N2.07G','S4.02','S7.02','S7.06'];
 const near=Object.keys(features).filter(k=>['校门','广场','水景','运动','建筑'].includes(features[k].kind));
@@ -312,6 +312,7 @@ function fieldMeta(node,k){
  const l=el('div',node);l.id='links';
  if(r){link(l,'在立面标记本牌 ↗',shopPage+r.id);link(l,'相近视角 ↗',exhibit(a.frame))}
  else link(l,'照片与模型 ↗',exhibit(a.frame)||('09_实地核对.html#'+a.frame));
+ if(['B55','B56','B57','B58','B59','B60','D45','D46','D47','D48'].includes(k))link(l,'老子像位置核对 ↗','现场总索引.html#'+(k==='B58'?'F134/B58':'F137/'+(k.startsWith('B')?k:'B56')));
  action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
  else for(const [id,alt] of stops){
@@ -636,6 +637,8 @@ function explain(key){
   }
   const northBook={'S7.06':'D21','N2.07G':'D23',R39:'D26',R44:'D34',R46:'D43',R47:'D30','N2.01':'D37','N2.02':'D41','N2.03':'D31','N2.04':'D49','N2.07':'D29','N2.08':'D49'};
   const schoolBook={'N1.01':'B31','N1.02':'B40','N1.03':'B45',R46:'B59',R60:'B56',R61:'B60'};
+  const roadBook={'N4.01':'I23','N1.01':'I34','N1.02':'I33','N1.03':'B45','N4.05':'I31','N4.06':'I31','N4.09':'I32','N4.10':'I32'};
+  if(roadBook[key])link(l,'实训楼与北区教学路 ↗',exhibit(roadBook[key]));
   if(schoolBook[key])link(l,'北区教学与三教南园 ↗',exhibit(schoolBook[key]));
   if(northBook[key])link(l,'北区宿舍与道路 ↗','15_北区宿舍沿路核对.html#'+northBook[key]);
   if(['S7.01','S7.02','S5.03','S6.04'].includes(key))link(l,'商街与食堂 ↗','14_商街和食堂实景.html#'+({'S7.01':'S21','S7.02':'S44','S5.03':'S41','S6.04':'S53'})[key]);
@@ -643,7 +646,7 @@ function explain(key){
   link(l,'图册与资料 ↗',$('#back').href);
   const id=f.views[0];
   if(exhibit(id))link(l,'逐项对照 ↗',exhibit(id));
-  if(id&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本次复核 ↗','09_实地核对.html#'+id);
+  if(id&&!exhibit(id)&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本次复核 ↗','09_实地核对.html#'+id);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
   if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/S09');
   if(key==='S7.T1')link(l,'塔冠视线 ↗','打开麦庐园.html#compare/Y06');
@@ -651,7 +654,7 @@ function explain(key){
   const meta={all:['麦庐园南北区','沿菊圃路分为南北两区。点选建筑或地名可查看对应条目，双击建筑可以靠近。'],south:['南区','从南门沿明德广场、至善广场到图文信息大楼。西侧为林地与商业街，东侧可见和庐与田径场。'],north:['北区','北区教学、文化广场和生活区。西南侧缺口为校园用地外。新建宿舍的编号次序仍需核实。']}[key];
   el('div',node,'id','江西财经大学　/　'+(key==='all'?'全校鸟瞰':'区域鸟瞰'));el('h2',node,'',meta[0]);
   el('p',node,'',meta[1]);
-  el('p',node,'note',key==='north'?'数字经济实训大楼按公开方案建模，施工进度及落成外观没有足够依据。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
+  el('p',node,'note',key==='north'?'校方已提及实训楼暑期交付。西面按远景推定，南面入口按公开方案估绘。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
   const l=el('div',node);l.id='links';
   for(const k of key==='north'?['P35','P34','G07','G08']:['P32','W01','H16','M11','T01','S09','S02','P35'])action(l,({P32:'一教停车',W01:'西看台',H16:'荟庐入口',M11:'地图植坛',T01:'至善篱字',S09:'双扶梯',S02:'快递店招',P35:'银杏大道',P34:'行道树',G07:'七号门',G08:'八号门'})[k],()=>goto(k));
   link(l,'钟楼与生肖 ↗','11_生肖与钟楼.html');link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','09_实地核对.html');
@@ -670,7 +673,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.03','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':'12_宿舍逐栋核对.html');
+ $('#pairedBook').href=paired||(['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.03','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':'12_宿舍逐栋核对.html');
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
