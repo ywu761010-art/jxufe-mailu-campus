@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend','03_全校/麦庐园_v18_服务中心图书馆与至善广场.blend','03_全校/麦庐园_v19_荟庐湖侧与西湖.blend','03_全校/麦庐园_v20_体育馆与田径场西看台.blend','03_全校/麦庐园_v21_实训大楼与全校机位校订.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend','03_全校/麦庐园_v14_东西商业街与两座食堂.blend','03_全校/麦庐园_v15_北区宿舍与银杏大道.blend','03_全校/麦庐园_v16_北区三教中至与第三食堂.blend','03_全校/麦庐园_v17_一二教与校训中轴.blend','03_全校/麦庐园_v18_服务中心图书馆与至善广场.blend','03_全校/麦庐园_v19_荟庐湖侧与西湖.blend','03_全校/麦庐园_v20_体育馆与田径场西看台.blend','03_全校/麦庐园_v21_实训大楼与全校机位校订.blend','03_全校/麦庐园_v22_萃庐环庭与一二教连廊.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -130,7 +130,7 @@ def inspect_file(stage):
         cc=[dict(镜号=k,名称=o.name.split(' · ',1)[1],类型=o.data.type,宽=o['建议宽'],高=o['建议高'],参考=o['照片依据'],位置=list(o.location),旋转=list(o.rotation_euler),焦距mm=o.data.lens,正交画幅m=o.data.ortho_scale,偏移X=o.data.shift_x,偏移Y=o.data.shift_y,曝光补偿EV=o.get('曝光补偿EV',0)) for k,o in sorted(cams.items())]
         if code>=6:
             for c in cc:c['视图层']=cams[c['镜号']].get('建议视图层',sc.view_layers[0].name)
-        (dest/(f'镜头_v{code:02d}.json' if code>=6 else '镜头.json')).write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8')
+        (dest/(f'镜头_v{code:02d}.json' if code>=6 else '镜头.json')).write_text(json.dumps(cc,ensure_ascii=False,indent=1),'utf8',newline='\n' if code>=22 else None)
     print('REOPEN',stage,r['pass'],sc.name,'objs',len(objs),'info',str(errors)[:870],'sec',round(time.time()-t,2),flush=True)
     return r
 if __name__=='__main__':

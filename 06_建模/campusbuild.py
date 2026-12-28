@@ -146,6 +146,10 @@ def college(u,b,g,t,r,z):
     for i,(fr,L) in enumerate(front(x,y,w,d,a,z)):
         if STAGE>=18 and u.key=='S4.01' and i==2:continue
         longface=(i%2==0)==side
+        if STAGE>=22 and cui and b.name=='北翼' and i==0:
+            from gallery22 import graywall
+            graywall(fr,L,h,n,g,t)
+            continue
         if STAGE>=9 and hui:
             if b.name=='西楼' and i==1:
                 from hui9 import west_face
@@ -380,6 +384,7 @@ def unit_mesh(u):
     for b in u.blocks:
         g=Mesh();t=Mesh();r=Mesh();z=u.base+b.z
         k=b.form
+        if STAGE>=22 and u.key=='S2.03' and b.form=='entrance':continue
         if STAGE>=19 and u.key=='S2.03' and b.name in ('南翼','环廊'):continue
         if STAGE>=9 and k=="huiDoor":continue
         if STAGE>=4 and k in ['opengallery','dayroof','passhall','oculus','foyer','pergola2']:

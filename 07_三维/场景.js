@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v21'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v22'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -58,7 +58,7 @@ const sectionDepth=program(vsrc,'in vec3 world;uniform vec4 clipPlane;void main(
 const picking=program(vsrc,'flat in vec3 meta;out vec4 color;void main(){float id=meta.y;color=vec4(mod(id,256.),floor(id/256.),0.,255.)/255.;}');
 const view=program(vsrc,[
 'in vec3 world; flat in vec3 meta;out vec4 color;',
-'uniform mat4 lamp;uniform vec3 sun,eye;uniform sampler2D card,shadowMap;uniform bool shadow,white;uniform float texel,bias;',
+'uniform mat4 lamp;uniform vec3 sun,eye,eyePos;uniform bool perspective;uniform sampler2D card,shadowMap;uniform bool shadow,white;uniform float texel,bias;',
 'float occult(vec3 at,float d){',
 ' vec3 s=(lamp*vec4(at,1.)).xyz*.5+.5;',
 ' if(any(lessThan(s.xy,vec2(.006)))||any(greaterThan(s.xy,vec2(.994))))return 1.;',
@@ -67,7 +67,7 @@ const view=program(vsrc,[
 ' return soft/9.;}',
 'void main(){',
 ' vec3 N=normalize(cross(dFdx(world),dFdy(world)));',
-' if(dot(N,eye)<0.)N=-N;',
+' vec3 toEye=perspective?normalize(eyePos-world):eye;if(dot(N,toEye)<0.)N=-N;',
 ' vec4 sampleColor=texelFetch(card,ivec2(int(meta.x+.5),0),0);',
 ' vec3 base=sampleColor.rgb;float opt=floor(sampleColor.a*255.+.5);',
 ' if(white&&meta.z>.5){base=mix(vec3(.83,.83,.79),base,.09);opt=0.;}',
@@ -76,7 +76,7 @@ const view=program(vsrc,[
 ' vec3 sky=mix(vec3(.549,.573,.571),vec3(.834,.858,.905),up);',
 ' vec3 finalColor=base*(sky+vec3(.376,.335,.265)*lit);',
 ' if(opt==1.)finalColor=base*(.79+.16*up+.15*v+.15*d);',
-' if(opt==2.||opt==3.){float rim=pow(1.-clamp(dot(N,eye),0.,1.),2.);finalColor=mix(finalColor,vec3(.59,.773,.83),.13+.37*rim);}',
+' if(opt==2.||opt==3.){float rim=pow(1.-clamp(dot(N,toEye),0.,1.),2.);finalColor=mix(finalColor,vec3(.59,.773,.83),.13+.37*rim);}',
 ' if(opt==3.){vec2 cells=mod(floor(gl_FragCoord.xy),2.);if(cells.x+cells.y>.5)discard;}',
 ' color=vec4(clamp(finalColor,0.,1.),1.);}'
 ].join('\n'));
@@ -128,7 +128,7 @@ const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true
 let current='all',name='',zoom=1,yaw=-66,elev=52,at=[6,193,12],h0=1080,aspect=1,W=1,H=1,scale=1,queued=false,timer=0,quick=false,wasFast=false;
 // 体育馆入口的三个正交近景剖到外梯前，忽略被剖开的近排树冠。转动时恢复完整实景布局。
 const nearGym=()=>/^(W21|W23|W26)$/.test(current)&&inRange(stops.get(current));
-function drawScene(axes,center,w,h,meter,fast,pass){
+function drawScene(axes,center,w,h,meter,fast,pass,film=null){
  const trim=nearGym();
  const bit=compareLayer()||(opt.early?2:1);let visible=0,tri=0;
  const lvls=src.levels,halfW=w*.5,halfH=h*.5;
@@ -142,10 +142,16 @@ function drawScene(axes,center,w,h,meter,fast,pass){
    if(concealed.has(k))continue;
    if(trim&&flag&&pos[0]>148.3&&pos[0]<161.6&&Math.abs(pos[1]-at[1])<19.6)continue;
    if(solo&&k==='S7.P'&&radius<2.45&&Math.hypot(pos[0]-fig[2],pos[1]-fig[3])>1.39)continue;
-   const delta=sub(pos,center);
-   if(Math.abs(dot(delta,axes[0]))>halfW+radius||Math.abs(dot(delta,axes[1]))>halfH+radius)continue;
-   if(radius<meter*(fast?1.3:.17))continue;
-   trees=flag>0;sc=Math.min(sc,size);
+   const delta=sub(pos,film?film.pos:center);
+   let pixel=meter;
+   if(film){
+    const d=dot(delta,film.D);
+    if(d+radius<film.near||d-radius>film.far)continue;
+    if(film.planes.some(([v,c,l])=>dot(v,delta)+c < -radius*l))continue;
+    if(!film.flat&&pass!=='pick')pixel=film.scale*Math.max(.4,d-radius);
+   }else if(Math.abs(dot(delta,axes[0]))>halfW+radius||Math.abs(dot(delta,axes[1]))>halfH+radius)continue;
+   if(radius<pixel*(fast?1.3:.17))continue;
+   trees=flag>0;sc=Math.min(sc,film&&pixel>0?size*meter/pixel:size);
    group.work.set(m,n*14);n++
   }
   if(!n)continue;
@@ -311,7 +317,9 @@ function fieldMeta(node,k){
  if(a.cut)el('span',node,'cutstate','');
  const l=el('div',node);l.id='links';
  if(r){link(l,'在立面标记本牌 ↗',shopPage+r.id);link(l,'相近视角 ↗',exhibit(a.frame))}
- else link(l,'照片与模型 ↗',exhibit(a.frame)||('09_实地核对.html#'+a.frame));
+ else link(l,'分区对照 ↗',exhibit(a.frame)||('打开麦庐园.html#views/'+a.frame));
+ const currentShot=exhibit(a.frame)?.split('#')[1]||a.frame;
+ if(/^[A-Z][0-9]{2}$/.test(currentShot))link(l,'本版大图 ↗','打开麦庐园.html#views/'+currentShot);
  if(['B55','B56','B57','B58','B59','B60','D45','D46','D47','D48'].includes(k))link(l,'老子像位置核对 ↗','现场总索引.html#'+(k==='B58'?'F134/B58':'F137/'+(k.startsWith('B')?k:'B56')));
  action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
@@ -487,31 +495,172 @@ function labels(axes,width,height){
  }
  pins.replaceChildren(...children)
 }
+// v22 · 原机位。两种浏览共用同一套网格、图层、材质和阴影贴图。
+// 取景框内可与静帧逐点对照。画幅以外仍渲染周边，方便从一栋楼转向另一栋楼。
+const lenses=window.MAILU_LENSES;
+if(!lenses||Object.keys(lenses.frames).length!==625)throw Error('原机位数据不完整，请检查 07_三维 文件夹。');
+const nativeSelect=$('#nativeShots'),shotKeys=Object.keys(lenses.frames).sort(),guide=$('#printFrame'),
+      nativeButton=$('#original'),hint=$('#hint'),hint0=hint.textContent;
+let shot=null;
+const clusters='A 总图与鸟瞰|B 轴线与北区|C 片区总览|D 宿舍与地标|E 建筑与街道|F 景观与校园生活|G 校门|H 荟庐与西湖|I 实训楼一带|J 一二教与中轴|K 商街与教学区|L 教学楼与中至|M 明德广场|N 钟楼与生肖|P 停车与银杏|Q 商街、图书馆与公寓|R 楼宇近景|S 商街与食堂|T 至善广场|V 宿舍与教工公寓|W 看台与体育馆|X 高位查验|Y 林地与地标|Z 钟楼与生肖近景';
+for(const title of clusters.split('|')){
+ const group=el('optgroup',nativeSelect);group.label=title;
+ for(const id of shotKeys.filter(k=>k[0]===title[0]))el('option',group,'',id+'　'+lenses.frames[id].n).value=id
+}
+nativeSelect.onchange=()=>{if(nativeSelect.value)goto('cam/'+nativeSelect.value)};
+const lookupShot=k=>Object.hasOwn(lenses.frames,k)?lenses.frames[k]:null;
+const recenter=(k,fallback='all')=>stops.has(k)||Object.hasOwn(features,k)||['north','south'].includes(k)?k:fallback;
+function chooseFrame(k){
+ const target=stops.get(k)?.frame,group=lenses.centres[parentKey(k)]||[];
+ const preset=({all:'B55',north:'B55',south:'J42','S7.T1':'D01','S7.P':'N19','S7.01':'S09','S7.02':'S51','S7.U':'S09','S7.E':'S09','S7.R':'S09','S4.T':'W32','S1.02':'T01'})[k];
+ return [target?.split('#').at(-1),k,preset,...group,at[1]>390?'B55':'J42'].find(id=>lookupShot(id))
+}
+function edgeFrame(k){
+ const i=shotKeys.indexOf(shot.id);
+ goto('cam/'+shotKeys[(i+k+shotKeys.length)%shotKeys.length])
+}
+function toggleMode(on){
+ document.body.classList.toggle('originalShot',on);
+ $('#tags').disabled=on;$('#animal').disabled=on;
+ $('#tags').checked=!on&&opt.tags;$('#animal').checked=!on&&opt.animal;
+ nativeButton.textContent=on?'回鸟瞰':'原机位';nativeButton.title=on?'回到这个地点的自由旋转视图':'按工程取景，转头和前后移动';
+ nativeButton.setAttribute('aria-pressed',String(on));guide.hidden=!on;
+ if(!on){
+  shot=null;nativeSelect.value='';hint.textContent=hint0;delete cv.dataset.original;delete cv.dataset.pose;
+  $('#spin').textContent='旋转';$('#pickNote').hidden=true;
+ }
+}
+nativeButton.onclick=()=>goto(shot?shot.home:'cam/'+chooseFrame(current));
+function original(id,q){
+ const k='cam/'+id;
+ const home=shot?.id===id?shot.home:recenter(q.lookup,recenter(id,recenter(q.area,q.p[1]>390?'north':'south')));
+ current=k;activeFigure=null;name='';at=q.p.slice();[yaw,elev]=q.a;zoom=1;h0=q.s;
+ // 对正交机位设置旋转中心。沿观察方向平移不改变正交投影。
+ const dist=q.flat?(/^S1[2-7]$/.test(id)?56:clamp((at[2]-7)/Math.max(.025,Math.sin(elev*rad)),8,3000)):0;
+ shot={...q,id,home,dist};if(dist)at=add(at,shotAxes()[2],-dist);
+ toggleMode(true);switchBook(k);
+ nativeSelect.value=id;album.value='';$('#pickNote').hidden=true;
+ $('#spin').textContent=q.flat?'旋转':'转头';
+ hint.textContent=q.flat?'拖动旋转　右键平移　滚轮缩放':'拖动转头　WASD 移动　Q 降 E 升　R 复位';
+ $('#back').href='打开麦庐园.html#views/'+id;
+ $('#pairedBook').href='打开麦庐园.html#'+(q.pair?'compare/':'views/')+id;
+ const node=$('#info');node.replaceChildren();
+ el('div',node,'id',id+'　/　'+(q.flat?'正交画幅 '+Number(q.s.toFixed(2))+' m':'透视机位 '+Number(q.s.toFixed(1))+' mm')+'　·　'+q.w+' × '+q.h);
+ el('h2',node,'',q.n);
+ const nav=el('div',node,'filmKeys');
+ action(nav,'‹ 上一镜',()=>edgeFrame(-1));
+ action(nav,'复位',()=>goto(k));action(nav,'下一镜 ›',()=>edgeFrame(1));
+ const l=el('div',node);l.id='links';
+ link(l,'本版大图 ↗','打开麦庐园.html#views/'+id);
+ if(q.pair)link(l,'参考对照 ↗','打开麦庐园.html#compare/'+id);
+ action(l,'切回自由旋转',()=>goto(home));
+ if(q.area&&features[q.area])action(l,features[q.area].title,()=>goto(q.area));
+ const near=[...(q.area&&lenses.centres[q.area]||[])].filter(j=>j!==id);
+ if(near.length){
+  const line=el('div',node,'nearKeys');el('span',line,'','同区');
+  for(const j of near.slice(0,10)){const btn=action(line,j,()=>goto('cam/'+j));btn.title=lenses.frames[j].n}
+ }
+ if(!q.flat){
+  const panel=el('div',node,'moveKeys');
+  for(const [key,title]of [['a','向左'],['w','向前'],['d','向右'],['q','降低'],['s','向后'],['e','升高']]){
+   const b=action(panel,title,()=>stepEye(key,1));b.dataset.step=key;b.title=key.toUpperCase()+' '+title;
+  }
+ }
+ el('p',node,'note',(q.flat?(/^(W0[57]|S1[2-7])$/.test(id)?'原始角度为剖视。转动恢复遮挡。':'正交画幅可绕中心旋转。'):'可自由移镜，不模拟台阶高度或碰撞。')+
+ '亮框为原始画幅。按 R 恢复构图。网页采用简化材质与光照，前景遮挡可能和静帧不同。'+
+ (q.layer>1?'本镜采用'+({2:'横臂灯旧景',4:'隐去乔木的建筑核对层',8:'隐去新楼的旧照核对层',16:'银杏落叶期对照层'})[q.layer]+'。':''));
+ $$('[data-place]').forEach(b=>b.classList.remove('on'));
+ $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true;
+ if(location.hash.slice(1)!==k)location.hash=k;
+ request()
+}
+function shotAxes(){
+ const a=basis(yaw,elev),t=shot.a[2]*rad,c=Math.cos(t),s=Math.sin(t);
+ return [a[0].map((x,i)=>x*c+a[1][i]*s),a[1].map((x,i)=>x*c-a[0][i]*s),a[2]]
+}
+function lensGeometry(axes){
+ const q=shot,s=Math.min(W/q.w,H/q.h),long=Math.max(q.w,q.h)*s;
+ const lens=q.flat?1/q.s:q.s/36;
+ const sx=2*long*q.x/W,sy=2*long*q.y/H,fx=2*long*lens*zoom/W,fy=2*long*lens*zoom/H;
+ guide.style.width=(q.w*s)+'px';guide.style.height=(q.h*s)+'px';
+ const pos=q.flat?add(at,axes[2],q.dist):at;
+ // 与 stand9、detail9 和 render 中的正交剖视近裁面一致，转动视角恢复顶棚和对面店铺。
+ const section={W05:72.4-14.7,W07:72.4-10.134,S12:52.42,S13:52.42,S14:52.42,S15:52.42,S16:54.17,S17:54.17}[q.id];
+ const near=q.flat?(section&&Math.abs(yaw-q.a[0])<1&&Math.abs(elev-q.a[1])<1?section:.8)
+                   :q.id==='S02'?1.15:q.id==='S09' ? .086:Math.max(.15,(pos[2]-48)*.28);
+ const far=7800;
+ const [R,U,B]=axes,D=B.map(x=>-x),w=q.flat?[0,0,0]:D,u=q.flat?1:0;
+ const X=R.map((v,i)=>v*fx-sx*w[i]),Y=U.map((v,i)=>v*fy-sy*w[i]);
+ const Z=D.map(v=>v*(q.flat?2:far+near)/(far-near)),z=-((q.flat?far+near:2*far*near)/(far-near));
+ // 右、上、前 3 个局部基向量。Blender 的 shift_x 和 shift_y 都相对感光长边。
+ const vp=new Float32Array([X[0],Y[0],Z[0],w[0],X[1],Y[1],Z[1],w[1],X[2],Y[2],Z[2],w[2],
+        -dot(pos,X)-sx*u,-dot(pos,Y)-sy*u,-dot(pos,Z)+z,-dot(pos,w)+u]);
+ // 近似围球先测六个平面，避免把视野外的几千株乔木逐个提交给显卡。
+ const planes=[];
+ for(const [normal,size,shift] of [[R,fx,sx],[U,fy,sy]])for(const e of [-1,1]){
+  const m=normal.map((v,i)=>size*e*v+(1-shift*e)*w[i]);
+  planes.push([m,u*(1-shift*e),Math.hypot(...m)])
+ }
+ // 更新时远处用低精度，近处保留窗框、字和栏杆。近景缩放不改变相机站位。
+ const span=q.flat?1:Math.max(5,(pos[2]-8)*.46);
+ const meter=span/(long*lens*zoom*scale);
+ return {vp,pos,planes,D,near,far,meter,width:2*span/fx,height:2*span/fy,flat:q.flat,scale:meter/span}
+}
+function stepEye(key,amt=1){
+ const step=Math.max(1.25,Math.min(18,(at[2]-10)*.12))*amt;
+ const axes=basis(yaw,0);
+ const vec={a:[axes[0],-1],d:[axes[0],1],s:[axes[1],-1],w:[axes[1],1],q:[[0,0,1],-1],e:[[0,0,1],1]}[key];
+ at=add(at,vec[0],vec[1]*step);boundEye();request(true)
+}
+function boundEye(){
+ at[0]=clamp(at[0],-1750,1750);at[1]=clamp(at[1],-1900,2100);at[2]=clamp(at[2],.2,1900);
+ $('#pickNote').hidden=true;
+}
+function rotateShot(dx,dy){
+ const sense=shot.flat ? .29:clamp(55*36/shot.s/Math.min(W,H)/zoom,.012,.4);
+ yaw-=dx*sense;elev=clamp(elev+dy*sense,-89.9,90);request(true)
+}
+function grabShot(x,y){
+ const axes=shotAxes(),r=lensGeometry(axes),st=r.meter*scale;
+ at=add(add(at,axes[0],-x*st),axes[1],y*st);boundEye();request(true)
+}
+function identify(id,centerOn){
+ const b=$('#pickNote');b.hidden=!id;
+ if(!id)return;
+ if(centerOn){goto(id);return}
+ b.textContent=(refNames[id]||features[id]?.title||id)+'　转到鸟瞰 ↗';b.onclick=()=>goto(id)
+}
+
 const sizeRatios=[1,2,5,10,20,50,100,200,500];
 function render(fast){
- const axes=basis(yaw,elev),h=h0/zoom,w=h*aspect,ppm=w/cv.width;
  if(W<1||H<1)return;
+ const axes=shot?shotAxes():basis(yaw,elev),film=shot?lensGeometry(axes):null;
+ const h=film?film.height:h0/zoom,w=film?film.width:h*aspect,ppm=film?film.meter:w/cv.width;
  filterForeground(axes);
- const shadeWidth=Math.min(1910,Math.max(95,Math.hypot(w,h)+65));
- const sunVP=ortho(at,lightAxes,shadeWidth,shadeWidth);
+ const eyeView=film&&!film.flat;
+ const focus=eyeView?clamp((at[2]-6)/Math.max(.08,axes[2][2]),18,1280):0;
+ const shadeCentre=eyeView?add(at,axes[2],-focus):at;
+ const shadeWidth=Math.min(1990,Math.max(95,eyeView?Math.max(112,focus*Math.min(2,Math.max(.57,52/shot.s/zoom))):Math.hypot(w,h)+65));
+ const sunVP=ortho(shadeCentre,lightAxes,shadeWidth,shadeWidth);
  if(!fast&&opt.shadows){
   gl.bindFramebuffer(gl.FRAMEBUFFER,shade.fb);gl.viewport(0,0,lightSize,lightSize);gl.clear(gl.DEPTH_BUFFER_BIT);
-  const cut=cutFor(current),caster=cut?sectionDepth:depth;
+  const cut=film&&film.flat&&film.near>1?shot.dist-film.near:cutFor(current),caster=cut?sectionDepth:depth;
   gl.useProgram(caster.p);gl.uniformMatrix4fv(caster.u.vp,false,sunVP);
   if(cut)gl.uniform4f(caster.u.clipPlane,...axes[2],dot(at,axes[2])+cut);
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.2,1.6);
-  drawScene(lightAxes,at,shadeWidth,shadeWidth,Math.max(shadeWidth/lightSize,ppm)*1.23,false,'depth');
+  drawScene(lightAxes,shadeCentre,shadeWidth,shadeWidth,Math.max(shadeWidth/lightSize,ppm)*1.23,false,'depth');
   gl.disable(gl.POLYGON_OFFSET_FILL)
  }
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  gl.useProgram(view.p);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,lut);gl.uniform1i(view.u.card,0);
  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,shade.z);gl.uniform1i(view.u.shadowMap,1);
- gl.uniformMatrix4fv(view.u.vp,false,ortho(at,axes,w,h,cutFor(current)));
+ gl.uniformMatrix4fv(view.u.vp,false,film?film.vp:ortho(at,axes,w,h,cutFor(current)));
+ gl.uniform1i(view.u.perspective,Number(!!eyeView));gl.uniform3fv(view.u.eyePos,at);
  const note=$('.cutstate');if(note){const text=nearGym()?'为看清门和楼梯，正交近景暂隐前排行道树，转动视角可恢复。':homes.has(current)?(inRange(stops.get(current))?(cutFor(current)?'近景已裁切前景并暂隐前排建筑，转动可恢复。':'正交核对暂隐前排遮挡建筑，转动可恢复。'):'当前显示周围建筑，复位可再看原角度。'):cutFor(current)?'近景已剖开前方遮挡，转动视角可看全景。':'已离开剖视角度，可点复位恢复。';if(note.textContent!==text)note.textContent=text}gl.uniformMatrix4fv(view.u.lamp,false,sunVP);
  gl.uniform3fv(view.u.sun,lightAxes[2]);gl.uniform3fv(view.u.eye,axes[2]);
  gl.uniform1i(view.u.shadow,Number(!fast&&opt.shadows));gl.uniform1i(view.u.white,Number(opt.white));
  gl.uniform1f(view.u.texel,1/lightSize);gl.uniform1f(view.u.bias,.52*shadeWidth/(lightSize*3700));
- const [visible,tri]=drawScene(axes,at,w,h,ppm,fast,'display');
+ const [visible,tri]=drawScene(axes,at,w,h,ppm,fast,'display',film);
  $('#needle').style.transform='rotate('+Math.atan2(axes[0][1],axes[1][1])+'rad)';
  const length=sizeRatios.filter(k=>k*H/h<Math.min(W*.2,106)).at(-1)||1;
  $('#scale b').textContent=length+' m';$('#scale i').style.width=(length*H/h)+'px';
@@ -519,7 +668,12 @@ function render(fast){
  $('#runtime').textContent=(tri/1e4).toFixed(1)+' 万面';
  $('#qualityText').textContent=fast?'旋转与平移中':compareLayer()===16?'05 · 银杏落叶期':compareLayer()===8?'04 · 旧照核对':compareLayer()===4?'03 · 建筑核对':opt.early?'02 · 横臂灯':'01 · 装饰灯';
  cv.dataset.layer=String(compareLayer()||(opt.early?2:1));
- labels(axes,w,h);
+ if(shot){
+  pins.replaceChildren();
+  cv.dataset.original=shot.id;
+  cv.dataset.pose=[yaw,elev,shot.a[2]].map(v=>v.toFixed(4)).join(',');
+  $('#readout').textContent=shot.id+'　'+(shot.flat?'正交画幅 '+(shot.s/zoom).toFixed(1)+' m':'机位高程 '+at[2].toFixed(1)+' m')+'　'+zoom.toFixed(2)+'×';
+ }else labels(axes,w,h);
  if(!wasFast&&!fast&&gl.getError()!==gl.NO_ERROR)throw Error('图形设备无法显示模型，请尝试图册或 Blender。');
  wasFast=fast;
  cv.dataset.items=visible;cv.dataset.triangles=tri;cv.dataset.quality=fast?'moving':'still';
@@ -591,7 +745,7 @@ function action(host,label,fn){let b=el('button',host,'',label);b.onclick=fn;ret
 function explain(key){
  const raw=key;key=parentKey(key);
  const f=features[key],node=$('#info');node.replaceChildren();name=f?key:'';
- $('#back').href=key==='SB13'?'09_实地核对.html#P32':'打开麦庐园.html#map'+(f?'/'+key:'');
+ $('#back').href='打开麦庐园.html#map'+(f?'/'+key:'');
  album.value=stops.has(raw)?(signsAt.has(raw)?rowKeys[signsAt.get(raw).id[0]]:raw):'';
  if(stops.has(raw))fieldMeta(node,raw);
  else if(f){
@@ -612,7 +766,7 @@ function explain(key){
    if(raw!=='S7.Q2')action(l,'俯视东段',()=>goto('S7.Q2'));
    if(raw!=='S7.Q8')action(l,'从二食堂回看',()=>goto('S7.Q8'));
    const studyCode=raw==='S7.Q2'?'Q02':raw==='S7.Q8'?'Q08':'Q01';
-   link(l,'本版对照 ↗','09_实地核对.html#'+studyCode);
+   link(l,'本版大图 ↗','打开麦庐园.html#views/'+studyCode);
    link(l,raw==='S7.Q2'?'校图对照 ↗':'照片对照 ↗','打开麦庐园.html#compare/'+(studyCode==='Q01'?'Q05':studyCode));
    link(l,'走进东街 ↗','打开麦庐园.html#views/Q07');
    action(l,'生肖两列',()=>goto('S7.N'));
@@ -646,7 +800,7 @@ function explain(key){
   link(l,'图册与资料 ↗',$('#back').href);
   const id=f.views[0];
   if(exhibit(id))link(l,'逐项对照 ↗',exhibit(id));
-  if(id&&!exhibit(id)&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本次复核 ↗','09_实地核对.html#'+id);
+  if(id&&!exhibit(id)&&['S','W','M','H','P','T','G','R'].includes(id[0])&&Number(id.slice(1))>=1)link(l,'本版大图 ↗','打开麦庐园.html#views/'+id);
   if(key==='S1.02')link(l,'中庭照片对照 ↗','打开麦庐园.html#compare/J01');
   if(key==='S7.01')link(l,'扶梯照片对照 ↗','打开麦庐园.html#compare/S09');
   if(key==='S7.T1')link(l,'塔冠视线 ↗','打开麦庐园.html#compare/Y06');
@@ -657,14 +811,14 @@ function explain(key){
   el('p',node,'note',key==='north'?'校方已提及实训楼暑期交付。西面按远景推定，南面入口按公开方案估绘。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
   const l=el('div',node);l.id='links';
   for(const k of key==='north'?['P35','P34','G07','G08']:['P32','W01','H16','M11','T01','S09','S02','P35'])action(l,({P32:'一教停车',W01:'西看台',H16:'荟庐入口',M11:'地图植坛',T01:'至善篱字',S09:'双扶梯',S02:'快递店招',P35:'银杏大道',P34:'行道树',G07:'七号门',G08:'八号门'})[k],()=>goto(k));
-  link(l,'钟楼与生肖 ↗','11_生肖与钟楼.html');link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','09_实地核对.html');
+  link(l,'钟楼与生肖 ↗','11_生肖与钟楼.html');link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','现场总索引.html#F119');
  }
  $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true
 }
 // 第三、四层直接使用 Blender 已验证的可见组合，退出后保留原先的显示选择。
 const winter15=new Set([21,22,23,24,25,26,28,29,30,31,32,33,50,51,52,53,54].map(n=>'D'+n));
-function compareLayer(){return winter15.has(current)?16:current==='V37'?8:current==='V36'||current==='V34'?4:0}
+function compareLayer(){return shot&&shot.layer>1?shot.layer:winter15.has(current)?16:current==='V37'?8:current==='V36'||current==='V34'?4:0}
 function switchBook(k){
  const view=compareLayer();
  for(const id of ['leaves','hill','early']){
@@ -672,28 +826,44 @@ function switchBook(k){
   input.checked=view?false:opt[id];
  }
  const take=stops.get(k);
- const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.03','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':'12_宿舍逐栋核对.html');
+ const paired=exhibit(take?.frame||'')||(take?'打开麦庐园.html#views/'+take.frame:null);
+ $('#pairedBook').href=paired||(['S2.C','S2.03','S2.01','S3.01'].includes(k)?'22_教学区院落与连廊.html':['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':k==='S7.T1'?'打开麦庐园.html#compare/Y06':['S4.03','S4.04','S4.T','S4.F','S4.W','S4.E'].includes(k)?'20_体育馆与田径场核对.html':k==='R39'||k==='N2.07G'||k==='S7.06'?'15_北区宿舍沿路核对.html':k.startsWith('N2.')||homes.has(k)?'12_宿舍逐栋核对.html':features[k]?'打开麦庐园.html#map/'+k:'打开麦庐园.html#map');
 }
 function goto(k,move=true){
+ if(k.startsWith('cam/')&&lookupShot(k.slice(4)))return original(k.slice(4),lookupShot(k.slice(4)));
+ if(shot){toggleMode(false);move=true}
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
  activeFigure=null;current=k;switchBook(k);if(move)camera(k);explain(k);
  if(location.hash.slice(1)!==k)location.hash=k;
  request()
 }
 function pick(x,y,centerOn=false){
- const axes=basis(yaw,elev),h=h0/zoom,step=h/H;
+ const axes=shot?shotAxes():basis(yaw,elev),h=h0/zoom,step=h/H;
  const here=add(add(at,axes[0],(x-W/2)*step),axes[1],(H/2-y)*step);
  gl.bindFramebuffer(gl.FRAMEBUFFER,cursor.fb);gl.viewport(0,0,1,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
- gl.useProgram(picking.p);gl.uniformMatrix4fv(picking.u.vp,false,ortho(here,axes,step,step,cutFor(current)));
- drawScene(axes,here,step*2,step*2,0,false,'pick');
+ gl.useProgram(picking.p);
+ if(shot){
+  const film=lensGeometry(axes),p=film.vp.slice();
+  // 从同一投影矩阵取光标下的一点，保留深度与剖切。
+  for(let i=0;i<16;i+=4){
+   p[i]=(p[i]-(2*x/W-1)*p[i+3])*W;
+   p[i+1]=(p[i+1]-(1-2*y/H)*p[i+3])*H
+  }
+  gl.uniformMatrix4fv(picking.u.vp,false,p);
+  drawScene(axes,at,W,H,0,false,'pick',film)
+ }else{
+  gl.uniformMatrix4fv(picking.u.vp,false,ortho(here,axes,step,step,cutFor(current)));
+  drawScene(axes,here,step*2,step*2,0,false,'pick')
+ }
  const p=new Uint8Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
  const id=keys[p[0]+256*p[1]];
+ if(shot){identify(id,centerOn);return}
  if(id){goto(id,centerOn);return}
  if(centerOn){translate(W/2-x,H/2-y);magnify(1.65)}
 }
 let panning=false,points=new Map(),down=null,travel=false;
 function translate(x,y){
+ if(shot)return grabShot(x,y);
  const axes=basis(yaw,elev),st=h0/zoom/H;
  at=add(at,axes[0],-x*st);
  // 看招牌等正立面时在成像平面中移动，保持裁切深度；地面导览仍随路面平移。
@@ -707,6 +877,7 @@ function translate(x,y){
  request(true)
 }
 function magnify(f,x=W/2,y=H/2){
+ if(shot){zoom=clamp(zoom*f,shot.flat ? .08 : Math.min(1,10.5/shot.s),shot.flat?36:12);request(true);return}
  const before=zoom;zoom=clamp(before*f,Math.min(1,h0/3400),Math.max(1,h0/Math.max(2.4,1.68/aspect)));
  translate((x-W/2)*(1-zoom/before),(y-H/2)*(1-zoom/before))
 }
@@ -726,6 +897,7 @@ cv.onpointermove=e=>{
   if(dist>14)magnify(Math.hypot(e.clientX-b[0],e.clientY-b[1])/dist);
   translate(dx*.5,dy*.5)
  }else if(down[2])translate(dx,dy);
+ else if(shot)rotateShot(dx,dy);
  else{yaw-=dx*.31;elev=clamp(elev+dy*.23,7,90);request(true)}
  points.set(e.pointerId,[e.clientX,e.clientY])
 };
@@ -739,7 +911,7 @@ cv.onpointercancel=()=>{points.clear();down=null;cv.classList.remove('grab');req
 cv.ondblclick=e=>{const b=cv.getBoundingClientRect();pick(e.clientX-b.left,e.clientY-b.top,true)};
 cv.addEventListener('wheel',e=>{e.preventDefault();const b=cv.getBoundingClientRect();magnify(Math.exp(-clamp(e.deltaY*(e.deltaMode===1?19:1),-490,490)*.00156),e.clientX-b.left,e.clientY-b.top)},{passive:false});
 $('#mode').onclick=()=>{panning=!panning;$('#spin').classList.toggle('on',!panning);$('#pan').classList.toggle('on',panning)};
-$('#birds').onclick=()=>{if(isEast(current)&&zoom===1){goto('S7.Q2');return}if(current==='S7.P'&&zoom===1){goto('S7.N');return}if(isStair(current)&&zoom===1){goto('S7.R');return}yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
+$('#birds').onclick=()=>{if(shot)goto(shot.home);if(isEast(current)&&zoom===1){goto('S7.Q2');return}if(current==='S7.P'&&zoom===1){goto('S7.N');return}if(isStair(current)&&zoom===1){goto('S7.R');return}yaw=0;elev=90;if(['all','south','north'].includes(current)&&zoom===1)h0=Math.max(current==='all'?1395:current==='south'?890:577,837/aspect);request()};
 $('#compass').onclick=()=>{yaw=0;request()};
 $('#reset').onclick=()=>goto(current);
 $('#plus').onclick=()=>magnify(1.45);$('#minus').onclick=()=>magnify(1/1.45);
@@ -787,7 +959,16 @@ results.onkeydown=e=>{
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#search'))results.hidden=true});
 document.addEventListener('keydown',e=>{
  if(e.target.closest('input,summary,select,#matches')||e.ctrlKey||e.metaKey||e.altKey)return;
- switch(e.key.toLowerCase()){
+ const press=e.key.toLowerCase();
+ if(shot){
+  if('wasdqe'.includes(press)&&press.length===1&&!shot.flat){stepEye(press,e.shiftKey?3:e.repeat ? .24:1);e.preventDefault();return}
+  if(press==='escape'){e.preventDefault();goto(shot.home);return}
+  if(press==='['||press===']'){e.preventDefault();edgeFrame(press===']'?1:-1);return}
+  if(press==='arrowup'||press==='arrowdown'){
+   elev=clamp(elev+(press==='arrowup'?-5:5),-89.9,90);e.preventDefault();request(true);return
+  }
+ }
+ switch(press){
   case 'arrowleft':yaw+=8;break;case 'arrowright':yaw-=8;break;case 'arrowdown':elev=clamp(elev-6,7,90);break;case 'arrowup':elev=clamp(elev+6,7,90);break;
   case 'w':translate(0,46);break;case 's':translate(0,-46);break;case 'a':translate(46,0);break;case 'd':translate(-46,0);break;
   case 'r':$('#reset').click();break;case 'f':$('#birds').click();break;case '+':case '=':magnify(1.3);break;case '-':magnify(1/1.3);break;
@@ -798,7 +979,7 @@ document.addEventListener('keydown',e=>{
 $$('[data-place]').forEach(b=>b.onclick=()=>goto(b.dataset.place));
 const keyFromURL=()=>location.hash.slice(1)||'all';
 window.addEventListener('hashchange',()=>{if(keyFromURL()!==current)goto(keyFromURL())});
-new ResizeObserver(()=>{const old=aspect;fit();if(Math.abs(old-aspect)>.2&&zoom===1)camera(current);request()}).observe($('#field'));
+new ResizeObserver(()=>{const old=aspect;fit();if(!shot&&Math.abs(old-aspect)>.2&&zoom===1)camera(current);request()}).observe($('#field'));
 fit();goto(keyFromURL());
 }catch(e){fail(e)}
 })();

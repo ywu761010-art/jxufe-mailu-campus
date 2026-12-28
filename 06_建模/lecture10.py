@@ -515,16 +515,20 @@ def long_wing(u,s,a):
         for j in range(4):F.box(t,0,-.142,3.84+j*H,7.777,.107,.139,'edge10')
     roof(r,f,11.5,len0+.26,H*4,False)
     if s>0:
+        # F91_22 北侧的外廊接房见 v22 角墙。
+        if STAGE<22:
+            roof_stub10(r,g,f,len0)
         # F91_22 外廊接房与屋顶的小方间
-        f.box(r,-6.446,len0/2-1.736,H*4+.046,10.32,4.741,1.462,'tower10','roofAsh10')
-        roofedge(r,f.sub(-6.446,len0/2-1.736),10.31,4.75,H*4+1.506,'edge10',.209)
-        f.box(g,-6.447,len0/2-1.836,H*3,10.312,4.695,H+.23,'tower10')
-        f.box(g,-4.871,len0/2-1.933,H*2,6.684,4.536,H+.079,'wall10')
         g.box(ow+3.687,(ty-131.338)*.5,z+3.651,3.018,-131.339-ty,.174,'glassBlue10')
         for i in range(15):g.box(ow+3.687,ty+.154+i*(-131.62-ty)/14,z+3.846,3.026,.069,.071,'silver')
     finish(u,g,layer,'临湖端翼 │ 退台与北侧接口',.012)
     finish(u,t,layer,'临湖端翼 │ 湖侧窗带与过厅')
     finish(u,r,layer,'临湖端翼 │ 端屋顶高差与女儿墙')
+def roof_stub10(r,g,f,len0):
+    f.box(r,-6.446,len0/2-1.736,H*4+.046,10.32,4.741,1.462,'tower10','roofAsh10')
+    roofedge(r,f.sub(-6.446,len0/2-1.736),10.31,4.75,H*4+1.506,'edge10',.209)
+    f.box(g,-6.447,len0/2-1.836,H*3,10.312,4.695,H+.23,'tower10')
+    f.box(g,-4.871,len0/2-1.933,H*2,6.684,4.536,H+.079,'wall10')
 def waterside(u,s,a):
     g,t,v=Mesh(),Mesh(),Mesh()
     # F91_09 池沿为折角 L，长臂延至短翼下方。顶面留缝，角部内外石缘独立。
@@ -559,6 +563,9 @@ def waterside(u,s,a):
     finish(u,t,layer,'明德 │ 分石与砖缝')
     finish(u,v,layer,'明德 │ 池内暗色点景',0,'F91_09 P21_07','仅按深色轮廓建低矮组合，未判定题材、设备或材质')
 def beds(s):
+    if STAGE>=22:
+        from courts22 import boxes
+        return boxes(s)
     # 留出 U15 的中央东西通道。两棵居中的小树分列通道南北，不在轴线上补一堵绿篱。
     if s>0:
         return [(89.74,-135.12,18.32,5.43,[(86.57,-135.53),(94.48,-135.12)]),
@@ -573,6 +580,9 @@ def beds(s):
             (108.275,-149.18,3.167,3.24,[(108.279,-149.18)]) if STAGE>=17 else (108.275,-151.48,3.418,3.465,[(108.279,-151.48)]),
             (114.218,-140.77,3.455,3.449,[(114.22,-140.77)])]+([(91.738,-143.17,2.54,2.314,[(91.731,-143.15)]),(94.113,-150.47,3.25,3.196,[(94.11,-150.47)])] if STAGE>=17 else [])
 def court(u,s,a):
+    if STAGE>=22:
+        from courts22 import teaching
+        return teaching(u,s,a)
     g,t,v=Mesh(),Mesh(),Mesh()
     f=Frame(0,0,u.base)
     w=44.57;d=27.911

@@ -33,7 +33,7 @@ def eaveline(sc,cams,sheet,ret):
     ret['玻璃上沿']=dict(说明='1440×1080 照片与已存机位。在给定横坐标处比较西立面直段所在直线高度，不检验遮挡，照片手读误差未扣。',样本总数=len(rows),直段数=len(a),直段中位像素=round(statistics.median(a),2),最大像素=round(max(a),2),留看数=len(b),留看差=[round(v,2)for v in b])
 def extra(sc,cams,units,ray,ret,sheet,dest,tests):
     base=len(tests)
-    assert len(cams)==609 and len(set(cams))==len(cams)
+    assert len(cams)==(625 if 'K21' in cams else 609) and len(set(cams))==len(cams)
     assert all(k in cams for k in (set(cases)|{f'I{i}'for i in range(21,35)}))
     assert len([o for o in sc.objects if o.name.startswith('N4.01 │') and o.type=='MESH'])>=15
     def test(name,p,q,want=False):

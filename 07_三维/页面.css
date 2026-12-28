@@ -72,3 +72,25 @@ body.wide .layout{grid-template-columns:1fr}body.wide #panel{display:none}
 .rowGrid button{display:flex;align-items:center;background:transparent;color:#2c4138;width:100%;border:0;border-top:1px solid #dde6df;text-align:left;gap:9px;font:inherit;font-size:13px;line-height:1.5;padding:9px 6px;cursor:pointer}
 .rowGrid button i{font:11px Consolas,monospace;min-width:52px;color:#647469}.rowGrid button:hover,.rowGrid button.picked{background:#e1eee6;color:#124431}
 @media(max-width:800px){#fieldNav{margin-inline:16px}#panelHead{padding-bottom:9px}#fieldNav select{font-size:14px}}
+
+/* 与图册共用的 Blender 机位。框外留出转头、横移时的上下文。 */
+#cameraNav{display:flex;align-items:center;gap:9px;margin:8px 18px 0;font-size:13px}
+#cameraNav label{font-weight:600;color:#436457}
+#nativeShots{color:#174b3c;flex:1;min-width:0;max-width:100%;border:1px solid #d3dad2;padding:7px;border-radius:6px;background:#fcfcf8;font:inherit;cursor:pointer;text-overflow:ellipsis}
+#original{font-weight:600;color:#185741}
+#original[aria-pressed=true],#original[aria-pressed=true]:hover{background:#1b5948!important;color:#fff}
+.originalShot #field{background:linear-gradient(177deg,#91b6d0 0%,#cde2ec 38%,#edf1ef 62%,#e8e5d9)}
+.originalShot #scale{display:none}
+#printFrame{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 0 3100px #101e279e;outline:1px solid #fff8;box-sizing:border-box}
+#pickNote{position:absolute;left:20px;top:76px;max-width:calc(100% - 100px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#1c503fee;color:white;font-size:13px;padding:8px 13px;border-radius:6px}
+.filmKeys,.moveKeys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:13px 0}
+.filmKeys button,.moveKeys button,.nearKeys button{font:inherit;font-size:13px;padding:8px 2px;border-radius:5px;background:#e9f1ec;color:#195744;line-height:1.35}
+.nearKeys{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:12px;color:#546e61;margin:12px 0}
+.nearKeys button{font:12px Consolas,monospace;padding:5px 8px;border:1px solid #dce6dd;background:#fafafa}
+.filmKeys button:hover,.moveKeys button:hover,.nearKeys button:hover{background:#155948;color:white}
+.originalShot #panel h2{font-size:22px;line-height:1.42}
+.originalShot #panel .note{font-size:12px}
+@media(max-width:980px){#pickNote{top:63px;left:12px}#cameraNav{margin-inline:16px}}
+@media(max-width:540px){#topL>button:not(#mode),#mode span{padding-inline:6px}#topL{gap:2px}}
+@media(max-width:385px){#topL>button:not(#mode),#mode span{padding-inline:4px;font-size:11px}#topL{left:7px;gap:1px}}
+@media(max-width:340px){#birds{display:none}}

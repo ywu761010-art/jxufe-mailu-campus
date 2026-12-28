@@ -130,4 +130,5 @@ def inside_gallery(u):
     piece(u,v,'外圈连廊','浅蓝窗带和间断实墙',0,SRC)
     piece(u,t,'外圈连廊','窗扇分隔与水平铝压线',0,SRC)
 def south(u):
-    wing(u);ribs(u);corner(u);inside_gallery(u)
+    wing(u);ribs(u);corner(u)
+    if STAGE<22:inside_gallery(u)

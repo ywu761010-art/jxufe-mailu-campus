@@ -44,6 +44,9 @@ elif stage==13:
         old=list(arc11.seats())[5];new=list(arc13.seats())[5]
         scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],.396))
         scene.cameras[key].data.lens*=.811
+elif stage==22:
+    import lenses22
+    lenses22.add(shoot,bykey)
 elif stage==21:
     # v21 沿用 20 版的多处镜号。仅改变内存中旧工程的机位，保留旧场景物体。
     import lenses21

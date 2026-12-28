@@ -482,6 +482,7 @@ def schools(u):
         hui9.portal(u);hui9.north_gallery(u)
     for b in u.blocks:
         if b.form=='huiDoor':continue
+        if STAGE>=22 and u.key=='S2.03' and b.form=='entrance':continue
         if STAGE>=19 and u.key=='S2.03' and b.name in ('南翼','环廊'):continue
         g=Mesh()
         if b.form in ('gallery','rounded'):
@@ -534,6 +535,7 @@ def schools(u):
             for face,(e,L) in enumerate(front(x,y,w,d,a,f.z)):
                 if STAGE>=18 and u.key=='S4.01' and face==2:continue
                 if (face%2==0)!=(w>d):continue
+                if STAGE>=22 and u.key=='S2.03' and b.name=='北翼' and face==0:continue
                 if hu and ((b.name=='西楼' and face==1) or (b.name=='北楼' and face==0)):continue
                 if u.key=='S3.02':
                     if face==2:

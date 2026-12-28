@@ -120,7 +120,7 @@ def courts():
             if any(inside((px,py),b0.poly) for b0 in u.blocks):continue
             g.box(px,py,z,.41,.48,7.81,'ivory',aa)
             g.box(px,py,z+7.63,2.29,.28,.53,'wall',aa)
-    for j in range(6):
+    for j in range(6 if STAGE<22 else 0):
         t.arcb(-206.13,-26.2,8.61+j*.75,9.41+j*.75,206,292,z+.03,.19*(j+1),'terracotta',30,'stone2')
     asset(u,'环形外缘与庭内阶座',g,.028);asset(u,'东北角小阶座',t)
     # 荟庐两个圆头对应的上部遮阳和连廊

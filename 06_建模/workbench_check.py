@@ -6,7 +6,10 @@ root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 dest=root/'05_核对'
 if any(o.get('镜号')=='J01' for o in sc.objects if o.type=='CAMERA'):
-    dest=dest/('v09' if ' · 09 ' in sc.name else 'v08' if ' · 08 ' in sc.name else 'v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
+    import re
+    stage=re.search(r' · (\d\d) ',sc.name)
+    suffix=('v'+stage.group(1)) if stage else ('v07' if any(o.get('镜号')=='K01' for o in sc.objects if o.type=='CAMERA') else 'v06')
+    dest=dest/suffix
     dest.mkdir(exist_ok=True)
 area=next(a for a in bpy.context.screen.areas if a.type=='VIEW_3D')
 space=area.spaces.active;view=space.region_3d
@@ -14,8 +17,13 @@ ss=space.shading
 note=dict(workspace=bpy.context.workspace.name,pose=view.view_perspective,centre=list(view.view_location),quaternion=list(view.view_rotation),distance=view.view_distance,mm=space.lens,solid=ss.type,colour=ss.color_type,overlays=space.overlay.show_overlays,clip=space.clip_end)
 print('SCREEN',note,flush=True)
 (dest/'视口参数.json').write_text(json.dumps(note,indent=1,ensure_ascii=False),'utf8')
-if ' · 09 ' in sc.name:
+if dest.name>='v09' and dest.name.startswith('v'):
     assert space.shading.type=='SOLID' and sc.camera.get('镜号')=='E24'
+    if dest.name>='v22':
+        import hashlib
+        info=json.loads((dest.parent/('重开检查_'+dest.name+'.json')).read_text('utf8'))
+        assert info['pass'] and (root/info['path']).resolve()==Path(bpy.data.filepath).resolve()
+        assert hashlib.sha256(Path(bpy.data.filepath).read_bytes()).hexdigest()==info['sha256']
     sc.render.image_settings.file_format='PNG'
     for i,vl in enumerate(sc.view_layers):vl.use=(i==0)
 sc.render.engine='BLENDER_WORKBENCH'
@@ -52,7 +60,7 @@ if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
     sc.render.filepath=str(dest/'底图_轮廓叠加.png')
     bpy.ops.render.render(write_still=True)
     print('GUIDE_DONE',sc.render.filepath,flush=True)
-    if ' · 09 ' in sc.name:
+    if dest.name>='v09' and dest.name.startswith('v'):
         import csv
         # 同 A01 正交图框，移除树冠、原始引导线和干扰读图的细碎植栽，只改当前重开会话。
         lc.collection.hide_render=True
@@ -65,7 +73,7 @@ if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
         sc.display.shading.cavity_type='BOTH'
         sc.display.shading.curvature_ridge_factor=.7
         sc.display.shading.curvature_valley_factor=1.38
-        treefile=root/'06_建模/数据/树点_v09.csv'
+        treefile=root/f'06_建模/数据/树点_{dest.name}.csv'
         with treefile.open(encoding='utf-8-sig',newline='')as f:trees={row['对象名'] for row in csv.DictReader(f)}
         units=set(json.loads((dest/'定位轮廓.json').read_text('utf8')))
         count=0;by_building=set();roads=set();water=set()

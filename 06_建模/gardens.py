@@ -88,6 +88,7 @@ def westlake():
     g.box(-176,-56,7.81,28,7.14,.246,'pave')
     for j in range(7):
         t.box(-186+j*1.34,-56,8.047,.18,7,.026,'slate')
+    if STAGE>=22:return  # 保留小树原始落点和随机数顺序。铺地与植坛由 courts22 细分。
     g.finish('萃庐 │ 圆庭',group('S2','04 院落'));t.finish('萃庐 │ 庭院座椅',group('S2','04 院落'))
 def eastlake():
     c=group('S3','03 水景');g=Mesh();h=Mesh()

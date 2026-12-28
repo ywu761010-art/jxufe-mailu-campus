@@ -8,7 +8,7 @@ here=Path(__file__).resolve().parent
 root=next(q for q in here.parents if (q/'06_建模').is_dir())
 sys.path.insert(0,str(root/'06_建模'))
 from 对照册 import pages,read,table,text,emit
-REV=21
+REV=22
 part=root/'05_核对'/f'v{REV}'
 def image(n):return f'F{n:03}'
 def group(n):
@@ -85,12 +85,12 @@ def collect():
             if k in ('D44','D45','D46','D47','D48') and k in latest:
                 name=cams[k]['名称'];obs='二栋与三教之间的灰红砖路、树篱和东端像座。参看 B55 至 B60。'
                 limit='题面朝东侧横路的依据是使用者指认。树位、路宽和草地进深按影像推估。'
-            if k=='J24'and k in latest:
+            if k=='J24'and k in latest and v<22:
                 limit+=' 现版视角已更改，前后图仅供观察同一院落。'
             views[k]=dict(name=name,unit=r['对象'],obs=obs,limit=limit,v=v,edition=REV if k in latest else v,
                 path=path.relative_to(root).as_posix(),prev=prev.relative_to(root).as_posix(),
                 book=f'{v}_{pages[v][0]}.html#{k}',web='三维浏览.html#'+r['三维位置'],
-                rel=links,follow=r['同位上版']=='随座')
+                rel=links,follow=r['同位上版']=='随座'or k in ('D45','D47','D48')and k in latest)
     m=defaultdict(list)
     for p in table(part/'实景对位点.csv'):
         k=p['镜号'];fid=p['照片']

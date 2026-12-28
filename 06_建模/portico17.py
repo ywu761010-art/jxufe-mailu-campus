@@ -61,6 +61,7 @@ def corner(u,s):
     # F050、F051 的转角蓝玻璃带和浅色高墙。北端上方为杆件，具体设备待核。
     g,t,v=Mesh(),Mesh(),Mesh()
     for i,y in enumerate([-155.95,-131.731]):
+        if STAGE>=22 and (i==1 or s>0):continue  # 北端角墙在靠湖外跨，另按实景和俯拍接入。
         a=0 if i==0 else 180
         f=Frame(81.298,y,u.base,a)
         hh=19.705 if i==0 else 20.62
