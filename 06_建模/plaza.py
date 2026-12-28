@@ -65,11 +65,15 @@ def zodiac(c,z):
 def add(c,z):
     brickcourt(c,z)
     if STAGE>=7:
-        from zodiac7 import zodiac_arc
+        if STAGE>=11:from carvings11 import zodiac_arc
+        else:from zodiac7 import zodiac_arc
         zodiac_arc(c,z)
     else:zodiac(c,z)
     p=Mesh();rng1=random.Random(2097)
     palette.update({'花瓣':'b91d56','青花纹':'326eab','叶竹':'819e4b'})
+    if STAGE<11:flowerpots(p,c,z)
+    bamboo(c,z,rng1)
+def flowerpots(p,c,z):
     # 盆花沿水池压顶排列。C09_07 早于街巷更新。
     p.arcb(-16,298.5,5.99,6.58,0,360,z+.78,.126,'granite',80)
     for i in range(32):
@@ -86,6 +90,7 @@ def add(c,z):
         p.box(x,y,z+.265,1.16,1.16,.64,'granite',a)
         p.ball(x,y,z+1.22,.31,.31,.31,'led',14,9)
     p.finish('新民 │ 池缘、青花盆与球灯',c,prop={'依据':'C09_07 及 P21_10。花盆间距和花色为示意。'})
+def bamboo(c,z,rng1):
     m=Mesh()
     for left in [-150,-94]:
         for a in range(61):

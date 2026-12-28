@@ -1,7 +1,7 @@
 # 仅在独立进程里从参数生成工作副本。正式版本及手工编辑不被覆盖。
 [CmdletBinding()]
 param(
-    [ValidateSet(5,6,7,8,9,10)][int]$Stage=10,
+    [ValidateSet(5,6,7,8,9,10,11)][int]$Stage=11,
     [switch]$Verify,
     [string]$Blender = 'E:\Blender-Portable\blender-4.5.18-windows-x64\blender.exe'
 )

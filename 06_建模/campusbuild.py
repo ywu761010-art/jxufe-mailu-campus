@@ -302,6 +302,10 @@ def shop(u,b,g,t,r,z):
         hvac(r,f,w,d,h+.12,4)
 def clocktower(u,g,t,r,x,y,z):
     # 新民广场钟塔。正立面朝东，两层弧廊面向通往二食堂的步街。
+    if STAGE>=11:
+        import clock11
+        clock11.draw(u,x,y,z)
+        return plaza_portico(u,g,t,x,y,z)
     f=Frame(x,y,z)
     f.cyl(g,0,0,.14,6.53,.66,'slate',48)
     f.cyl(g,0,0,.79,6.3,.085,'pool',48)
@@ -348,6 +352,8 @@ def clocktower(u,g,t,r,x,y,z):
         # B08 与 P21_10 取塔、池和街角塔两种纵深约束；整体取早期值的 78%，不缩钟池。
         for obj,i in zip((g,t,r),start):
             obj.v[i:]=[(x+(u-x)*.78,y+(v-y)*.78,z+.9+(a-z-.9)*.78)for u,v,a in obj.v[i:]]
+    plaza_portico(u,g,t,x,y,z)
+def plaza_portico(u,g,t,x,y,z):
     for s in [-1,1]:
         a,e=(98,171) if s==1 else (189,262)
         g.arcb(x,y,19.2,23.7,a,e,z+4.74,.64,'stone2',40,'concrete')

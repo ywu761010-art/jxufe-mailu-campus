@@ -620,4 +620,8 @@ def square_portico(u,x,y,z):
             f=Frame(*polar(x,y,19.11,angle),z,angle)
             f.box(joints,0,0,4.97,.018,.015,.259,'stone')
     for name,m,bevel in [('双层弧廊与方柱',shell,.022),('分层檐口',edge,.006),('柱身分缝',joints,.001)]:
+        if STAGE>=11:
+            # P21_10 两道檐之间能见较高的柱身。保持下檐和全部店面位置，
+            # 只抬高短弧上段，避开横穿商业街的连桥与门楣。
+            m.v=[(px,py,h+.62*min(1,max(0,(h-z-5.56)/.33)))for px,py,h in m.v]
         m.finish('S7.01 │ 钟楼 · '+name,group,p,bevel,prop={'街口立面隐藏':True,'来源':'P21_10 E83_04 E83_05','限制':'上下檐、方柱和横楣依据照片，柱数、曲率、线脚及背面估计。'})

@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v10'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v11'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -129,10 +129,14 @@ let current='all',name='',zoom=1,yaw=-66,elev=52,at=[6,193,12],h0=1080,aspect=1,
 function drawScene(axes,center,w,h,meter,fast,pass){
  const bit=opt.early?2:1;let visible=0,tri=0;
  const lvls=src.levels,halfW=w*.5,halfH=h*.5;
+ // 近景以各自座心隔离邻像，旋转时保留完整轮廓。退出近景立即恢复整组。
+ const fig=activeFigure||(current==='Z09'?src.signs[5]:stops.get(current)?.group===zAnimals?src.signs[Number(current.slice(1))-11]:null);
+ const solo=fig&&zoom>.5&&Math.hypot(at[0]-fig[2],at[1]-fig[3])<1.82;
  for(const group of batches){
   let n=0,sc=Infinity,trees=false;
   for(const [m,pos,radius,size,mask,flag,k]of group.instances){
    if(!(bit&mask)||(!opt.leaves&&flag)||(opt.hill&&flag>=3))continue;
+   if(solo&&k==='S7.P'&&radius<2.45&&Math.hypot(pos[0]-fig[2],pos[1]-fig[3])>1.39)continue;
    const delta=sub(pos,center);
    if(Math.abs(dot(delta,axes[0]))>halfW+radius||Math.abs(dot(delta,axes[1]))>halfH+radius)continue;
    if(radius<meter*(fast?1.3:.17))continue;
@@ -173,7 +177,24 @@ function preset(group,k,owner,title,pos,y,e,span,tall,cut,frame,note){
  if(!optGroup){optGroup=el('optgroup',album);optGroup.label=group}
  const a=el('option',optGroup,'',title);a.value=k
 }
-const exhibit=id=>/^L\d\d$/.test(id)?'10_教学楼核对.html#'+id:null;
+const exhibit=id=>/^L\d\d$/.test(id)?'10_教学楼核对.html#'+id:/^Z\d\d$/.test(id)?'11_生肖与钟楼.html#'+id:null;
+const zTower='新民广场 · 钟楼与围沿',zArc='十二生肖 · 半圆与盘蛇',zAnimals='十二生肖 · 逐尊检查';
+preset(zTower,'Z01','S7.01','钟楼 · 东望西正面',[-16,298.5,10.77],90,3.2,26.1,14.5,10,'Z01','以 P21_10 正面复看蓝钟、双圆端框、拱窗与叠檐。钟塔估高约 11 米，后方商街以更新照片为主。');
+preset(zTower,'Z02','S7.01','钟楼 · 表盘与拱窗',[-16,298.5,13.44],87,10.3,8.13,8.05,5.2,'Z02','按 TA28_10 区分柱头、双刻度、分针和檐边细栏。照片的装饰性白圈不在模型中。');
+preset(zTower,'Z03','S7.01','钟楼 · 东南斜看',[-16,298.5,10.83],49,18,19,15.8,12.4,'Z03','对照 P20_06。两个相邻方向可见表盘，其余面按对称补齐。');
+preset(zTower,'Z04','S7.01','塔脚 · 方折与球座',[-13.88,298.37,7.05],58.57,16,11.3,5.34,5.3,'Z04','看矮墙转角、曲线压顶和独立的球座。照片中活动花盆未作为固定构件。');
+preset(zTower,'Z05','S7.01','围沿 · 看四向弧墙',[-16,298.5,9.322],47,43,17.6,15.1,13.5,'Z05','侧照可见圆弧和直段相接，内铺地较低。背面、平面转角和球数为估计。');
+preset(zTower,'Z06','S7.01','围沿 · 正上方',[-16,298.5,6.5],0,90,14.52,13.11,0,'Z06','四段外凸圆弧用短直墙折接。依据斜照估测，缺垂直俯视图。');
+preset(zTower,'Z07','S7.01','塔座 · 工字形通孔',[-16,298.5,8.13],108,5,7.45,5.6,6,'Z07','检查下部十字贯通和上面的凹框。侧墙有开口，洞内交接形状和线脚估制。');
+preset(zArc,'Z08','S7.P','沿弧 · 马蛇龙',[17.71,297.66,7.16],-148,13,10.17,5.3,5.45,'Z08','原片只拍到部分生肖。此处方便旋转观察，照片对应的透视视图见 Z08 对照页。');
+preset(zArc,'Z09','S7.P','盘蛇 · 两折与抬颈',[src.signs[5][2],src.signs[5][3],7.58],-163,19.7,2.64,2.23,1.62,'Z09','用同一个曲面连接盘绕躯体和抬起的颈部。近景隐去邻像。眼、嘴和背部细节属估算。');
+preset(zArc,'Z10','S7.P','半圆 · 从钟楼向东',[11.6,298.55,7.02],-90,38,30.84,15.92,16,'Z10','左北右南，弧心和间距根据侧照试排，弧顶靠东段，朝钟楼敞开。');
+for(const [n,animal,x,y,z,top]of src.signs){
+ const k='Z'+(10+n),cx=(src.signs[0][2]+src.signs.at(-1)[2])*.5,cy=(src.signs[0][3]+src.signs.at(-1)[3])*.5;
+ const a=Math.atan2(y-cy,x-cx)/rad;
+ const desc=n>=8?'原片未拍到这尊，形体和刻纹按同组风格估制。':n<=4?'仅能看到远处的部分侧影，名称按顺序推断。':'对照原片可见部分重画，背侧、刻纹和局部厚度未核。';
+ preset(zAnimals,k,'S7.P',String(n).padStart(2,'0')+' · '+animal,[x,y,.5*(z+top)],a-133,16,2.87,top-z+1.25,1.67,k,desc+'近景隐去邻像。半圆朝向已确认，编号、材质及完整次序为估计。')
+}
 const ac='教学楼 · 明德广场两翼',bc='教学楼 · 北区';
 preset(ac,'L01','S3.01','二教 · 楼翼与方庭',[93.5,-145,14],0,90,153,101,0,'L01','F91_22 双翼投影。比对北楼、南翼和两处穿院连廊的错位，楼号根据水池与广场推定。');
 preset(ac,'L03','S2.01','一教 · 西湖侧穿堂',[-108.84,-145.53,12.4],-75,31,94,60,0,'L03','临西湖一侧非机动车带保持在通行轴外。地砖、车位、坡度和树位为估计。');
@@ -231,7 +252,7 @@ for(const r of src.shops){
  subviews[k]=p.owner;signsAt.set(k,r);
  stops.set(k,{...p,k,title:r.title||'未识别牌面',pos:r.xy,y:r.angle,e:0,span:wide,tall:Math.max(r.h*1.9,5.98),cut:3.46,note:r.note,frame:r.angle===90?'S06':r.angle===-90?'S07':p.frame})
 }
-const jumpLabel=st=>st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
+const jumpLabel=st=>st.group===zTower?'钟楼与西段':st.owner==='S7.01'?'西段':st.owner==='S7.02'?'东段':'';
 let activeFigure=null;
 const cutFor=k=>{
  if(activeFigure&&zoom>.42&&Math.hypot(at[0]-activeFigure[2],at[1]-activeFigure[3])<3)return 2.45;
@@ -252,6 +273,12 @@ function fieldMeta(node,k){
  else for(const [id,alt] of stops){
   if(id!==k&&!signsAt.has(id)&&alt.owner===key&&alt.group===a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id))
  }
+ if(a.group===zAnimals||a.group===zArc||a.group===zTower){
+  if(k!=='Z09')action(l,'看盘蛇',()=>goto('Z09'));
+  if(k!=='K04')action(l,'十二尊俯视',()=>goto('K04'));
+  if(a.group!==zTower)action(l,'钟楼与塔座',()=>goto('Z01'));
+  if(a.group!==zAnimals)action(l,'逐尊检查',()=>goto('Z11'))
+ }
  if(k==='K04'){
    const panel=el('details',node,'zodiacList');panel.open=true;el('summary',panel,'','逐尊查看 · 顺序暂拟');
    const grid=el('div',panel);
@@ -266,7 +293,7 @@ function fieldMeta(node,k){
  if(k==='P35')action(l,'问鼎组雕',()=>goto('P37'));
  if(key==='S2.01')action(l,'靠湖停车',()=>goto('P32'));
  if(key==='SB13')action(l,'一教与连廊',()=>goto('P31'));
- if(['S7.01','S7.02'].includes(key)){
+ if(a.group!==zTower&&['S7.01','S7.02'].includes(key)){
   const row=Object.keys(rowKeys).find(c=>rowKeys[c]===k)||r?.id[0]||(k==='S02'?'E':null);
   if(row&&!r)link(l,'核对这一排招牌 ↗','09_实地核对.html#stores/'+row);
   if(!row){for(const [c,id] of Object.entries(rowKeys))if(stops.get(id).owner===key)action(l,c+' 排',()=>goto(id))}
@@ -296,7 +323,7 @@ function closeUp(sign){
  yaw=Math.atan2(at[1]-cy,at[0]-cx)/rad-47;elev=19;
  for(const b of $$('[data-zodiac]'))b.setAttribute('aria-pressed',String(b.dataset.zodiac===sign[1]));
  const note=$('#selectedAnimal');
- if(note)note.textContent=sign[1]+' · '+(sign[0]<=7?'旧照可见部分，外形与刻纹为估计。':'这一尊未在旧照中辨清，参考同组造型暂拟。')+'单尊近景已剖去前景遮挡，点复位返回半圆。';
+ if(note)note.textContent=sign[1]+' · '+(sign[0]<=7?'旧照可见部分，外形与刻纹为估计。':'这一尊未在旧照中辨清，参考同组造型暂拟。')+'单尊近景隐去邻像，点复位返回半圆。';
  request()
 }
 function labels(axes,width,height){
@@ -522,6 +549,7 @@ function explain(key){
   }
   if(key==='S7.P'||key==='S7.01')action(l,'商业街东段',()=>goto('S7.02'));
   if(key==='S7.01'){
+   action(l,'钟楼与围沿',()=>goto('Z01'));
    if(raw!=='S7.E')action(l,'中桥扶梯',()=>goto('S7.E'));
    if(raw!=='S7.U')action(l,'从广场看上行',()=>goto('S7.U'));
    if(raw!=='S7.R')action(l,'俯视上下口',()=>goto('S7.R'));
@@ -529,13 +557,14 @@ function explain(key){
    action(l,'十二生肖广场',()=>goto('S7.P'))
   }
   if(key==='S7.P'){
+   action(l,'盘蛇细节',()=>goto('Z09'));action(l,'逐尊检查',()=>goto('Z11'));
    if(raw!=='S7.N')action(l,'俯视半圆',()=>goto('S7.N'));
    if(raw!=='S7.P')action(l,'从钟楼看',()=>goto('S7.P'));
    if(raw!=='S7.A')action(l,'近看马与蛇',()=>goto('S7.A'));
    action(l,'中桥扶梯',()=>goto('S7.E'));
-   link(l,'生肖照片对照 ↗','打开麦庐园.html#compare/K05')
+   link(l,'生肖照片对照 ↗','11_生肖与钟楼.html#Z08')
   }
-  if(key==='S7.P'||key==='S7.01')link(l,'本版对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
+  if(key==='S7.P'||key==='S7.01')link(l,'v09 对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
   const id=f.views[0];
   if(exhibit(id))link(l,'逐项对照 ↗',exhibit(id));
@@ -550,7 +579,7 @@ function explain(key){
   el('p',node,'note',key==='north'?'数字经济实训大楼按公开方案建模，施工进度及落成外观没有足够依据。':'52 组建筑、4 组校门，另含道路、湖泊、运动场与林木。边界和高度按资料估算。');
   const l=el('div',node);l.id='links';
   for(const k of key==='north'?['P35','P34','G07','G08']:['P32','W01','H16','M11','T01','S09','S02','P35'])action(l,({P32:'一教停车',W01:'西看台',H16:'荟庐入口',M11:'地图植坛',T01:'至善篱字',S09:'双扶梯',S02:'快递店招',P35:'银杏大道',P34:'行道树',G07:'七号门',G08:'八号门'})[k],()=>goto(k));
-  link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','09_实地核对.html');
+  link(l,'钟楼与生肖 ↗','11_生肖与钟楼.html');link(l,'教学楼与中至 ↗','10_教学楼核对.html');link(l,'校门与商街 ↗','09_实地核对.html');
  }
  $$('[data-place]').forEach(b=>b.classList.toggle('on',b.dataset.place===(isStair(raw)?'S7.E':key)));
  $('#panel').scrollTop=0;$('#find').value='';$('#matches').hidden=true

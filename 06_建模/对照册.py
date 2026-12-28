@@ -13,7 +13,7 @@ def table(p):return list(csv.DictReader(p.open('r',encoding='utf-8-sig',newline=
 def emit(p,rows):
     with p.open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]));w.writeheader();w.writerows(rows)
-pages={10:('教学楼核对','教学楼与中至大楼')}
+pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼')}
 def run(stage,path1=None,path2=None):
     tag=f'v{stage:02}';prev=f'v{stage-1:02}';book,title=pages[stage]
     loc=root/'05_核对'/tag;directory=root/'04_预览'/tag
@@ -58,13 +58,13 @@ def run(stage,path1=None,path2=None):
         assert k in cameras and k not in {a['id']for a in data}
         refs=q['对应图'].split()
         for r in refs:assert r in src,(r,k)
-        comp=q['同位上版']=='有'
+        comp=q['同位上版'] in ('有','随座')
         m=metrics.get(k);metric=None
         if m:
             assert m['原图'] in refs
             metric=dict(ref=m['原图'],n=m['点数'],mid=m['全部点中位及最大像素'][0],max=m['全部点中位及最大像素'][1])
         data.append(dict(id=k,owner=q['对象'],title=cameras[k]['名称'],short=q['短名'],target=q['三维位置'],refs=refs,group=q['组别'],
-                         obs=q['观察项'],est=q['边界'],metric=metric,image=frame(k,False),old=frame(k,True)if comp else None,
+                         follow=q['同位上版']=='随座',obs=q['观察项'],est=q['边界'],metric=metric,image=frame(k,False),old=frame(k,True)if comp else None,
                          thumb=f'04_预览/{tag}/缩略/{k}.jpg'))
     assert len(data)==len(set(q['id']for q in data))
     emit(loc/'预览检查.csv',checks);emit(loc/'镜头对照说明.csv',rows)

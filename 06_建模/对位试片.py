@@ -15,6 +15,17 @@ def shoot(key,*a,**kw):
         if bpy.context.scene.camera==old:raise RuntimeError('请另选场景默认镜头')
         bpy.data.objects.remove(old,do_unlink=True)
     return scene.camera(key,*a,**kw)
-lenses10.add(shoot)
+if stage==10:lenses10.add(shoot)
+elif stage==11:
+    import lenses11
+    lenses11.add(shoot,{})
+    # 逐尊页随座心平移，光轴、俯仰和镜头焦距相同。半圆与马蛇龙同框页保留绝对机位。
+    import s7_layout,arc11
+    from mathutils import Vector
+    for old,new in zip(s7_layout.seats(),arc11.seats()):
+        assert old[:2]==new[:2]
+        key='Z%02d'%(10+old[0])
+        scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],0))
+else:raise ValueError(stage)
 sys.argv=seq[:k]+seq[k+1:]
 runpy.run_path(str(folder/'render.py'),run_name='__main__')

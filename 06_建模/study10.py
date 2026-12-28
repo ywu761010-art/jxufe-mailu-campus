@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-STAGES={10:'教学楼与中至大楼'}
+STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼'}
 def stage_name():return f'{STAGE} {STAGES[STAGE]}'
 def file_name():return f'麦庐园_v{STAGE}_{STAGES[STAGE]}.blend'
 items={}
@@ -36,6 +36,9 @@ def prepare():
     lecture10.declare_all()
     import north10
     north10.declare_all()
+    if STAGE>=11:
+        import clock11
+        clock11.prepare()
 def redrawn(key):
     return key in ('S2.01','S3.01','N1.01')
 def replace(u):
@@ -55,11 +58,17 @@ def plants(trees):
     north10.move_trees(trees)
 def views(camera):
     lenses10.add(camera)
+    if STAGE>=11:
+        import lenses11
+        lenses11.add(camera,cameras)
     # 旧 R03 视线随一教的近轴连廊平移，避免落入新柱子中。
     cameras['R03'].location.x=-73.16
 def finish(sc):
     import north10
     north10.business(units['N1.02'])
+    if STAGE>=11:
+        import clock11
+        clock11.finish()
     # 只调整新增材质。旧版商街、钟面、植被配色不受此处影响。
     for k,rough in (('floor10',.336),('hall10',.409),('pond10',.16),('post10',.482),('cap10',.367),('glassSky10',.175),('glassReflect10',.168)):
         if k not in materials:continue
@@ -72,17 +81,18 @@ def finish(sc):
         shader.inputs['Emission Strength'].default_value=strength
     data={}
     for k,row in items.items():
-        u=units[k]
+        u=newgroups.get(k) or units[k]
         assert len(parts[k]),k
         data[k]=dict(**row,key=k,title=u.label,floors=u.floors,xy=list(u.xy),base=u.base,units=u.sources,parts=parts[k],
                      blocks=[dict(name=b.name,form=b.form,ab=list(b.ab),h=b.h,n=b.n,z=b.z) for b in u.blocks])
     dest=root/'工作' if 'draft'in sys.argv else root/f'05_核对/v{STAGE}'
     dest.mkdir(parents=True,exist_ok=True)
     (dest/f'构件_v{STAGE}.json').write_text(json.dumps(data,indent=1,ensure_ascii=False)+'\n',encoding='utf8')
-    sc['逐栋校对']=' | '.join(k+' '+units[k].label for k in items)
+    sc['逐栋校对']=' | '.join(k+' '+data[k]['title'] for k in items)
     print('T10_PARTS',[(k,len(v),sum(p[-1] for p in v))for k,v in parts.items()],flush=True)
 def intro(t):
     t.write(f'v{STAGE} 麦庐园 · {STAGES[STAGE]}\n')
+    if STAGE>=11:t.write('Z01–07 钟楼及池墙，Z08–10 马蛇龙及半圆，Z11–22 十二尊逐一观察。P25_06 图外的五尊按同组风格估画。旧 K05、B08 调整为新视点。\n')
     t.write('L01、02 为明德广场两侧航拍复位，L03–06、09 一教，L07–08、10 二教，L11–15、19–20 三教，L16–17、21 中至，L18 远观。旧版视角保留。按 02 建筑目录定位。\n')
     t.write('资料时间不等于拍摄时间。楼号、入口、窗格的证据范围逐楼记录。没有测绘标定的尺寸及背面均属重建估计。\n')
     t.write('商街店招沿用第九版，等待新照片。以下历史阶段的说明请结合最新台账使用。\n\n')
