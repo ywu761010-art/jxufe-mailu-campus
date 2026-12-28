@@ -89,12 +89,14 @@ def project(cases):
     return rows,summary
 def lecture():
     for k,x in [('一教',-72.87),('二教',72.87)]:
+        if stage>=17:x=math.copysign(70.96,x)
+        cy,cz=(-171.691,16.14) if stage>=17 else (-172.971,15.21)
         for dg in range(0,360,45):
             a=math.radians(dg)
-            y=-172.971+1.06*math.sin(a);z=15.21+1.06*math.cos(a)
+            y=cy+1.06*math.sin(a);z=cz+1.06*math.cos(a)
             ray(f'{k}圆洞{dg}°',(x-1,y,z),(x+1,y,z))
-        ray(k+'圆洞中心',(x-1,-172.971,15.21),(x+1,-172.971,15.21))
-        ray(k+'洞下实墙',(x-1,-172.971,12.8),(x+1,-172.971,12.8),True)
+        ray(k+'圆洞中心',(x-1,cy,cz),(x+1,cy,cz))
+        ray(k+'洞下实墙',(x-1,cy,cz-2.83),(x+1,cy,cz-2.83),True)
     for x in (-122.12,-121.9,-122.33):
         ray(f'一教廊内穿视 x{x}',(x,-152.734,10.516),(x,-117.75,10.516))
     for y in (-145.54,-144.92,-146.14):
@@ -119,6 +121,9 @@ if stage>=10:
         from inspect16 import extra as check16
         cases.pop('L14',None)  # 旧 P22_23 门厅无确切位置
         cases.update(check16(sc,cams,units,ray,ret,sheet,dest,tests))
+    if stage>=17:
+        from inspect17 import extra as check17
+        cases.update(check17(sc,cams,units,ray,ret,sheet,dest,tests))
     rows,summary=project(cases)
     sheet('实景对位点.csv','镜号 照片 原宽 原高 手读特征 X米 Y米 Z米 参考u 参考v 渲染u 渲染v 偏差像素 偏差占宽百分比 参考权重',rows)
     ret.update(说明='手读点与重开镜头的投影差。卷入了选机位、定比例和估画的误差，非实测精度。权重为零表示未作为调相机的目标，仍可能用于估画。没有检验点的无遮挡性。',

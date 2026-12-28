@@ -115,6 +115,10 @@ def scooter(n):
                 g.box(0,.672+.119*s,z,.292,.012,.014,'steel')
     return buildmesh('SB13 · 电动车 '+str(n+1),g.v,g.f,g.mi,list(g.keys),g.sm)
 def parking():
+    if STAGE>=17:
+        from portico17 import walk
+        from study10 import newgroups
+        return walk(newgroups['SB13'])
     from siteextras import bike
     u=units['S2.01'];_,pa=layer(u)
     group0=group('S2','07 非机动车与小品')

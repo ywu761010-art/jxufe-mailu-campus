@@ -13,7 +13,7 @@ def table(p):return list(csv.DictReader(p.open('r',encoding='utf-8-sig',newline=
 def emit(p,rows):
     with p.open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]));w.writeheader();w.writerows(rows)
-pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼'),12:('宿舍逐栋核对','学生宿舍与教工公寓'),13:('现场钟楼与生肖','钟楼围沿与生肖两翼'),14:('商街和食堂实景','东西商业街与两座食堂'),15:('北区宿舍沿路核对','北区宿舍与银杏大道'),16:('北区教学与餐饮','北区三教中至与第三食堂')}
+pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼'),12:('宿舍逐栋核对','学生宿舍与教工公寓'),13:('现场钟楼与生肖','钟楼围沿与生肖两翼'),14:('商街和食堂实景','东西商业街与两座食堂'),15:('北区宿舍沿路核对','北区宿舍与银杏大道'),16:('北区教学与餐饮','北区三教中至与第三食堂'),17:('一二教与中轴核对','一二教与校训中轴')}
 def run(stage,path1=None,path2=None):
     tag=f'v{stage:02}';prev=f'v{stage-1:02}';book,title=pages[stage]
     loc=root/'05_核对'/tag;directory=root/'04_预览'/tag

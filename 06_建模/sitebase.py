@@ -20,6 +20,8 @@ def surface(g,p,z,m,step=20,side=None):
     if STAGE>=14 and b<340 and t>265:
         import grade14
         xp,yp=grade14.knots(xp,yp,grid,l,b,r,t)
+    basin=STAGE>=17 and m=='grass' and l<-250 and b<-264 and r>250 and t>300
+    if basin:xp=grid(l,r,xp+[-24.55,-20.07,20.07,24.55])
     a=[Vector((x,y,0)) for x,y in p]
     for ids in tessellate_polygon([a]):
         tri=[p[i] for i in ids]
@@ -30,6 +32,8 @@ def surface(g,p,z,m,step=20,side=None):
             for yb,yt in zip(yp,yp[1:]):
                 pp=clip(clip(v,1,yb,1),1,yt,-1)
                 if len(pp)<3 or abs(area(pp))<1e-7:continue
+                # 在独立混凝土池墙内留空。各段池底另建，避免草坡穿进凹池。
+                if basin and -264<=yb and yt<=-196 and 20.07<=abs((xl+xr)/2)<=24.55:continue
                 g.plane([(x,y,height(x,y)+z) for x,y in pp],m)
     if side:
         ps=spans(p+[p[0]],3.5)

@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v16'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v17'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -205,6 +205,7 @@ for(const [n,animal,x,y,z,top]of src.signs){
 }
 const ac='教学楼 · 明德广场两翼',bc='教学楼 · 北区';
 preset(ac,'L01','S3.01','二教 · 楼翼与方庭',[93.5,-145,14],0,90,153,101,0,'L01','F91_22 双翼投影。比对北楼、南翼和两处穿院连廊的错位，楼号根据水池与广场推定。');
+preset(ac,'L02','S1.P1','明德 · 两翼和蓝砖池',[0,-153,10],0,71.33,297,153,0,'L02','从南面俯看两座教学楼在校训草坪两侧的错位。俯角参考 F91_09，内院、碑列和蓝砖分池见现场对照。');
 preset(ac,'L03','S2.01','一教 · 西湖侧穿堂',[-108.84,-145.53,12.4],-75,31,94,60,0,'L03','临西湖一侧非机动车带保持在通行轴外。地砖、车位、坡度和树位为估计。');
 preset(ac,'L04','S2.01','一教 · 连廊透景',[-122.12,-141.36,11.08],71.8,12.2,28.7,14.86,8.25,'L04','剖开前景斜看连廊，点照片与模型可进入廊内。蓝栏杆、暗踢脚和顶灯有照片，实际拍摄跨间未核。');
 preset(ac,'L05','S2.01','一教 · 圆洞与水池',[-67,-169,12.8],48,17,57,33,39,'L05','按 P21_07 开通侧墙圆洞，墙厚、园路转角与石材拼缝未实测。');
@@ -665,7 +666,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':k==='S2.01'||k==='S3.01'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
+ $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':'12_宿舍逐栋核对.html');
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';

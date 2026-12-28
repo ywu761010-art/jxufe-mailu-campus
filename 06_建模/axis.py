@@ -216,13 +216,14 @@ def mingde():
     for s in [-1,1]:
         g.box(s*64,-186.8,z+.02,187,11,.202,'walk')
         for y in [-190,-186,-182]:bands.box(s*74,y,z+.23,166,.25,.028,'stone')
-        stair(pl,Frame(s*27,-177.8,z),2.8,5.1,0,.57,4,'stone2')
+        if STAGE<17:stair(pl,Frame(s*27,-177.8,z),2.8,5.1,0,.57,4,'stone2')
         g.box(s*69,-157,z+.018,84,6.13,.16,'walk')
-        g.box(s*40,-148,z+.028,5.1,61.2,.156,'walk')
+        if STAGE<17:g.box(s*40,-148,z+.028,5.1,61.2,.156,'walk')
+        else:g.box(s*40,-138.845,z+.028,5.1,42.89,.156,'walk')
         g.box(s*148,-148,z+.03,7.7,75,.16,'walk')
         row('S1',(s*32,-174),(s*32,-134.86),8,(6.4,8.7),'香樟',.26,.87)
         row('S1',(s*29,-112),(s*147,-112),8.4,(7.4,10.7),'香樟',.26,1.1)
-        for y in [-166,-139,-121]:
+        for y in ([-139,-121] if STAGE>=17 else [-166,-139,-121]):
             bed(gr,s*28.2,y,z+.07,2.13,6.2,.75,'hedge')
         for j in range(3):
             y=-176.2+j*3.58;x=(59+j*1.7)*s
@@ -251,7 +252,7 @@ def mingde():
     else:pl.ball(0,-168,z+1.43,4.7,1.64,1.69,'sand',16,8,.28,.095)
     for i in range(3):bands.arcb(0,-151,34+i*1.04,34.28+i*1.04,236,304,z+.233,.028,'charcoal',49)
     for s in [-1,1]:
-        for j in range(11):
+        for j in range(0 if STAGE>=17 else 11):
             x=(18.7+j*4.4)*s;y=-179
             if j<5:bands.box(x,y,z+.225,2.2,1.57,.08,'granite',s*(-15 if j==0 else 0))
     # 南面对景：纵向篱字、六组台阶、两外侧深色带
@@ -269,6 +270,7 @@ def mingde():
     for s in [-1,1]:
         row('S1',(s*8.2,-259),(s*8.2,-201),9.7,(3.8,5.9),'香樟',.14,.75)
         row('S1',(s*25.3,-261),(s*25.3,-201),11.6,(5.8,7.5),'香樟',.19,.78)
+        if STAGE>=17:continue
         for j in range(6):
             y=-264+68/6*j;z0=4.8*j/6
             # 以台阶与休息平台构成上坡动线，兼容连续场地
@@ -285,7 +287,8 @@ def mingde():
             h=height(x,y)
             gr.ball(x,y,h+.42,9.6,4.7,1.17,'wine' if j%3 else 'bush',12,5,0,.12)
     if STAGE>=4:planting.flanks(gr)
-    g.box(0,-266,0,50,4,.195,'stair');g.box(0,-194,z,50,4,.23,'stair')
+    if STAGE<17:g.box(0,-266,0,50,4,.195,'stair')
+    g.box(0,-194,z,50,4,.23,'stair')
     g.finish('明德 │ 教学庭院和铺装',c);pl.finish('明德 │ 六段对阶和铭石',c,bevel=.034);bands.finish('明德 │ 同心嵌石与地缝',c)
     if STAGE<10:pools.finish('明德 │ 两侧阶梯水池',c)
     gr.finish('明德 │ 彩叶绿篱',c,bevel=.064);curbs.finish('明德 │ 园灯',c)
