@@ -47,8 +47,11 @@ def extra(sc,cams,units,ray,ret,sheet,dest,tests):
         ray('石球之间 '+str(y),L(7.42,y,.333),L(123.22,y,.333))
     for d in (-.72,0,.72):
         ray('三教南园中径 '+str(d),F(85.39+d,47.06,1.121),F(86.294+d,68.611,1.121))
+    if 'B55' in cams:
+        from garden16 import U,V
+    else:U,V=80.593,58.392
     for z in [.544,1.228,2.16,3.217]:
-        ray('题座和像身 '+str(z),F(85.838,58.392,z),F(80.05,58.392,z),True)
+        ray('题座和像身 '+str(z),F(U+5.245,V,z),F(U-.543,V,z),True)
     for y in (491.128,515.41,535.541,578.56):
         ray('大道中心 '+str(y),(2,y,8.55),(2,y,5.091),True)
     for x in (-1.,1.5,5.364):

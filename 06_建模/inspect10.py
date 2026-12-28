@@ -115,6 +115,10 @@ if stage>=10:
     if stage>=15:
         from inspect15 import extra as check15
         cases.update(check15(sc,cams,units,ray,ret,sheet,dest,tests))
+    if stage>=16:
+        from inspect16 import extra as check16
+        cases.pop('L14',None)  # 旧 P22_23 门厅无确切位置
+        cases.update(check16(sc,cams,units,ray,ret,sheet,dest,tests))
     rows,summary=project(cases)
     sheet('实景对位点.csv','镜号 照片 原宽 原高 手读特征 X米 Y米 Z米 参考u 参考v 渲染u 渲染v 偏差像素 偏差占宽百分比 参考权重',rows)
     ret.update(说明='手读点与重开镜头的投影差。卷入了选机位、定比例和估画的误差，非实测精度。权重为零表示未作为调相机的目标，仍可能用于估画。没有检验点的无遮挡性。',

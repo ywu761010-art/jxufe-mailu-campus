@@ -66,6 +66,9 @@ def run(stage):
             p=redway15.road(json.loads(line['中心线XY米']))
             line.update(起Y=round(p[0][1],3),折线长m=round(sum(math.dist(a,b)for a,b in zip(p,p[1:])),2),
                      中心线XY米=json.dumps([[round(x,3),round(y,3)] for x,y in p],separators=(',',':')))
+        if stage==16:
+            import garden16
+            garden16.ledger(ways)
         emit(out/'07_道路清单.csv',ways)
     plants=read(f'06_建模/数据/树点_{tag}.csv')
     trees=Counter(i['分区'] for i in plants)

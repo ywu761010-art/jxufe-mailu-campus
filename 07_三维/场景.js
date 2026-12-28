@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v15'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v16'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -213,10 +213,10 @@ preset(ac,'L10','S3.01','二教 · 南楼与池岸',[76,-162,11],-36,24,112,68,6
 preset(bc,'L11','N1.01','三教 · 问鼎广场侧',[65,632,16],-84,14,84,42,42,'L11','照片依次可见格栅厅、灰色连桥、挑窗塔和两片端墙。横向连接段有局部遮挡。');
 preset(bc,'L12','N1.01','三教 · 西侧格栅厅',[56.4,651.1,11.85],-101,12,33,20,16,'L12','参考 G32_07 检查蓝色窗面前的红褐竖肋与下部高窗带。片数和墙缝估画。');
 preset(bc,'L13','N1.01','三教 · 连桥及挑窗',[68.43,627.37,16.871],-96,8,38,30.1,22,'L13','连桥下部、玻璃挑窗和开敞楼梯间。TA08_08 为巡查报道，以格栅和门窗对应判断。');
-preset(bc,'L14','N1.01','三教 · 门廊待核',[107,603,10.33],-9,2,16.3,10.7,13,'L14','以 P22_23 做单独的凹入式门廊。照片没有完整交代入口方位，暂放南面。');
+preset(bc,'L14','N1.01','三教 · 南面侧门',[99.694,607.516,11.91],-9,6,16.3,13.7,10,'B25','按现场 F144 改为前后错进的凹门，撤回 P22_23 在南面中段的推定。');
 preset(bc,'L15','N1.01','三教 · 主楼与内院',[102.6,632.3,15],-25,55,160,107,0,'L15','西侧按地面照片校正，向东各翼、内院及屋面依据较少，主要为估计。');
-preset(bc,'L16','N1.02','中至 · 门架与长阶',[77.55,693.49,10.33],16,13.2,33,16.5,8.49,'L16','门楣和两侧立柱按 G28_07。外观有照片，门框深度和内部层次尚待近拍。');
-preset(bc,'L17','N1.02','中至 · 南侧挑窗与裙楼',[91.2,702.6,21.56],-8.6,8.6,94,49,17.49,'L17','高层白色挑板和深色裙楼。与 P20_18 和 G28_07 对照，背立面和楼层为估计。');
+preset(bc,'L16','N1.02','中至 · 门架与玻璃檐',[81.43,706.6,10.278],16,13.2,31,16.54,14.27,'B42','门楣和两侧立柱按 G28_07 和 F151。门框进深、台阶高度未测。');
+preset(bc,'L17','N1.02','中至 · 南侧挑窗与裙楼',[95.236,715.11,21.56],-8.6,8.6,94,49,23.49,'B43','高层白色挑板和深色裙楼。与 P20_18 和 G28_07 对照，背立面和楼层为估计。');
 const p0='南门与两侧教学楼',p1='西湖及文体区',p2='商街、新民广场与假山',p3='校门与北区',p4='商业街六排立面';
 preset(p0,'G11','S1.01','五号南门 · 双门楼',[0,-327,6.2],10,20,135,63,74,'G11','四处校门中规模最大。门楼间距由影像与道路宽度估计。');
 preset(p0,'G09','S1.01','五号门 · 栏杆与门卫',[7,-310.16,1.71],-19,19,16.5,8.8,12,'G09','车行横杆与门卫之间有人行栏。黄黑引导栏按旧照示意，闸机道数未核。');
@@ -311,6 +311,11 @@ function fieldMeta(node,k){
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
  else for(const [id,alt] of stops){
   if(id!==k&&!signsAt.has(id)&&alt.owner===key&&alt.group===a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id))
+ }
+ if(['B55','B56','B57','B58','B59','B60','D45','D46','D47','D48'].includes(k)){
+  for(const [other,label] of [['B55','整园看雕像'],['B56','题名正面'],['B58','环岛路口'],['B59','俯视中径'],['B60','像前横路']]){
+   if(k!==other&&stops.get(other)?.owner!==key)action(l,label,()=>goto(other))
+  }
  }
  if(homes.has(k)){
   for(const [id,alt] of stops){
@@ -624,7 +629,9 @@ function explain(key){
    action(l,'中桥扶梯',()=>goto('S7.E'));
    link(l,'生肖照片对照 ↗','13_现场钟楼与生肖.html#N12')
   }
-  const northBook={'S7.06':'D21','N2.07G':'D23',R39:'D26',R44:'D34',R46:'D43',R47:'D30',R60:'D45','N2.01':'D37','N2.02':'D41','N2.03':'D31','N2.04':'D49','N2.07':'D29','N2.08':'D49'};
+  const northBook={'S7.06':'D21','N2.07G':'D23',R39:'D26',R44:'D34',R46:'D43',R47:'D30','N2.01':'D37','N2.02':'D41','N2.03':'D31','N2.04':'D49','N2.07':'D29','N2.08':'D49'};
+  const schoolBook={'N1.01':'B31','N1.02':'B40','N1.03':'B45',R46:'B59',R60:'B56',R61:'B60'};
+  if(schoolBook[key])link(l,'北区教学与三教南园 ↗',exhibit(schoolBook[key]));
   if(northBook[key])link(l,'北区宿舍与道路 ↗','15_北区宿舍沿路核对.html#'+northBook[key]);
   if(['S7.01','S7.02','S5.03','S6.04'].includes(key))link(l,'商街与食堂 ↗','14_商街和食堂实景.html#'+({'S7.01':'S21','S7.02':'S44','S5.03':'S41','S6.04':'S53'})[key]);
   if(key==='S7.P'||key==='S7.01')link(l,'v09 对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
@@ -658,7 +665,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':k==='S2.01'||k==='S3.01'||k==='N1.01'||k==='N1.02'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
+ $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':k==='S2.01'||k==='S3.01'?'10_教学楼核对.html':'12_宿舍逐栋核对.html');
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';
