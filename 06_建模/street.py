@@ -18,6 +18,9 @@ def at_split(x,y,kind):
 def road():
     m=Mesh();h=Mesh();c=Mesh();uc=Mesh();camp=Mesh()
     for i,(n,(p,w,k,osm)) in enumerate(roads.items()):
+        if STAGE>=19 and n=='西湖路':
+            import way19
+            p=way19.path(n,p)
         city=k=='city';g=uc if city else m
         if k=='path' or n.startswith('南门') or n=='北区环岛':continue
         if STAGE>=9 and n=='北区南大道':p=[(2,425.61)]+p[1:]
@@ -58,6 +61,7 @@ def road():
                 x,y=v.xy(0,s*(w/2+.96))
                 if at_split(x,y,k) or (not city and (abs(x)<26 or n=='北区北大道')):continue
                 if city and (abs(y+382)<30 and abs(x)<93 or abs(y-411)<20 and abs(x)<20):continue
+                if STAGE>=19 and n=='西湖路' and -203<y<-181:continue
                 if STAGE>=18 and -130<x<-117 and 115<y<119:continue
                 if STAGE>=15 and n=='北区东西路' and x<155:continue
                 if STAGE>=17 and (n=='尚仁路' or -170<x<-156 and -151<y<-141):continue

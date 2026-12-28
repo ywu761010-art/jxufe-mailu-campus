@@ -29,8 +29,9 @@ def bridge(g,l):
 def westlake():
     c=group('S2','03 水景')
     g=Mesh();l=Mesh();garden=Mesh();art=Mesh();shelf=Mesh()
-    bridge(g,l)
-    g.finish('西湖 │ 石拱桥及桥台',c);l.finish('西湖 │ 拱石与栏板',c,bevel=.022)
+    if STAGE<19:
+        bridge(g,l)
+        g.finish('西湖 │ 石拱桥及桥台',c);l.finish('西湖 │ 拱石与栏板',c,bevel=.022)
     x,y=-193,-158;z=5.01
     circle(art,x,y,z+.14,10.6,'cream',.38)
     circle(art,x,y,z+.198,8.77,'bronze')
@@ -45,7 +46,7 @@ def westlake():
     for j in range(10):
         shelf.arcb(x,y,10.41+j*.71,11.17+j*.71,-55,56,z-.204,.44+.29*(j+1),'stone',40,'stone2')
         shelf.arcb(x,y,10.37+j*.71,10.46+j*.71,-55,56,z+.218+.29*(j+1),.042,'granite',40)
-    for j in range(14):
+    for j in range(14 if STAGE<19 else 0):
         a=68+j*16.9
         px,py=polar(x,y,10.48,a)
         bed(garden,px,py,z+.1,2.6,.75,.42,['bush','wine','hedge','goldleaf'][j%4],a-90)
@@ -67,7 +68,7 @@ def westlake():
     for j in range(9):
         x=R.uniform(-201,-189);y=R.uniform(-240,-212)
         if inside((x,y),west):garden.cylinder(x,y,4.918,R.uniform(.25,.64),.042,'leaf',8)
-    art.finish('西湖 │ 罗盘星纹',c);shelf.finish('西湖 │ 临水阶座',c);garden.finish('西湖 │ 护岸花带及山石',c)
+    if STAGE<19:art.finish('西湖 │ 罗盘星纹',c);shelf.finish('西湖 │ 临水阶座',c);garden.finish('西湖 │ 护岸花带及山石',c)
     # 萃庐圆庭
     g=Mesh();t=Mesh()
     x,y=-222,-57

@@ -111,7 +111,7 @@ def courts():
     # 西侧艺术院落外圆、东北内阶梯
     u=units['S2.03'];g=Mesh();t=Mesh();z=u.base
     x,y=-237,-57
-    for a,b in [(45,105),(105,204),(204,306)]:
+    for a,b in [(45,105),(105,204),(204,234.961 if STAGE>=19 else 306)]:
         for r in (53.75,55.5):
             g.arcb(x,y,r-.24,r+.23,a,b,z+7.77,.43,'stone2',max(18,int(b-a)))
         for j in range(round((b-a)/5.01)):
@@ -143,7 +143,8 @@ def courts():
                         xx=x-15+n*5.84
                         t.box(xx,y+(d/2+.33)*s,z+j*h/b.n+.67,.99,.56,.74,'metal')
                         t.box(xx,y+(d/2+.65)*s,z+j*h/b.n+.77,.81,.064,.48,'steel')
-    asset(u,'圆端悬挑架',g,.039);asset(u,'内外机组示意',t)
+    if STAGE<19:
+        asset(u,'圆端悬挑架',g,.039);asset(u,'内外机组示意',t)
     # 群庐西南侧道路较低，前廊补阶
     u=units['S3.03'];g=Mesh()
     for x in [196,214]:

@@ -22,6 +22,11 @@ def surface(g,p,z,m,step=20,side=None):
         xp,yp=grade14.knots(xp,yp,grid,l,b,r,t)
     basin=STAGE>=17 and m=='grass' and l<-250 and b<-264 and r>250 and t>300
     if basin:xp=grid(l,r,xp+[-24.55,-20.07,20.07,24.55])
+    if basin and STAGE>=19:
+        from water19 import ZONE,notch
+        wx,wy,ex,ny=ZONE
+        xp=grid(l,r,xp+[wx,ex]);yp=grid(b,t,yp+[wy,ny])
+        notch(g)
     a=[Vector((x,y,0)) for x,y in p]
     for ids in tessellate_polygon([a]):
         tri=[p[i] for i in ids]
@@ -34,6 +39,7 @@ def surface(g,p,z,m,step=20,side=None):
                 if len(pp)<3 or abs(area(pp))<1e-7:continue
                 # 在独立混凝土池墙内留空。各段池底另建，避免草坡穿进凹池。
                 if basin and -264<=yb and yt<=-196 and 20.07<=abs((xl+xr)/2)<=24.55:continue
+                if basin and STAGE>=19 and wx<=xl and xr<=ex and wy<=yb and yt<=ny:continue
                 g.plane([(x,y,height(x,y)+z) for x,y in pp],m)
     if side:
         ps=spans(p+[p[0]],3.5)
@@ -48,6 +54,7 @@ def grounds():
         g.finish('Z0 · '+k+'场地',group('Z0','01 地表'),prop={'几何来源':'© OpenStreetMap contributors · ODbL','高程':'由踏步推定，非实测'})
         g=Mesh();g.stripe(spans(p+p[:1],3),.54,.098,'clayedge' if WHITE else 'stone',.24,True);g.finish('Z0 · '+k+'范围线',group('Z0','02 范围'))
     for name,p in lakes.items():
+        if STAGE>=19 and name=='西湖':continue
         g=Mesh();g.stripe(p+p[:1],1.7,4.99,'clayedge' if WHITE else 'stone',.32)
         g.prism(p,4.71,.202,'claypool' if WHITE else 'water')
         g.finish(('S2' if name=='西湖' else 'S3')+' · '+name,group('S2' if name=='西湖' else 'S3','03 水景'),prop={'水岸':'OSM 轮廓按校图稍作光顺，水位示意'})
@@ -59,6 +66,9 @@ def paths():
         if STAGE>=15 and name=='北宿舍中路':
             import redway15
             p=redway15.road(p)
+        if STAGE>=19 and name in ('西湖路','西湖步道'):
+            import way19
+            p=way19.path(name,p)
         g=Mesh();a=spans(p,2.5)
         z={'city':.015,'path':.081,'campus':.126}[k]+(i%10)*.0026
         if STAGE>=9 and name=='南北区过街轴线':

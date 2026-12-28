@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v18'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v19'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -666,7 +666,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'09_实地核对.html#'+take.frame:null);
- $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':'12_宿舍逐栋核对.html');
+ $('#pairedBook').href=paired||(['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['S2.01','S3.01','SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.03','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':'12_宿舍逐栋核对.html');
 }
 function goto(k,move=true){
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';

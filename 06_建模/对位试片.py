@@ -47,6 +47,9 @@ elif stage==13:
 elif stage>=14:
     import importlib
     importlib.import_module(f'lenses{stage}').add(shoot,{})
+    if stage==19:
+        # 桥位重估后旧版 H34 落在一株香樟的树冠里。这株树只在旧图 H34 临时隐藏。
+        scene.cameras['H34']['同位暂隐']='S2 · 香樟 003'
     if stage==18:
         # 两台机位进入旧版树冠。仅这两帧在内存中隐去树冠所在对象。
         scene.cameras['Q33']['同位暂隐']='S5 · 香樟 071|S5 · 香樟 204'

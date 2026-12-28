@@ -1,0 +1,185 @@
+{
+  "path": "03_全校/麦庐园_v19_荟庐湖侧与西湖.blend",
+  "version": "4.5.18 LTS",
+  "scene": "麦庐园 · 19 荟庐湖侧与西湖",
+  "sha256": "0256f4d84c39a547ffb5e8f92fb79af2bf28904a64f93d3d98d68678d03887bc",
+  "MB": 97.689,
+  "units": "METRIC",
+  "metres_per_unit": 1.0,
+  "objects": 7031,
+  "meshObjects": 6293,
+  "meshData": 1838,
+  "visibleMeshes": 6255,
+  "polygons": 3438962,
+  "instancePolygons": 18155033,
+  "vertices": 5755747,
+  "collections": 583,
+  "groups": 72,
+  "materials": 919,
+  "cameras": 555,
+  "camera": "E24",
+  "lights": 14,
+  "bounds": [
+    [
+      -372.0,
+      -440.0,
+      -8.0
+    ],
+    [
+      403.0,
+      867.0,
+      53.24
+    ]
+  ],
+  "externalPaths": [],
+  "libraries": 0,
+  "scripts": [],
+  "tower": {
+    "name": "S7.T1 │ 假山水塔",
+    "base": [
+      -96.0,
+      180.0,
+      13.449999809265137
+    ],
+    "box": [
+      [
+        -100.925,
+        175.075,
+        13.065
+      ],
+      [
+        -91.075,
+        184.925,
+        41.45
+      ]
+    ],
+    "visible": true
+  },
+  "errors": {
+    "missing": [],
+    "noModel": [],
+    "meshErrors": [],
+    "nonfinite": [],
+    "emptyMeshes": [],
+    "brokenLinks": [],
+    "pink": [],
+    "camera": [],
+    "units": [],
+    "tower": [],
+    "guides": [],
+    "layers": [],
+    "atrium": []
+  },
+  "guide": {
+    "count": 97,
+    "hidden": true,
+    "renderOff": true
+  },
+  "layers": [
+    {
+      "name": "01 综合外景 · 至善现场与北灯",
+      "render": true,
+      "visibleMeshes": 6255,
+      "G34": 4,
+      "P21": 0,
+      "sign": 2,
+      "flag": 1
+    },
+    {
+      "name": "02 P21 航拍 · 横臂灯",
+      "render": false,
+      "visibleMeshes": 6252,
+      "G34": 0,
+      "P21": 4,
+      "sign": 0,
+      "flag": 0
+    },
+    {
+      "name": "03 建筑核对 · 暂隐乔木",
+      "render": false,
+      "visibleMeshes": 2842,
+      "G34": 4,
+      "P21": 0,
+      "sign": 2,
+      "flag": 1
+    },
+    {
+      "name": "04 旧照核对 · 暂隐乔木及四栋新宿舍",
+      "render": false,
+      "visibleMeshes": 2726,
+      "G34": 4,
+      "P21": 0,
+      "sign": 2,
+      "flag": 1
+    },
+    {
+      "name": "05 北区对照 · 银杏落叶期",
+      "render": false,
+      "visibleMeshes": 6254,
+      "G34": 4,
+      "P21": 0,
+      "sign": 2,
+      "flag": 1
+    }
+  ],
+  "冬季切换": {
+    "秋季": 34,
+    "冬季": 34,
+    "核对机位": [
+      "D21",
+      "D22",
+      "D23",
+      "D24",
+      "D25",
+      "D26",
+      "D28",
+      "D29",
+      "D30",
+      "D31",
+      "D32",
+      "D33",
+      "D50",
+      "D51",
+      "D52",
+      "D53",
+      "D54"
+    ]
+  },
+  "核对层暂隐": {
+    "乔木数": 3413,
+    "四栋新楼构件数": 116
+  },
+  "atrium": [
+    {
+      "x": 0,
+      "y": 0,
+      "z": 45.306,
+      "name": "S1.02 │ 采光顶 · 环梁与放射肋"
+    },
+    {
+      "x": 2,
+      "y": 1,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": -2,
+      "y": -1,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": 1,
+      "y": -5,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    },
+    {
+      "x": -1,
+      "y": 5,
+      "z": 45.537,
+      "name": "S1.02 │ 采光顶 · 玻璃"
+    }
+  ],
+  "pass": true
+}

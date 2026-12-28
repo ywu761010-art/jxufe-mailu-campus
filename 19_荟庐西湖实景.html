@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>麦庐园 · 荟庐湖侧与西湖</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e2b;background:#f5f5f1;font:15px/1.63 system-ui,"Microsoft YaHei",sans-serif;--green:#0c5949;--rule:#d5dcd6}
+a{color:var(--green);text-underline-offset:4px}a:hover{color:#a65025}p,h1,h2{margin:0}h1{font-size:clamp(21px,2.5vw,32px);letter-spacing:.04em;line-height:1.4}h2{font-size:20px}small,.light{font-size:13px;color:#4c665d}
+header,.row,nav,.top,.foot,.tabs,.actions,.refs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#083e37;color:#fff;padding:15px max(4vw,calc((100vw - 1720px)/2));justify-content:space-between;border-bottom:3px solid #cea473}header a{color:#f4f6ed;text-decoration:none}header a:hover{color:#ffdfa2}header b{font:500 23px serif;letter-spacing:.23em}header i{font:13px ui-monospace,monospace;background:#2e6054;padding:4px 9px;border-radius:5px}header .row span{color:#cddad1;font-size:14px}
+main,footer{width:min(92vw,1720px);margin:0 auto}main{padding:23px 0}button,select,.jump{appearance:none;font:inherit;font-size:14px;cursor:pointer;color:#19493e;background:#fff;border-radius:7px;border:1px solid #cbd6cf;padding:8px 14px;line-height:1.44}select{appearance:auto;max-width:100%;padding-right:9px}button:hover,.jump:hover{background:#e7f0e8}button[aria-pressed=true],.jump{background:var(--green);border-color:var(--green);color:#fff}.jump{text-decoration:none}.jump:hover{background:#114d41;color:white}button[disabled]{opacity:.46;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c7903e;outline-offset:3px}
+.top,.foot{justify-content:space-between}.top{align-items:flex-end}.eyebrow,.num{color:#876336;font-weight:600;font-size:13px;letter-spacing:.08em}.eyebrow{margin-bottom:4px}.num{font-variant-numeric:tabular-nums}nav{margin:15px 0 12px;gap:6px}nav button{font-size:14px;background:transparent}nav span{color:#507264;font-size:12px;margin-left:6px}.tabs{gap:5px}#bar{padding:13px 0;border-top:1px solid var(--rule);gap:10px}.actions{gap:8px}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}figure{background:#fdfdfb;border-radius:10px;min-width:0;margin:0;box-shadow:0 0 0 1px #d8ddd6;overflow:hidden}figcaption{padding:10px 15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:48px;font-size:14px}figcaption span{font-size:12px;letter-spacing:.015em;color:#58685e}figcaption a{margin-left:auto}
+.img{height:clamp(270px,min(34vw,51vh),680px);position:relative;background:#e5e9e5;display:grid;place-items:center}.img img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;cursor:zoom-in}.img{overflow:hidden}.img img[hidden],[hidden]{display:none!important}.img .empty{max-width:75%;text-align:center;line-height:2;color:#445e52}#views.single{grid-template-columns:minmax(0,1fr)}#views.single .img{height:clamp(337px,65vh,980px)}
+#swipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#drag{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 3px #174235;pointer-events:none}#drag:after{content:'↔';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:36px;height:36px;line-height:34px;border-radius:50%;text-align:center;background:white;color:var(--green);font-size:21px}.img:focus-within #drag:after{outline:3px solid #dea645}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:17px 0 12px}.note article{padding:0 15px;border-left:3px solid #367660}.note article+article{border-color:#bc8944}.note b{display:block;font-size:13px;color:#41705d;margin-bottom:4px}.note article+article b{color:#8b5b24}
+.refs{align-items:baseline;border-top:1px solid var(--rule);padding:10px 0;gap:7px 17px}.refs select{font-size:13px;max-width:320px}.refs a,.refs span{font-size:13px}.muted{color:#596961}.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(141px,13.75vw,215px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:9px 4px 14px} .strip button{border-radius:9px;overflow:hidden;padding:0;border:2px solid transparent;scroll-snap-align:start;text-align:left;background:#fff;color:#263831}.strip button[aria-pressed=true]{border-color:var(--green);color:#fff;background:var(--green)}
+.strip img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}.strip span{display:block;padding:6px 8px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.foot{margin-top:9px}footer{padding:10px 0 30px;border-top:1px solid var(--rule);font-size:13px;color:#566860}footer p{margin-top:8px}dialog{padding:0;max-width:98vw;max-height:96vh;background:#122420;border:none;color:white;border-radius:8px}dialog::backdrop{background:#0b1715da}dialog div{display:flex;align-items:center;gap:12px;padding:8px 12px}dialog a{color:#dae6dc}dialog img{width:95vw;height:81vh;object-fit:contain;display:block}dialog button{margin-left:auto}
+@media(max-width:824px){header{gap:8px;padding:11px 4vw}header b{font-size:20px}header .row span{font-size:13px}main{padding:15px 0}.top{gap:8px}.top select{flex:1;min-width:150px}.top .actions{width:100%}#views,.note{grid-template-columns:1fr;gap:12px}.img{height:clamp(210px,57vw,420px)}#views.single .img{height:min(68vh,108vw)}nav{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:6px;margin-bottom:0}nav button{white-space:nowrap}.tabs{max-width:100%;flex-wrap:wrap}button,select,.jump{font-size:13px;padding:7px 10px}figcaption{min-height:38px;padding:8px 10px}.refs select{max-width:100%}.note{font-size:14px}.note article{padding-right:0}.refs{gap:6px 10px}#bar{padding:10px 0}#counter{display:none}header .actions{gap:15px;font-size:13px}}
+</style>
+<header><div class="row"><b>麦庐园</b><i>v19</i><span>荟庐湖侧与西湖</span></div>
+<div class="actions"><a href="三维浏览.html">全校三维</a><a href="05_核对/v19/现场与模型.md">复查记录</a><a href="03_全校/麦庐园_v19_荟庐湖侧与西湖.blend">Blender 工程 ↗</a></div></header>
+<main>
+<div class="top"><div><p class="eyebrow" id="group"></p><h1 id="title"></h1></div>
+<div class="actions"><button id="prev" aria-label="上一视角">←</button><select id="list" aria-label="选择镜头"></select><button id="next" aria-label="下一视角">→</button><a class="jump" id="location">三维定位 ↗</a></div></div>
+<nav id="groups" aria-label="按区域筛选"></nav>
+<div class="foot" id="bar"><div id="modes" class="tabs" aria-label="对照方式"><button data-view="ref">实景对照</button><button data-view="old">上版对照</button><button data-view="swipe">拉杆复看</button><button data-view="solo">大图</button></div><span id="counter" class="num"></span><span class="light" id="metric"></span></div>
+<div id="views">
+<figure id="left"><figcaption><b id="labelA"></b><span id="hintA"></span><a target="_blank" rel="noopener" id="original">查看原图 ↗</a></figcaption><div class="img"><img id="a" alt="参照"><div class="empty" id="err" hidden></div></div></figure>
+<figure><figcaption><b id="labelB"></b><span id="hintB"></span><a id="big" href="#">放大 ↗</a></figcaption><div class="img"><img id="b" alt="本版模型"><img id="over" alt="旧版模型" hidden><i id="drag" hidden></i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="移动新旧版本分界线" hidden></div></figure>
+</div>
+<div class="note"><article><b>可对照的部位</b><p id="evidence"></p></article><article><b>估算与待补</b><p id="limit"></p></article></div>
+<div class="refs" id="sources"><button type="button" id="selectPhotos" hidden>载入本机照片</button><input id="photos" type="file" accept=".jpeg,.jpg" multiple hidden><span id="sourceName"></span><select id="ref" aria-label="选一张参考照片"></select><a id="page" target="_blank" rel="noopener">查看发布页 ↗</a><a id="remote" target="_blank" rel="noopener">来源原图 ↗</a></div>
+<div class="strip" id="films"></div>
+</main>
+<footer><div class="row"><a href="00_资料/v19/逐图索引.csv">参考照片索引</a><a href="00_资料/v19/来源表.csv">来源与日期</a><a href="05_核对/v19/逐项复查.csv">分项台账</a><a href="05_核对/v19/实景对位点.csv">量读点与偏差</a> <a href="10_教学楼核对.html">第 10 版 · 教学楼与中至大楼</a><a href="11_生肖与钟楼.html">第 11 版 · 生肖广场与钟楼</a><a href="12_宿舍逐栋核对.html">第 12 版 · 学生宿舍与教工公寓</a><a href="13_现场钟楼与生肖.html">第 13 版 · 钟楼围沿与生肖两翼</a><a href="14_商街和食堂实景.html">第 14 版 · 东西商业街与两座食堂</a><a href="15_北区宿舍沿路核对.html">第 15 版 · 北区宿舍与银杏大道</a><a href="16_北区教学与餐饮.html">第 16 版 · 北区三教中至与第三食堂</a><a href="17_一二教与中轴核对.html">第 17 版 · 一二教与校训中轴</a><a href="18_至善广场与校园步道.html">第 18 版 · 服务中心图书馆与至善广场</a></div>
+<p>用 ← → 换机位，点击图片放大。公开资料可按链接查发布页。现场照片只在本机读取，可批量选择三位数编号的 JPG，刷新后需再选。两幅模型默认用同一台相机，跟随方座的机位另有标注。与实景对照时采用近似机位，像素差不能换算成实测精度。三维定位使用当前工程的简化网格和正交视图。</p></footer>
+<dialog id="zoom"><div><b id="zoomTitle"></b><a id="full" target="_blank" rel="noopener">原尺寸 ↗</a><button id="close">关闭 ×</button></div><img id="zoomImage" alt="放大"></dialog>
+<script id="catalog" type="application/json">{"rows":[{"id":"H31","owner":"S2.02","title":"荟庐 · 灯杆与棕榈列","short":"荟庐 · 灯杆与棕榈列","target":"H31","refs":["F070"],"group":"院路和门厅","follow":false,"obs":"看路灯的斜臂、路口镜、棕榈和后面的高窗联系廊。","est":"招牌、左侧停车、院路有现场照片。竖牌未见部分留空，左门前为可移动陈设，阶数约三。","metric":{"ref":"F070","n":20,"mid":11.94,"max":100.44},"image":"04_预览/v19/H31.jpg","old":"04_预览/v19/前版/H31.jpg","thumb":"04_预览/v19/缩略/H31.jpg"},{"id":"H32","owner":"S2.02","title":"荟庐 · 南楼内侧向北圆翼","short":"荟庐 · 南楼内侧向北圆翼","target":"H32","refs":["F071"],"group":"两翼与联系廊","follow":false,"obs":"两翼距离和高低不同。北楼窗带有整段灰墙相隔，左楼五层檐架后退。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":{"ref":"F071","n":26,"mid":17.01,"max":102.4},"image":"04_预览/v19/H32.jpg","old":"04_预览/v19/前版/H32.jpg","thumb":"04_预览/v19/缩略/H32.jpg"},{"id":"H33","owner":"R15","title":"荟庐 · 路口镜与门前双框","short":"荟庐 · 路口镜与门前双框","target":"H33","refs":["F072"],"group":"院路和门厅","follow":false,"obs":"对比路口白杆与蓝牌，门厅下并列两组白边方框，屋顶落在连窗下面。","est":"招牌、左侧停车、院路有现场照片。竖牌未见部分留空，左门前为可移动陈设，阶数约三。","metric":{"ref":"F072","n":21,"mid":7.13,"max":65.59},"image":"04_预览/v19/H33.jpg","old":"04_预览/v19/前版/H33.jpg","thumb":"04_预览/v19/缩略/H33.jpg"},{"id":"H34","owner":"S2.03","title":"西湖 · 桥上回看亲水木台","short":"西湖 · 桥上回看亲水木台","target":"H34","refs":["F073","P22_30","H01_01"],"group":"两湾与岸线","follow":false,"obs":"越过石栏回望北湾。靠近弧岸的石球、花箱和看台两侧的灯杆均独立。","est":"岸线按影像结合现场照片修订。水位、树木、座椅和岸边铺面细节未实测。","metric":{"ref":"F073","n":12,"mid":42.99,"max":127.32},"image":"04_预览/v19/H34.jpg","old":"04_预览/v19/前版/H34.jpg","thumb":"04_预览/v19/缩略/H34.jpg"},{"id":"H35","owner":"S2.02","title":"西湖 · 转向荟庐弧窗和远岸","short":"西湖 · 转向荟庐弧窗和远岸","target":"H35","refs":["F074","P22_30","H01_01"],"group":"两翼与联系廊","follow":false,"obs":"从桥上转看三层弧窗与连通到北岸的石砌驳岸。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":{"ref":"F074","n":12,"mid":28.22,"max":72.61},"image":"04_预览/v19/H35.jpg","old":"04_预览/v19/前版/H35.jpg","thumb":"04_预览/v19/缩略/H35.jpg"},{"id":"H36","owner":"S2.L","title":"西湖 · 石驳岸白柱和三道垂链","short":"西湖 · 石驳岸白柱和三道垂链","target":"H36","refs":["F075"],"group":"星纹和石阶","follow":false,"obs":"沿弯曲湖岸数垂链层数，从白柱之间看星形铺装、弧形阶座和窄石脊。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":{"ref":"F075","n":30,"mid":15.08,"max":79.83},"image":"04_预览/v19/H36.jpg","old":"04_预览/v19/前版/H36.jpg","thumb":"04_预览/v19/缩略/H36.jpg"},{"id":"H37","owner":"S2.L","title":"西湖 · 南湾及两侧小径","short":"西湖 · 南湾及两侧小径","target":"H37","refs":["F076"],"group":"两湾与岸线","follow":false,"obs":"反面朝南。两侧低石沿沿狭长水湾转进，后退为步行路与草地。","est":"岸线按影像结合现场照片修订。水位、树木、座椅和岸边铺面细节未实测。","metric":{"ref":"F076","n":7,"mid":37.04,"max":101.43},"image":"04_预览/v19/H37.jpg","old":"04_预览/v19/前版/H37.jpg","thumb":"04_预览/v19/缩略/H37.jpg"},{"id":"H38","owner":"S2.P","title":"西湖 · 北峰字面与石脊","short":"西湖 · 北峰字面与石脊","target":"H38","refs":["F077"],"group":"星纹和石阶","follow":false,"obs":"临近灯架上下两排各四盏。北面高石留出竖向题字，石脊沿阶座抬升。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":{"ref":"F077","n":22,"mid":11.04,"max":78.13},"image":"04_预览/v19/H38.jpg","old":"04_预览/v19/前版/H38.jpg","thumb":"04_预览/v19/缩略/H38.jpg"},{"id":"H39","owner":"S2.02","title":"荟庐 · 两扇白框门与门前短阶","short":"荟庐 · 两扇白框门与门前短阶","target":"H39","refs":["F078"],"group":"院路和门厅","follow":false,"obs":"两组白色框门分开，靠中柱的两块金属牌单独可改，停车不横挡中段。","est":"招牌、左侧停车、院路有现场照片。竖牌未见部分留空，左门前为可移动陈设，阶数约三。","metric":{"ref":"F078","n":18,"mid":13.66,"max":86.74},"image":"04_预览/v19/H39.jpg","old":"04_预览/v19/前版/H39.jpg","thumb":"04_预览/v19/缩略/H39.jpg"},{"id":"H40","owner":"S2.B","title":"西湖 · 星盘旁看桥孔和桥阶","short":"西湖 · 星盘旁看桥孔和桥阶","target":"H40","refs":["G36_07"],"group":"西湖拱桥","follow":false,"obs":"从桥北方看圆拱净空、桥面平段、两侧分段石扶手、立柱和桥头石阶。","est":"拱高、净跨、踏步数和栏杆比例按校方照片估算，石刻纹样简化。","metric":{"ref":"G36_07","n":11,"mid":11.27,"max":118.86},"image":"04_预览/v19/H40.jpg","old":"04_预览/v19/前版/H40.jpg","thumb":"04_预览/v19/缩略/H40.jpg"},{"id":"H41","owner":"S2.P","title":"西湖 · 阶座端部看星纹","short":"西湖 · 阶座端部看星纹","target":"H41","refs":["G35_07","P22_30","H01_01"],"group":"星纹和石阶","follow":false,"obs":"从石阶一端检查长短交替的红灰星芒，核对两道窄石脊与花箱的节奏。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":{"ref":"G35_07","n":11,"mid":10.48,"max":142.85},"image":"04_预览/v19/H41.jpg","old":"04_预览/v19/前版/H41.jpg","thumb":"04_预览/v19/缩略/H41.jpg"},{"id":"H42","owner":"S2.P","title":"西湖 · 阶座顶层望院落","short":"西湖 · 阶座顶层望院落","target":"H42","refs":["G47_07","P22_30","H01_01"],"group":"星纹和石阶","follow":false,"obs":"站在阶座顶端比较两座高灯、放射铺地、对岸楼群和桥头相对位置。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":{"ref":"G47_07","n":10,"mid":31.57,"max":44.28},"image":"04_预览/v19/H42.jpg","old":"04_预览/v19/前版/H42.jpg","thumb":"04_预览/v19/缩略/H42.jpg"},{"id":"H43","owner":"S2.B","title":"西湖 · 从北湾看拱桥和荟庐","short":"西湖 · 从北湾看拱桥和荟庐","target":"H43","refs":["H01_02","G36_07"],"group":"西湖拱桥","follow":false,"obs":"沿北湾看石桥和荟庐南翼圆头，核对桥台和前后两片水的衔接。","est":"拱高、净跨、踏步数和栏杆比例按校方照片估算，石刻纹样简化。","metric":null,"image":"04_预览/v19/H43.jpg","old":"04_预览/v19/前版/H43.jpg","thumb":"04_预览/v19/缩略/H43.jpg"},{"id":"H44","owner":"S2.02","title":"荟庐 · 木台上回看两翼","short":"荟庐 · 木台上回看两翼","target":"H44","refs":["P22_29","H01_03"],"group":"两翼与联系廊","follow":false,"obs":"从木台上比较西面高窗和南北楼翼、面向水面的三排窗。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":null,"image":"04_预览/v19/H44.jpg","old":"04_预览/v19/前版/H44.jpg","thumb":"04_预览/v19/缩略/H44.jpg"},{"id":"H45","owner":"S2.02","title":"荟庐 · 假山旁看南翼退台","short":"荟庐 · 假山旁看南翼退台","target":"H45","refs":["H01_03"],"group":"两翼与联系廊","follow":false,"obs":"从上方看石拱桥、靠湖较矮的三层弧窗和阶梯状退台。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":null,"image":"04_预览/v19/H45.jpg","old":"04_预览/v19/前版/H45.jpg","thumb":"04_预览/v19/缩略/H45.jpg"},{"id":"H46","owner":"S2.02","title":"荟庐 · 高窗和两层门厅衔接","short":"荟庐 · 高窗和两层门厅衔接","target":"H46","refs":["F070","F072","F078"],"group":"两翼与联系廊","follow":false,"obs":"看南楼挑梁和更高的窗廊，检查上层与前后门檐的高低。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":null,"image":"04_预览/v19/H46.jpg","old":"04_预览/v19/前版/H46.jpg","thumb":"04_预览/v19/缩略/H46.jpg"},{"id":"H47","owner":"S2.02","title":"荟庐 · 双竖牌与左侧校名字座","short":"荟庐 · 双竖牌与左侧校名字座","target":"H47","refs":["F078"],"group":"院路和门厅","follow":false,"obs":"近读门厅中柱的两行牌匾，左边是红心和校名字座。横幅按活动陈设省去。","est":"招牌、左侧停车、院路有现场照片。竖牌未见部分留空，左门前为可移动陈设，阶数约三。","metric":null,"image":"04_预览/v19/H47.jpg","old":"04_预览/v19/前版/H47.jpg","thumb":"04_预览/v19/缩略/H47.jpg"},{"id":"H48","owner":"S2.02","title":"荟庐 · 圆端两道敞架和间断玻璃","short":"荟庐 · 圆端两道敞架和间断玻璃","target":"H48","refs":["F071","F074","H01_02"],"group":"两翼与联系廊","follow":false,"obs":"检查第三排窗、中层灰墙、屋顶环架和外侧撑杆。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":null,"image":"04_预览/v19/H48.jpg","old":"04_预览/v19/前版/H48.jpg","thumb":"04_预览/v19/缩略/H48.jpg"},{"id":"H49","owner":"S2.02","title":"荟庐 · 退台和两排格梁","short":"荟庐 · 退台和两排格梁","target":"H49","refs":["F070","F071","F072","P22_29","H01_03"],"group":"两翼与联系廊","follow":false,"obs":"看南楼四层与后退的五层檐架、圆头顶部开口和院路树列。","est":"屋架和连窗有据，楼层高度、层间退让与窗格分隔估算。未将遮挡区估算当作测量值。","metric":null,"image":"04_预览/v19/H49.jpg","old":"04_预览/v19/前版/H49.jpg","thumb":"04_预览/v19/缩略/H49.jpg"},{"id":"H50","owner":"S2.P","title":"西湖 · 八向长短星芒与两道窄脊","short":"西湖 · 八向长短星芒与两道窄脊","target":"H50","refs":["F075","F077","G35_07","G47_07"],"group":"星纹和石阶","follow":false,"obs":"正俯视核对八道星芒、内外圈、两道沿座阶起伏的石脊。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":null,"image":"04_预览/v19/H50.jpg","old":"04_预览/v19/前版/H50.jpg","thumb":"04_预览/v19/缩略/H50.jpg"},{"id":"H51","owner":"S2.B","title":"西湖 · 两湾相接和实孔拱腹","short":"西湖 · 两湾相接和实孔拱腹","target":"H51","refs":["F073","G36_07","H01_02"],"group":"西湖拱桥","follow":false,"obs":"低位看拱腹通透处、券石缝、桥面和桥墩交接。","est":"拱高、净跨、踏步数和栏杆比例按校方照片估算，石刻纹样简化。","metric":null,"image":"04_预览/v19/H51.jpg","old":"04_预览/v19/前版/H51.jpg","thumb":"04_预览/v19/缩略/H51.jpg"},{"id":"H52","owner":"S2.P","title":"西湖 · 上下两列灯和临水台阶","short":"西湖 · 上下两列灯和临水台阶","target":"H52","refs":["F073","F075","F077","G35_07"],"group":"星纹和石阶","follow":false,"obs":"近看上下两排灯、金属横架，沿木台和花箱看临水石阶。","est":"红灰相间的八向星芒、窄石脊和三道垂链可见。级数、山石分块、题字字体和灯高估计。","metric":null,"image":"04_预览/v19/H52.jpg","old":"04_预览/v19/前版/H52.jpg","thumb":"04_预览/v19/缩略/H52.jpg"},{"id":"H53","owner":"R19","title":"西湖 · 北上南下与拱桥落点","short":"西湖 · 北上南下与拱桥落点","target":"H53","refs":["H01_03","F071","F076"],"group":"两湾与岸线","follow":false,"obs":"从正北向上的俯视图核对两湾、跨桥角度、石阶开口和环湖路径。","est":"岸线按影像结合现场照片修订。水位、树木、座椅和岸边铺面细节未实测。","metric":null,"image":"04_预览/v19/H53.jpg","old":"04_预览/v19/前版/H53.jpg","thumb":"04_预览/v19/缩略/H53.jpg"},{"id":"H54","owner":"S2.02","title":"荟庐 · 环湖与教学区全景","short":"荟庐 · 环湖与教学区全景","target":"H54","refs":["F071","F073","H01_03","F076","F078"],"group":"两湾与岸线","follow":false,"obs":"从校园东侧斜望荟庐和西湖的相对位置，核对桥头是否接回步道。","est":"岸线按影像结合现场照片修订。水位、树木、座椅和岸边铺面细节未实测。","metric":null,"image":"04_预览/v19/H54.jpg","old":"04_预览/v19/前版/H54.jpg","thumb":"04_预览/v19/缩略/H54.jpg"}],"sources":{"F070":{"local":"","area":"荟庐东向院路","url":"","remote":"","label":"现场 · 荟庐东向院路","date":"2026-12-28","private":true},"F071":{"local":"","area":"荟庐临湖全景","url":"","remote":"","label":"现场 · 荟庐临湖全景","date":"2026-12-28","private":true},"F072":{"local":"","area":"荟庐门厅和路口","url":"","remote":"","label":"现场 · 荟庐门厅和路口","date":"2026-12-28","private":true},"F073":{"local":"","area":"西湖桥面北望","url":"","remote":"","label":"现场 · 西湖桥面北望","date":"2026-12-28","private":true},"F074":{"local":"","area":"荟庐北圆端和湖湾","url":"","remote":"","label":"现场 · 荟庐北圆端和湖湾","date":"2026-12-28","private":true},"F075":{"local":"","area":"西湖白柱与假山","url":"","remote":"","label":"现场 · 西湖白柱与假山","date":"2026-12-28","private":true},"F076":{"local":"","area":"西湖南湾","url":"","remote":"","label":"现场 · 西湖南湾","date":"2026-12-28","private":true},"F077":{"local":"","area":"西湖阶座和题字","url":"","remote":"","label":"现场 · 西湖阶座和题字","date":"2026-12-28","private":true},"F078":{"local":"","area":"荟庐入口正面","url":"","remote":"","label":"现场 · 荟庐入口正面","date":"2026-12-28","private":true},"P22_30":{"local":"00_资料/参考/P22_30.jpg","area":"萃庐","url":"https://k.sina.com.cn/article_3286179197_c3df1d7d01901bm1k.html","remote":"https://k.sinaimg.cn/n/sinakd20220909s/78/w959h719/20220909/201f-43942caf2f7456a45307713816f19069.jpg/w700d1q75cms.jpg?by=cms_fixed_width","label":"江西财经大学官方微博·新生攻略校区篇（新浪）","date":"2022-09-09"},"P21_17":{"local":"00_资料/参考/P21_17.jpg","area":"西湖","url":"https://m.thepaper.cn/baijiahao_14362350","remote":"https://imagepphcloud.thepaper.cn/pph/image/152/141/502.jpg","label":"江西财经大学澎湃政务号·「新」计划直播","date":"2021-09-04"},"G35_07":{"local":"00_资料/参考/G35_07.jpg","area":"西湖罗盘与台阶","url":"https://www.jxufe.edu.cn/news-show-12135.html","remote":"https://www.jxufe.edu.cn/uploadfile/69/Attachment/cafded06c2.jpg","label":"江西财经大学官网·校园风光","date":"2025-08-28"},"G36_07":{"local":"00_资料/参考/G36_07.jpg","area":"西湖石拱桥、荟庐","url":"https://www.jxufe.edu.cn/news-show-12136.html","remote":"https://www.jxufe.edu.cn/uploadfile/69/Attachment/edb58ddfed.jpg","label":"江西财经大学官网·校园风光","date":"2025-08-28"},"G47_07":{"local":"00_资料/参考/G47_07.jpg","area":"西湖湖滨与周边学院楼","url":"https://www.jxufe.edu.cn/news-show-12147.html","remote":"https://www.jxufe.edu.cn/uploadfile/69/Attachment/3df3474c41.jpg","label":"江西财经大学官网·校园风光","date":"2025-08-28"},"C08_04":{"local":"00_资料/参考/C08_04.jpg","area":"西湖罗盘","url":"https://software.jxufe.edu.cn/news-show-2577.html","remote":"https://software.jxufe.edu.cn/uploadfile/69/Attachment/803fbe2781.jpg","label":"软件与物联网工程学院·景在软件∣杨柳地，西湖畔","date":"2021-06-15"},"C08_05":{"local":"00_资料/参考/C08_05.jpg","area":"西湖拱桥","url":"https://software.jxufe.edu.cn/news-show-2577.html","remote":"https://www.jxufe.edu.cn/uploadfile/69/Attachment/47eb7bb073.jpg","label":"软件与物联网工程学院·景在软件∣杨柳地，西湖畔","date":"2021-06-15"},"H01_01":{"local":"00_资料/参考/H01_01.jpg","area":"教学区高空全景","url":"https://software.jxufe.edu.cn/news-show-3023.html","remote":"https://software.jxufe.edu.cn/uploadfile/102/Attachment/711e99b41b.jpg","label":"软件与物联网工程学院·景在软件 我在荟庐等你","date":"2022-05-22"},"H01_02":{"local":"00_资料/参考/H01_02.jpg","area":"西湖和桥","url":"https://software.jxufe.edu.cn/news-show-3023.html","remote":"https://software.jxufe.edu.cn/uploadfile/102/Attachment/2f7e5e7a51.jpg","label":"软件与物联网工程学院·景在软件 我在荟庐等你","date":"2022-05-22"},"H01_03":{"local":"00_资料/参考/H01_03.jpg","area":"荟庐与桥","url":"https://software.jxufe.edu.cn/news-show-3023.html","remote":"https://software.jxufe.edu.cn/uploadfile/102/Attachment/2b02073f80.jpg","label":"软件与物联网工程学院·景在软件 我在荟庐等你","date":"2022-05-22"},"P22_29":{"local":"00_资料/参考/P22_29.jpg","area":"荟庐","url":"https://k.sina.com.cn/article_3286179197_c3df1d7d01901bm1k.html","remote":"https://k.sinaimg.cn/n/sinakd20220909s/78/w959h719/20220909/f9f6-0dc244531062a92c6883cbddf389ab65.jpg/w700d1q75cms.jpg?by=cms_fixed_width","label":"江西财经大学官方微博·新生攻略校区篇（新浪）","date":"2022-09-09"},"P20_14":{"local":"00_资料/参考/P20_14.gif","area":"荟庐 · 68、76 帧门前双开间，101 帧圆端与北廊","url":"https://www.thepaper.cn/newsDetail_forward_8983738","remote":"https://imagepphcloud.thepaper.cn/pph/image/86/288/595.gif","label":"江西财经大学澎湃政务号·麦庐园校区到了，请下车！","date":"2020-08-31"},"M03_01":{"local":"00_资料/参考/M03_01.png","area":"校园与荟庐","url":"https://software.jxufe.edu.cn/news-show-3876.html","remote":"https://www.jxufe.edu.cn/uploadfile/186/Attachment/3257cc0aed.png","label":"软件与物联网工程学院·2026 招生专题 校园环境","date":"2026-06-20"},"M01_05":{"local":"00_资料/参考/M01_05.jpg","area":"南区","url":"https://xyjs.jxufe.edu.cn/news-show-1823.html","remote":"https://xyjs.jxufe.edu.cn/uploadfile/69/Attachment/0aceca00b0.jpg","label":"校园建设处·麦庐园校区","date":"2025-04-30"},"L91_01":{"local":"00_资料/参考/L91_01.jpg","area":"荟庐 · 通高门厅、二层栏杆、内梁题字及地面","url":"https://software.jxufe.edu.cn/news-show-4025.html","remote":"https://software.jxufe.edu.cn/uploadfile/186/Attachment/034302db43.jpg","label":"软件与物联网工程学院·荟庐一楼大厅考研送温暖活动","date":"2025-12-14"},"L91_07":{"local":"00_资料/参考/L91_07.jpg","area":"荟庐 · 门扇、门内地面与院景","url":"https://software.jxufe.edu.cn/news-show-4025.html","remote":"https://software.jxufe.edu.cn/uploadfile/186/Attachment/0f7a3cd525.jpg","label":"软件与物联网工程学院·荟庐一楼大厅考研送温暖活动","date":"2025-12-14"}},"tag":"v19","prev":"v18"}</script>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),{rows,sources,tag,prev}=JSON.parse($('catalog').textContent);
+const items=Object.fromEntries(rows.map(q=>[q.id,q])),list=$('list'),modes=[...document.querySelectorAll('[data-view]')];
+const create=(t,host,label)=>{const a=document.createElement(t);host.append(a);if(label)a.textContent=label;return a};
+let selected='全部',active=rows,mode='ref',ref=0,record,failed=new Set();
+const id=()=>{const k=location.hash.slice(1);return Object.hasOwn(items,k)?k:rows[0].id};
+const go=k=>{if(location.hash==='#'+k)update();else location.hash=k};
+const pressing=(b,x)=>b.setAttribute('aria-pressed',String(!!x));
+for(const name of ['全部',...new Set(rows.map(r=>r.group))]){
+ const f=create('button',$('groups'),name);f.dataset.name=name;
+ f.onclick=()=>{selected=name;const m=rows.find(r=>name==='全部'||r.group===name);if(selected!=='全部'&&record.group!==selected)go(m.id);else update()};
+}
+function bar(){
+ active=rows.filter(r=>selected==='全部'||selected===r.group);
+ Array.from($('groups').children).forEach(b=>pressing(b,b.dataset.name===selected));
+ list.replaceChildren();$('films').replaceChildren();
+ for(const r of active){const o=create('option',list,r.id+'  '+r.short);o.value=r.id;
+ const t=create('button',$('films'));t.title=r.title;t.onclick=()=>go(r.id);
+ const i=create('img',t);i.alt='';i.loading='lazy';i.src=r.thumb;
+ create('span',t,r.id+'　'+r.short);pressing(t,r.id===record.id);t.dataset.key=r.id}
+ const p=active.indexOf(record);
+ $('counter').textContent=String(p+1).padStart(2,'0')+' / '+String(active.length).padStart(2,'0');
+ list.value=record.id;
+ const film=$('films').children[p];if(film)$('films').scrollLeft=film.offsetLeft-$('films').offsetLeft-($('films').clientWidth-film.clientWidth)/2;
+}
+// 只在查看 DB18_08 旧楼时将上方 202 行与模型同框。原图与放大窗口保留完整画幅。
+function fitArchive(){
+ const img=$('a'),pane=img.parentElement;
+ if(img.dataset.region!=='upper'){img.removeAttribute('style');return}
+ const w=Math.min(pane.clientWidth,pane.clientHeight*600/202);
+ if(!w)return;
+ Object.assign(img.style,{width:w+'px',height:w*451/600+'px',inset:'auto',
+  left:(pane.clientWidth-w)/2+'px',top:(pane.clientHeight-w*202/600)/2+'px',
+  clipPath:'inset(0 0 '+(100-202/451*100)+'% 0)'});
+}
+if('ResizeObserver' in window)new ResizeObserver(fitArchive).observe($('a').parentElement);
+else window.addEventListener('resize',fitArchive);
+function comparison(request=mode){
+ const r=record,i=r.refs[ref],src=sources[i];
+ const missing=!src||!src.local||failed.has(i);
+ const v=(request==='old'||request==='swipe')&&!r.old?(src&&!missing?'ref':'solo'):request==='ref'&&missing?(r.old?'old':'solo'):request;
+ const swipe=v==='swipe',side=v==='ref'||v==='old';
+ for(const b of modes){let k=b.dataset.view;pressing(b,k===v);b.disabled=k==='ref'?missing:(k!=='solo'&&!r.old)}
+ $('left').hidden=!side;$('views').classList.toggle('single',!side);
+ $('a').hidden=!side;$('err').hidden=true;
+ $('b').src=r.image;$('b').alt=r.title;
+ for(const n of ['over','drag','swipe'])$(n).hidden=!swipe;
+ $('labelB').textContent=swipe?prev+'　←　→　'+tag:tag+'　'+r.id;
+ $('hintB').textContent=swipe?(r.follow?(tag==='v11'?'随座心平移 · 拖动对照':'跟随方座调整取景 · 拖动对照'):'左右拖动分界线'):'Blender 重开渲染';
+ $('hintA').textContent=v==='old'?(r.follow?(tag==='v11'?'同角度 · 跟随方座':'按旧方座调整机位与视野'):'同一机位'):(src?src.date:'');
+ $('labelA').textContent=v==='old'?prev+'　'+r.id:'照片　'+(i||'');
+ if(side){
+   const file=v==='old'?r.old:src.local;
+   const upper=v==='ref'&&r.id==='V37'&&i==='DB18_08';
+   $('a').dataset.region=upper?'upper':'all';fitArchive();
+   if(upper)$('hintA').textContent+=' · 顶部 202 行';
+   $('a').alt=$('labelA').textContent;
+   $('a').onerror=()=>{if($('a').getAttribute('src')!==file||r!==record)return;
+     if(v==='ref'){failed.add(i);comparison(request)}
+     else{$('a').hidden=true;$('err').hidden=false;$('err').textContent='缺少上版预览，请检查图片目录。'}};
+   $('a').src=file;$('original').href=file;
+   if(v==='ref'&&i==='N01_05')$('labelA').textContent='方案　'+i;
+   if(v==='ref'&&i.startsWith('M0'))$('labelA').textContent='资料　'+i;
+   if(v==='ref'&&i.startsWith('P20_')&&i.includes('_f'))$('labelA').textContent='截帧　'+i;
+ }
+ if(swipe){$('over').src=r.old;$('swipe').value=50;slide()}
+ $('metric').textContent=r.metric&&r.metric.ref===i?'手读 '+r.metric.n+' 点　中位偏差 '+r.metric.mid+' px　最大 '+r.metric.max+' px':src?'近似视角 · '+i:'形体与位置复查';
+ $('ref').hidden=r.refs.length<2;$('selectPhotos').hidden=!src?.private;$('page').hidden=!src?.url;$('remote').hidden=!src||!src.remote;
+ $('sourceName').textContent=src?((src.private?(missing?'现场照片未随公开版分发　':'本机读取　'):(failed.has(i)?'本机未载入原照，可查发布页　':''))+i+'　'+src.label+'　'+src.date):'依据见本页说明和分项记录';
+ if(src?.url)$('page').href=src.url;else $('page').removeAttribute('href');
+  if(src?.remote)$('remote').href=src.remote;else $('remote').removeAttribute('href');
+}
+function update(){
+ record=items[id()];const r=record;if(selected!=='全部'&&r.group!==selected)selected='全部';bar();
+ $('group').textContent=r.group+'　/　'+r.owner+'　/　'+r.id;$('title').textContent=r.title;
+ $('location').href='三维浏览.html#'+r.target;$('evidence').textContent=r.obs;$('limit').textContent=r.est;
+ $('ref').replaceChildren();for(const k of r.refs)create('option',$('ref'),k+'　'+sources[k].area).value=k;
+ ref=0;comparison();
+}
+function slide(){const a=$('swipe').value;$('drag').style.left=a+'%';$('over').style.clipPath='inset(0 '+(100-a)+'% 0 0)'}
+$('swipe').oninput=slide;
+$('selectPhotos').onclick=()=>$('photos').click();
+$('photos').onchange=()=>{
+ let loaded=0;
+ for(const f of $('photos').files){
+  const i=/^F?(\d{3})\.jpe?g$/i.exec(f.name);
+  if(!i)continue;
+  const k='F'+i[1],src=sources[k];if(!src?.private)continue;
+  if(src.local.startsWith('blob:'))URL.revokeObjectURL(src.local);
+  src.local=URL.createObjectURL(f);failed.delete(k);loaded++;
+ }
+ $('photos').value='';mode='ref';comparison();
+ $('selectPhotos').textContent=loaded?'已载入 '+loaded+' 张 · 更换':'请选择三位数编号 JPG';
+};
+list.onchange=()=>go(list.value);$('ref').onchange=()=>{ref=$('ref').selectedIndex;mode='ref';comparison()};
+for(const b of modes)b.onclick=()=>{mode=b.dataset.view;comparison()};
+function nav(d){go(active[(active.indexOf(record)+d+active.length)%active.length].id)}
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+addEventListener('keydown',e=>{if($('zoom').open||/^(INPUT|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
+function zoom(which){
+ const im=$(which);$('zoomTitle').textContent=im.alt;$('zoomImage').src=im.src;$('full').href=im.src;$('zoom').showModal()
+}
+$('big').onclick=e=>{e.preventDefault();zoom('b')};$('a').onclick=()=>zoom('a');$('b').onclick=()=>zoom('b');
+$('close').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+addEventListener('hashchange',update);update();
+</script>
+</html>

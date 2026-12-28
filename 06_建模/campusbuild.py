@@ -380,6 +380,7 @@ def unit_mesh(u):
     for b in u.blocks:
         g=Mesh();t=Mesh();r=Mesh();z=u.base+b.z
         k=b.form
+        if STAGE>=19 and u.key=='S2.03' and b.name in ('南翼','环廊'):continue
         if STAGE>=9 and k=="huiDoor":continue
         if STAGE>=4 and k in ['opengallery','dayroof','passhall','oculus','foyer','pergola2']:
             from civic import halls

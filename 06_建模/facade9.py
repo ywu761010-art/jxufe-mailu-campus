@@ -482,6 +482,7 @@ def schools(u):
         hui9.portal(u);hui9.north_gallery(u)
     for b in u.blocks:
         if b.form=='huiDoor':continue
+        if STAGE>=19 and u.key=='S2.03' and b.name in ('南翼','环廊'):continue
         g=Mesh()
         if b.form in ('gallery','rounded'):
             x,y,ri,ro,lo,hi=b.ab

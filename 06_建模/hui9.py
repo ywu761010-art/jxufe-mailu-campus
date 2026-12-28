@@ -71,6 +71,9 @@ def grade(h):
     return h+1.82
 def portalpart(u,g,title):
     g.v=[(x,Y+(y-Y)*SYM,u.base+grade(z-u.base))for x,y,z in g.v]
+    if STAGE>=19:
+        import hall19
+        return hall19.doorpart(u,g,title)
     return finish(u,g,title)
 def portal(u):
     f=Frame(X,Y,u.base,90)
@@ -114,17 +117,17 @@ def portal(u):
         x=s*4.571
         for i in range(8):
             xx=x+(i-3.5)*1.042
-            f.box(t,xx,.192,4.811,1.033,.084,2.755,'huiGlass' if i%3 else 'huiSmoke')
+            f.box(t,xx,.192,4.811,1.033,.084,2.755,'huiglass19' if STAGE>=19 else 'huiGlass' if i%3 else 'huiSmoke')
             f.box(t,xx,.186,7.603,1.033,.084,.592,'huiReflect')
-            for j in range(3):
+            for j in range(0 if STAGE>=19 else 3):
                 f.box(t,xx,.131,4.967+1.123*j,1.006,.024,.024,'huiUpright')
-        for i in range(9):f.box(t,x+(i-4)*1.042,.084,4.799,.054,.168,3.429,'huiUpright')
+        for i in range(9):f.box(t,x+(i-4)*1.042,.084,4.799,.024 if STAGE>=19 else .054,.098 if STAGE>=19 else .168,3.429,'huiUpright')
         for z in (4.798,7.535,8.175):f.box(t,x,.09,z,8.351,.168,.073,'metal')
         # 石框内四扇玻璃门，上部亮窗，外侧浅边框。室内从专用机位观察。
         f.box(t,x,.338,3.46,8.397,.523,.633,'huiStone')
         for j in [-1,1]:
             f.box(t,x+j*3.219,.506,FF,2.117,.304,3.269,'huiStone')
-        door(t,f.sub(x,.392,FF),4.824,2.852,2,'metal','transparent')
+        door(t,f.sub(x,.392,FF),4.824,2.852,2,'metal','huidoor19' if STAGE>=19 else 'transparent')
         for hh in (FF+.127,FF+2.352,FF+2.843):
             f.box(t,x,.201,hh,5.226,.239,.112,'white')
         for sign in (-1,1):
@@ -178,7 +181,7 @@ def hall(u,f):
     portalpart(u,t,'东向门厅 · 局部室内栏杆、灯带和门扇')
     # 室内补光让二层回廊在玻璃后保持可辨
     lamp=bpy.data.lights.new('荟庐入口 · 透射补光',type='AREA')
-    lamp.shape='RECTANGLE';lamp.size=14.14;lamp.size_y=5.53;lamp.energy=982;lamp.color=(1.,.962,.91)
+    lamp.shape='RECTANGLE';lamp.size=14.14;lamp.size_y=5.53;lamp.energy=146 if STAGE>=19 else 982;lamp.color=(1.,.962,.91)
     ob=locate(bpy.data.objects.new('S2.02 │ 入口天光补偿',lamp),group('V0','02 采光'),f.pt(0,1.346,grade(6.897)))
     ob.rotation_euler=(Vector(f.pt(0,6.994,2.11))-ob.location).to_track_quat('-Z','Y').to_euler()
     # 只使用校方 L91_01、M03_01 可辨识的文字
