@@ -69,7 +69,7 @@ def scale_trees(trees):
     by={r[0]:r[4] for r in stats}
     for row in trees.plantlog:
         if row[5] in by:row[4]=by[row[5]]
-    path=Path(__file__).resolve().parents[1]/('工作' if 'draft' in sys.argv else '05_核对/v12')
+    path=Path(__file__).resolve().parents[1]/('工作' if 'draft' in sys.argv else '05_核对/v'+sys.argv[sys.argv.index('--')+1])
     path.mkdir(parents=True,exist_ok=True)
     with (path/'树高调整.csv').open('w',encoding='utf-8-sig',newline='') as fil:
         writer=csv.writer(fil);writer.writerow(['树名','X','Y','原估高m','调整估高m','区段']);writer.writerows(stats)

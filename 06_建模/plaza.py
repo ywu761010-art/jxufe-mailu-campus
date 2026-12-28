@@ -1,11 +1,17 @@
-"""新民广场的细部。雕像只定位和区分体量，石座排序为占位。"""
+"""新民广场的细部。早期排序为占位，v13 起按补拍布局。"""
 from modules import *
 def brickcourt(c,z):
     # 形成有高差的灰色嵌条与红色人字砖，用独立平铺网格便于替换。
     palette.update({'红砖一':'b9806d','红砖二':'c59280','红砖三':'ae7765','红砖四':'ba8677','红砖五':'b28771'})
     ms=['红砖一','红砖二','红砖三','红砖四','红砖五']
     rng1=random.Random(2309)
+    trim='stone2'
+    if STAGE>=13:
+        palette.update(dict(zip(ms,('955d50','ac7667','93594a','a5675a','ad8069'))))
+        palette.update({'砖下砂浆13':'483f3e','缝石13':'666463'})
+        trim='缝石13'
     m=Mesh()
+    if STAGE>=13:m.box(-3.5,298.6,z+.25,53.1,46.7,.019,'砖下砂浆13')
     # 跨过嵌条的部分在石面下，避免砖与石表面共面。
     for i in range(-1,354):
         for j in range(-1,312):
@@ -18,9 +24,9 @@ def brickcourt(c,z):
             if x1>=x2 or y1>=y2:continue
             m.quad(*[(x1,y1,z+.272),(x2,y1,z+.272),(x2,y2,z+.272),(x1,y2,z+.272)],rng1.choice(ms))
     for i in range(14):
-        m.box(-29.5+i*4.02,298.6,z+.268,.194,46.66,.024,'stone2')
-        if i<12:m.box(-3.51,276.09+i*4.094,z+.268,53.08,.199,.026,'stone2')
-    m.finish('新民 │ 砖地与石嵌条',c,prop={'依据':'C10_06、C11_10 与 C12_01。砖的长宽与分格按图估计。'})
+        m.box(-29.5+i*4.02,298.6,z+.268,.194,46.66,.024,trim)
+        if i<12:m.box(-3.51,276.09+i*4.094,z+.268,53.08,.199,.026,trim)
+    m.finish('新民 │ 砖地与石嵌条',c,prop={'依据':('F008 F009，'if STAGE>=13 else'')+'C10_06、C11_10 与 C12_01。砖的长宽与分格按图估计。'})
 def zodiac(c,z):
     # 东侧分两组，主轴留空。不将顺序及材质当作现场事实。
     for k,name in enumerate('鼠牛虎兔龙蛇马羊猴鸡狗猪'):
@@ -65,7 +71,8 @@ def zodiac(c,z):
 def add(c,z):
     brickcourt(c,z)
     if STAGE>=7:
-        if STAGE>=11:from carvings11 import zodiac_arc
+        if STAGE>=13:from statues13 import zodiac_arc
+        elif STAGE>=11:from carvings11 import zodiac_arc
         else:from zodiac7 import zodiac_arc
         zodiac_arc(c,z)
     else:zodiac(c,z)

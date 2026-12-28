@@ -56,6 +56,7 @@ def empty():
     sc.render.image_settings.color_mode='RGB'
     return sc
 def camera(key,label,eye,focus,lens=48,ortho=0,size=(2000,1500),ref='',shift=0):
+    if STAGE>=13 and key in cameras:raise ValueError('机位编号重复 '+key)
     data=bpy.data.cameras.new(key+' · '+label);data.clip_start=.15 if ortho==0 else .8;data.clip_end=7800
     data.lens=lens;data.sensor_width=36;data.display_size=3.8;data.shift_y=shift;data.passepartout_alpha=.92
     if ortho:data.type='ORTHO';data.ortho_scale=ortho

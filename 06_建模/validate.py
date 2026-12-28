@@ -8,7 +8,7 @@ from pathlib import Path
 base=Path(__file__).resolve().parent
 root=base.parent
 sys.path.insert(0,str(base))
-paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend']
+paths=['','01_白模/麦庐园_v01_两区白模.blend','02_样板/麦庐园_v02_中轴样板.blend','03_全校/麦庐园_v03_全校外景.blend','03_全校/麦庐园_v04_校核修订.blend','03_全校/麦庐园_v05_全校整合.blend','03_全校/麦庐园_v06_图文楼与生活区.blend','03_全校/麦庐园_v07_商业街与生肖广场.blend','03_全校/麦庐园_v08_商业街东段.blend','03_全校/麦庐园_v09_店招校门与建筑细部.blend','03_全校/麦庐园_v10_教学楼与中至大楼.blend','03_全校/麦庐园_v11_生肖广场与钟楼.blend','03_全校/麦庐园_v12_学生宿舍与教工公寓.blend','03_全校/麦庐园_v13_钟楼围沿与生肖两翼.blend']
 from plan import units,zones
 oldkeys=sorted(units)
 import revisions
@@ -48,6 +48,7 @@ def inspect_file(stage):
     links=sorted(set(p for p in bpy.utils.blend_paths(absolute=True,packed=False,local=False) if p))
     for p in links:
         if not Path(p).exists():absent.append(p)
+    if code>=13 and len(cams)!=sum(o.type=='CAMERA' for o in objs):badcamera.append('镜号重复')
     for k,c in cams.items():
         if k=='?' or c.data.lens<1 or c.data.clip_end<100 or not c.get('建议高') or not c.get('建议宽'):badcamera.append(c.name)
     limits=[]

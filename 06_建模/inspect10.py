@@ -46,7 +46,7 @@ def snapshot():
         if o.get('部件','')=='牌面':faces.append(uid)
     assert len(set(faces))==84==len(panels)
     return {k:hashlib.sha256(''.join(sorted(v)).encode()).hexdigest()for k,v in sorted(panels.items())}
-base=root/'工作/店招基准09.json'
+base=root/'工作/店招基准09.json'if stage==9 else root/'06_建模/数据/店招基准_v09.json'
 snap=snapshot()
 if stage==9:
     dump(base.name,snap)
@@ -101,7 +101,7 @@ if stage>=10:
     cases=lecture()
     if stage>=11:
         from inspect11 import plaza
-        cases.update(plaza(sc,cams,units,ray,ret,sheet))
+        cases.update(plaza(sc,cams,units,ray,ret,sheet,stage>=13))
     if stage>=12:
         from inspect12 import dorms
         cases.update(dorms(sc,cams,units,ray,ret,sheet))

@@ -66,19 +66,23 @@ def perspective(sheet,ret):
     sheet('塔身比例与弧廊.csv','方案 照片 近似特征 塔体相对首轮比例 短弧上檐抬高米 参考u 参考v 估算u 估算v 相差像素',rows)
     ret['背景街角']=dict(来源='P21_10，10 个可辨认的街角特征。按各轮阶段模型参数估算，非外业测量。',顺序='平均、中位、最大像素',轮次=stats)
 
-def plaza(sc,cams,units,ray,ret,sheet):
-    perspective(sheet,ret)
+def plaza(sc,cams,units,ray,ret,sheet,field=False):
+    if field:
+        import arc13 as layout
+    else:
+        layout=L
+        perspective(sheet,ret)
     pl={o['生肖']:o for o in sc.objects if '生肖' in o}
     assert len(pl)==12 and set(pl)==set(L.FIGURES)
     assert all(f'Z{i:02d}' in cams for i in range(1,23))
     metric=[];span=[];seats=[]
-    for i,name,x,y,ang in L.seats():
+    for i,name,x,y,ang in layout.seats():
         base=pl[name]
         c=base.matrix_world.translation
         assert len(base.children)==1
         ob=base.children[0]
         assert ob['动物']==name and base['序位估计']==i
-        assert math.dist(c,(x,y,5.825))<.0001
+        assert math.dist(c,(x,y,layout.Z if field else 5.825))<.0001
         assert abs(math.degrees(base.rotation_euler.z)-ang)<.0001
         co=np.empty(len(ob.data.vertices)*3,dtype='f')
         ob.data.vertices.foreach_get('co',co)
@@ -89,7 +93,7 @@ def plaza(sc,cams,units,ray,ret,sheet):
         offset=float(co[:,2].min()+ob.location.z-top)
         assert abs(offset+.002)<.0002
         mx,my=np.max(np.abs(foot[:,:2]),axis=0)
-        margin=min(.744*L.W-mx,.686*L.D-my)
+        margin=min(layout.TOP[0]/2-mx,layout.TOP[1]/2-my) if field else min(.744*L.W-mx,.686*L.D-my)
         assert margin>=-.0001,(ob.name,mx,my)
         radius=max(math.hypot(v.co.x,v.co.y) for v in base.data.vertices)
         radius=max(radius,float(np.max(np.linalg.norm(co[:,:2],axis=1))))
@@ -115,6 +119,9 @@ def plaza(sc,cams,units,ray,ret,sheet):
         metric.append([base['镜号'],i,name,*[round(float(k),4)for k in (x,y,ang,top,w,d,h,offset,margin)],round(float(border*100),2),pieces,1,
                        ob['证据范围'],ob['外观依据']])
     sheet('十二座检查.csv','镜号 推定序号 生肖 中心X米 中心Y米 朝向角度 座高米 像长米 像厚米 像高米 脚底相对座顶米 着地点至板边下限米 近景留边百分比 本体网格连通块数 计入相交后组数 照片范围 仍需确认',metric)
+    if field:
+        import inspect13
+        return inspect13.audit(sc,cams,pl,ray,ret,sheet,span)
     ret['生肖排列']=dict(半径估计米=L.RADIUS,弧心估计米=list(L.CENTER),开口='西，钟楼侧',弧顶='东，商业街东段侧',方座=12,
       方座及像外接圆之间最小间距米=round(min(span),4),结论='十二尊分别接触座顶，座间无相交。除蛇为单一闭合体，其余按体块共边或相交查孤立装饰。')
     print('CHECK_ARC',len(metric),round(min(span),4),ret['盘蛇拓扑'])

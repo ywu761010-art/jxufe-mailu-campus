@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓'}
+STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓',13:'钟楼围沿与生肖两翼'}
 def stage_name():return f'{STAGE} {STAGES[STAGE]}'
 def file_name():return f'麦庐园_v{STAGE}_{STAGES[STAGE]}.blend'
 items={}
@@ -42,6 +42,9 @@ def prepare():
     if STAGE>=12:
         import residence12
         residence12.prepare()
+    if STAGE>=13:
+        import court13
+        court13.prepare()
 def redrawn(key):
     return key in ('S2.01','S3.01','N1.01') or (STAGE>=12 and items.get(key,{}).get('ver')==12)
 def replace(u):
@@ -74,6 +77,9 @@ def views(camera):
     if STAGE>=12:
         import lenses12
         lenses12.add(camera,cameras)
+    if STAGE>=13:
+        import lenses13
+        lenses13.add(camera,cameras)
     # 旧 R03 视线随一教的近轴连廊平移，避免落入新柱子中。
     cameras['R03'].location.x=-73.16
 def finish(sc):
@@ -85,6 +91,9 @@ def finish(sc):
     if STAGE>=12:
         import residence12
         residence12.finish(sc)
+    if STAGE>=13:
+        import court13
+        court13.finish()
     # 只调整新增材质。旧版商街、钟面、植被配色不受此处影响。
     for k,rough in (('floor10',.336),('hall10',.409),('pond10',.16),('post10',.482),('cap10',.367),('glassSky10',.175),('glassReflect10',.168)):
         if k not in materials:continue
@@ -109,7 +118,9 @@ def finish(sc):
 def intro(t):
     t.write(f'v{STAGE} 麦庐园 · {STAGES[STAGE]}\n')
     if STAGE>=12:t.write('V01–12 南区学生宿舍，V13–22 北区学生宿舍，V23–27 教工公寓，V28 起为照片复位和专项镜头。按楼号和部位分组，相同构件共享网格，单独编辑前可单用户化。北区新宿舍遵照方案估绘。\n')
-    if STAGE>=11:t.write('Z01–07 钟楼及池墙，Z08–10 马蛇龙及半圆，Z11–22 十二尊逐一观察。P25_06 图外的五尊按同组风格估画。旧 K05、B08 调整为新视点。\n')
+    if STAGE>=13:t.write('N01–08 现场补拍的围沿与塔身，N09 起为两组六尊和街口。N21–32 逐座观察，镜头按座位编排。总球数、背面和尺寸仍有推定。\n')
+    elif STAGE>=11:t.write('Z01–07 钟楼及池墙，Z08–10 马蛇龙及半圆，Z11–22 十二尊逐一观察。P25_06 图外的五尊按同组风格估画。旧 K05、B08 调整为新视点。\n')
     t.write('L01、02 为明德广场两侧航拍复位，L03–06、09 一教，L07–08、10 二教，L11–15、19–20 三教，L16–17、21 中至，L18 远观。旧版视角保留。按 02 建筑目录定位。\n')
     t.write('资料时间不等于拍摄时间。楼号、入口、窗格的证据范围逐楼记录。没有测绘标定的尺寸及背面均属重建估计。\n')
-    t.write('商街店招沿用第九版，等待新照片。以下历史阶段的说明请结合最新台账使用。\n\n')
+    if STAGE>=13:t.write('照片仅作私下核对，目录不含私人图像。以本阶段分项复查为准。\n')
+    else:t.write('商街店招沿用第九版，等待新照片。以下历史阶段的说明请结合最新台账使用。\n\n')

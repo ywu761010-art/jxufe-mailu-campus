@@ -20,6 +20,13 @@ palette.update({
 cx,cy=L.CLOCK
 base=5.55
 def piece(u,g,layer,name,bev=0,src=None,limit=None):
+    if STAGE>=13 and layer.startswith('04'):
+        def roof(z):
+            dz=z-base
+            if dz<11.762:return z
+            if dz<12.86:return z+.19*(dz-11.762)/1.098
+            return z+.19-.113*(dz-12.86)/1.22
+        g.v=[(x,y,roof(z))for x,y,z in g.v]
     g.v=[plan.scale(p)for p in g.v]
     return attach(u,g,layer,name,bev*plan.FACTOR,src,limit)
 def prepare():
@@ -41,6 +48,9 @@ def prepare():
         sources='M01 P25_06 P21_10 U02 E94_06 E94_07 E83_02 C10_06 C10_08 C12_01',blocks=[])
 def edge(inset=0,n=44):
     """东西南北四段外凸圆弧之间停在直墙方折。参数为压顶内缩量和单弧细分。"""
+    if STAGE>=13:
+        import court13
+        return court13.edge(inset,n)
     rc=3.484;rad=3.083-inset;corner=4.636-inset
     angle=acos((corner-rc)/rad)
     points=[]
@@ -148,18 +158,22 @@ def mould(f,g,z,r,rr,key,n=40):
 def foot(u,z):
     F=Frame(cx,cy,z)
     g,t,v,b,p=Mesh(),Mesh(),Mesh(),Mesh(),Mesh()
-    # C09_07 工字形通口和下方浅刻石；照片并未确认通道内部布置。
-    F.box(g,0,0,.994,3.34,3.34,.377,'silver11')
-    for j,(bot,up,space) in enumerate([(1.369,1.58,.353),(1.58,1.909,.211),(1.909,2.305,.211),(2.305,2.601,.359)]):
-        # 四个象限之间留出十字净洞。单侧轮廓形成工字形。
-        a=1.663
-        for i in (-1,1):
-            for s in (-1,1):
-                F.box(g,i*(a+space)/2,s*(a+space)/2,bot+.003,a-space,a-space,up-bot-.006,('block11','silver11','light11','half11')[(j+i*s)%4])
-    F.box(g,0,0,2.602,3.329,3.329,.093,'shade11')
-    F.box(g,0,0,2.684,3.52,3.52,.052,'damp11')
-    tap(F,g,3.517,3.635,2.736,.07,'light11')
-    F.box(g,0,0,2.799,3.713,3.713,.054,'rim11')
+    if STAGE>=13:
+        import court13
+        court13.pedestal(F,u)
+    else:
+        # C09_07 工字形通口和下方浅刻石；照片并未确认通道内部布置。
+        F.box(g,0,0,.994,3.34,3.34,.377,'silver11')
+        for j,(bot,up,space) in enumerate([(1.369,1.58,.353),(1.58,1.909,.211),(1.909,2.305,.211),(2.305,2.601,.359)]):
+            # 四个象限之间留出十字净洞。单侧轮廓形成工字形。
+            a=1.663
+            for i in (-1,1):
+                for s in (-1,1):
+                    F.box(g,i*(a+space)/2,s*(a+space)/2,bot+.003,a-space,a-space,up-bot-.006,('block11','silver11','light11','half11')[(j+i*s)%4])
+        F.box(g,0,0,2.602,3.329,3.329,.093,'shade11')
+        F.box(g,0,0,2.684,3.52,3.52,.052,'damp11')
+        tap(F,g,3.517,3.635,2.736,.07,'light11')
+        F.box(g,0,0,2.799,3.713,3.713,.054,'rim11')
     # 石身前后两档水平缝与交错竖缝绕过中央下凹花框。
     def half(h):return 1.681-(h-2.847)*.0707
     arc_r=.229
@@ -172,19 +186,20 @@ def foot(u,z):
     steps.extend([(5.211,0),(5.376,0)])
     for i in range(4):
         f=F.sub(0,0,0,i*90)
-        for k in range(4):
-            y=(1.369,1.58,1.909,2.305)[k]
-            dy=(.211,.329,.396,.296)[k]
-            for s in (-1,1):
-                f.box(t,s*1.012,-1.665,y,1.285,.014,.011,'joint11')
-                f.box(t,s*(.778+.263*(k%2)),-1.665,y,.011,.014,dy,'joint11')
-        f.box(t,0,-1.672,1.035,.557,.067,.461,'key11')
-        # 照片只辨识放射刻线，不由此给出铭文、喷嘴或动物种类。
-        for j in range(19):
-            a=tau*j/19
-            f.rod(t,(.08*cos(a),-1.707,1.256+.061*sin(a)),(.238*cos(a),-1.716,1.256+.174*sin(a)),.013,'stone11',6,.006)
-        f.rod(t,(0,-1.704,1.256),(0,-1.742,1.256),.075,'ashlar11',14,.042)
-        f.rod(t,(0,-1.742,1.256),(0,-1.744,1.256),.024,'shade11',14)
+        if STAGE<13:
+            for k in range(4):
+                y=(1.369,1.58,1.909,2.305)[k]
+                dy=(.211,.329,.396,.296)[k]
+                for s in (-1,1):
+                    f.box(t,s*1.012,-1.665,y,1.285,.014,.011,'joint11')
+                    f.box(t,s*(.778+.263*(k%2)),-1.665,y,.011,.014,dy,'joint11')
+            f.box(t,0,-1.672,1.035,.557,.067,.461,'key11')
+            # 照片只辨识放射刻线，不由此给出铭文、喷嘴或动物种类。
+            for j in range(19):
+                a=tau*j/19
+                f.rod(t,(.08*cos(a),-1.707,1.256+.061*sin(a)),(.238*cos(a),-1.716,1.256+.174*sin(a)),.013,'stone11',6,.006)
+            f.rod(t,(0,-1.704,1.256),(0,-1.742,1.256),.075,'ashlar11',14,.042)
+            f.rod(t,(0,-1.742,1.256),(0,-1.744,1.256),.024,'shade11',14)
         for s in (-1,1):
             def pt(z,d,inside=0):return (s*d,-half(z)+inside,z)
             for (h0,r0),(h1,r1)in zip(steps,steps[1:]):
@@ -212,8 +227,11 @@ def foot(u,z):
                 f.rod(b,(0,-half(z0)-.003,z0),(0,-half(z0+.311)-.003,z0+.311),.006,'joint11',6)
     F.box(g,0,0,5.363,3.005,3.005,.072,'light11')
     layer='02 塔基 · 通口及石身'
-    piece(u,g,layer,'方墩 │ 工形孔和出挑檐板',.008,'P21_10 P20_06 C09_07','正面和相邻面孔口可见，内侧按交叉空腔估画，不推定用途')
-    piece(u,t,layer,'方墩 │ 石块缝、孔下放射浮雕',.002,'C09_07','无铭文与设施用途判断，背面图案待补')
+    if STAGE>=13:
+        piece(u,g,layer,'上肩 │ 石材与白墙交界',.007)
+    else:
+        piece(u,g,layer,'方墩 │ 工形孔和出挑檐板',.008,'P21_10 P20_06 C09_07','正面和相邻面孔口可见，内侧按交叉空腔估画，不推定用途')
+        piece(u,t,layer,'方墩 │ 石块缝、孔下放射浮雕',.002,'C09_07','无铭文与设施用途判断，背面图案待补')
     piece(u,v,layer,'收分塔身 │ 四面留空花框')
     piece(u,p,layer,'花框 │ 双圆端凹面、窄边线脚',0,'P21_10 C09_07 TA28_10','线脚尺寸和凹槽深度按阴影估计')
     piece(u,b,layer,'塔身石材 │ 分层与错缝')
@@ -305,8 +323,9 @@ def lantern(u,z):
                     panel(f,t,path,y,y-.012,m1)
                 marker(rad-.006,.543,width+.012,'shadow11',1.364)
                 marker(rad,.54,width,'hours11',1.376)
-        # 近照指针约 4:17。为保留照片瞬间，所有方向均使用同一静态姿态。
-        for a,dist,wid,y in [(radians(128.5),.35,.047,1.399),(radians(102),.49,.033,1.425)]:
+        # 原近照指针约 4:17，F007 则接近 10:00。为保留照片瞬间，所有方向均使用同一静态姿态。
+        turns=(299.,354.)if STAGE>=13 else(128.5,102.)
+        for a,dist,wid,y in [(radians(turns[0]),.35,.047,1.399),(radians(turns[1]),.49,.033,1.425)]:
             for m1,dy,off in [('shadow11',-.012,-.011),('white11',0,0)]:
                 path=[(sin(a)*s+cos(a)*e,zc+cos(a)*s-sin(a)*e+off)for s,e in
                       [(-.087,-wid*.5),(.09,-wid*.86),(dist-.043,-.014),(dist,0),(dist-.043,.014),(.09,wid*.86),(-.087,wid*.5)]]
@@ -333,13 +352,17 @@ def lantern(u,z):
     piece(u,c,layer,'钟亭 │ 四角圆柱与柱头线脚',.003)
     piece(u,g,layer,'钟亭 │ 拱梁和檐下暗部')
     piece(u,r,layer,'钟面 │ 蓝色盘面与深色表圈',.001,'TA28_10 P20_06 P21_10','四个盘面按正面、相邻面和对称关系估计，忽略近照的编辑光圈')
-    piece(u,t,layer,'钟面 │ 白色单双刻度、两针与转轴',0,'TA28_10','4 个双刻度与 8 个单刻度，时刻取近照约 4 时 17 分，无时间驱动')
+    piece(u,t,layer,'钟面 │ 白色单双刻度、两针与转轴',0,'F007 TA28_10'if STAGE>=13 else 'TA28_10','据现场照片约9时59分，盘面为静态。'if STAGE>=13 else '4 个双刻度与 8 个单刻度，时刻取近照约 4 时 17 分，无时间驱动')
     piece(u,h,layer,'塔顶 │ 浅四坡、斜脊与层缝',.002)
     piece(u,v,layer,'塔顶 │ 周边低栏',0,'TA28_10 P21_10','只确认檐边细杆，数量、杆高与背面按近似比例补绘')
     piece(u,d,layer,'塔顶 │ 顶针及方帽',.002)
 def draw(u,x,y,z):
     assert abs(x-cx)+abs(y-cy)+abs(z-base)<.001
-    square(u,z);foot(u,z);windows(u,z);lantern(u,z)
+    if STAGE>=13:
+        import court13
+        court13.basin(u,z)
+    else:square(u,z)
+    foot(u,z);windows(u,z);lantern(u,z)
 def finish():
     for k,rough in [('window11',.226),('windowlit11',.172),('slate11',.326),('slab11',.299),('dialMid11',.261),('dial11',.238)]:
         if k in materials:materials[k].node_tree.nodes['Principled BSDF'].inputs['Roughness'].default_value=rough
@@ -348,7 +371,11 @@ def finish():
         shader.inputs['Emission Color'].default_value=shader.inputs['Base Color'].default_value
         shader.inputs['Emission Strength'].default_value=power
     # 节制的石材颗粒与不均匀色斑，每个部件仍可使用相同的原始色卡。
-    for key,strength,size in [('block11',.23,3.68),('light11',.189,4.384),('silver11',.211,4.77),('slate11',.181,6.36),('slab11',.125,6.33),('coat11',.078,2.88),('well11',.166,4.35)]:
+    extra=[]
+    if STAGE>=13:
+        extra=[('缝石13',.18,8.16),('w13peach',.29,9.72),('w13white',.23,10.72),('w13smoke',.33,9.8),('w13earth',.28,11.2)]
+        extra+=[('红砖'+i,.34,16.57)for i in '一二三四五']
+    for key,strength,size in extra+[('block11',.23,3.68),('light11',.189,4.384),('silver11',.211,4.77),('slate11',.181,6.36),('slab11',.125,6.33),('coat11',.078,2.88),('w13cool'if STAGE>=13 else'well11',.166,4.35)]:
         m=materials[key]
         n=m.node_tree.nodes;link=m.node_tree.links.new;b=n.get('Principled BSDF')
         tc=n.new('ShaderNodeTexCoord');tc.location=(-1040,25)
@@ -361,5 +388,5 @@ def finish():
         link(noise.outputs['Fac'],mix.inputs[0]);link(mix.outputs['Color'],b.inputs['Base Color'])
         fine=n.new('ShaderNodeTexNoise');fine.location=(-806,-283);fine.inputs['Scale'].default_value=184.
         link(tc.outputs['Object'],fine.inputs['Vector'])
-        bump=n.new('ShaderNodeBump');bump.location=(-501,-294);bump.inputs['Strength'].default_value=.147;bump.inputs['Distance'].default_value=.0032
+        bump=n.new('ShaderNodeBump');bump.location=(-501,-294);bump.inputs['Strength'].default_value=.381 if key.startswith('红砖')else .147;bump.inputs['Distance'].default_value=.0032
         link(fine.outputs['Fac'],bump.inputs['Height']);link(bump.outputs[0],b.inputs['Normal'])

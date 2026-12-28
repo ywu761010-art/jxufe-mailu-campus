@@ -110,6 +110,15 @@ for i,(name,items)in enumerate(objlist.items()):
     mi=fetch(m.loop_triangles,1,np.int32,'material_index')
     if not len(tris):continue
     colors=np.array([mats[mm.name] for mm in m.materials],dtype=np.uint16)[mi]
+    if version>=13 and '四向塔脚' in name:
+        # 简化浏览没有多次反射，灰石内侧与正面容易读成同一片。仅给孔道的侧壁和内踏面使用暗部色卡。
+        center=.5*(xyz.max(0)+xyz.min(0))
+        mid=xyz[tris].mean(axis=1)-center
+        d=np.abs(mid[:,:2])/(xyz.max(0)-xyz.min(0))[:2]
+        inside=np.max(d,axis=1)<.485
+        assert 0<inside.sum()<len(tris)
+        colors[inside]=next(idx for name1,idx in mats.items()if name1.startswith('w13ink · '))
+        print('BROWSER_I_SLOT',len(tris),inside.sum(),flush=True)
     lo=xyz.min(0);scale=(xyz.max(0)-lo)/65535
     safe=np.where(scale>0,scale,1.)
     quant=np.array(np.clip(np.rint((xyz-lo)/safe),0,65535),dtype=np.uint16)

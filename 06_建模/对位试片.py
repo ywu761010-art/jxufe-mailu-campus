@@ -31,6 +31,19 @@ elif stage==12:
     lenses12.add(shoot,{})
     import grove12
     grove12.layer(bpy.context.scene)
+elif stage==13:
+    import lenses13,arc11,arc13
+    from mathutils import Vector
+    lenses13.add(shoot,{})
+    for old,new in zip(arc11.seats(),arc13.seats()):
+        assert old[:2]==new[:2]
+        key='N%02d'%(20+old[0])
+        scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],.5))
+        scene.cameras[key].data.lens*=.761
+    for key in ('N19','N20'):
+        old=list(arc11.seats())[5];new=list(arc13.seats())[5]
+        scene.cameras[key].location+=Vector((old[2]-new[2],old[3]-new[3],.396))
+        scene.cameras[key].data.lens*=.811
 else:raise ValueError(stage)
 sys.argv=seq[:k]+seq[k+1:]
 runpy.run_path(str(folder/'render.py'),run_name='__main__')

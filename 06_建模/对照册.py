@@ -13,7 +13,7 @@ def table(p):return list(csv.DictReader(p.open('r',encoding='utf-8-sig',newline=
 def emit(p,rows):
     with p.open('w',encoding='utf-8-sig',newline='') as f:
         w=csv.DictWriter(f,list(rows[0]));w.writeheader();w.writerows(rows)
-pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼'),12:('宿舍逐栋核对','学生宿舍与教工公寓')}
+pages={10:('教学楼核对','教学楼与中至大楼'),11:('生肖与钟楼','生肖广场与钟楼'),12:('宿舍逐栋核对','学生宿舍与教工公寓'),13:('现场钟楼与生肖','钟楼围沿与生肖两翼')}
 def run(stage,path1=None,path2=None):
     tag=f'v{stage:02}';prev=f'v{stage-1:02}';book,title=pages[stage]
     loc=root/'05_核对'/tag;directory=root/'04_预览'/tag
@@ -23,7 +23,11 @@ def run(stage,path1=None,path2=None):
     metrics=raw['取样对位']
     refs=table(root/f'00_资料/{tag}/逐图索引.csv')
     src={r['图片ID']:dict(local='00_资料/参考/'+Path(r['本地']).name,area=r['对应区域'],url=r['页面'],remote=r['原图'],label=r['发布者与标题'],date=r['发布日期或时相'])for r in refs}
-    for v in src.values():assert v['url'].startswith(('https://','http://'))
+    for i,v in src.items():
+        if re.fullmatch(r'F\d{3}',i):
+            assert not v['url'] and not v['remote']
+            v.update(local='',private=True)
+        else:assert v['url'].startswith(('https://','http://'))
     cameras={q['镜号']:q for q in read(root/f'05_核对/镜头_{tag}.json')}
     data=[];checks=[]
     directory.mkdir(parents=True,exist_ok=True)

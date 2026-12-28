@@ -30,11 +30,11 @@ main,footer{width:min(92vw,1720px);margin:0 auto}main{padding:23px 0}button,sele
 <figure><figcaption><b id="labelB"></b><span id="hintB"></span><a id="big" href="#">放大 ↗</a></figcaption><div class="img"><img id="b" alt="本版模型"><img id="over" alt="旧版模型" hidden><i id="drag" hidden></i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="移动新旧版本分界线" hidden></div></figure>
 </div>
 <div class="note"><article><b>可对照的部位</b><p id="evidence"></p></article><article><b>估算与待补</b><p id="limit"></p></article></div>
-<div class="refs" id="sources"><span id="sourceName"></span><select id="ref" aria-label="选一张参考照片"></select><a id="page" target="_blank" rel="noopener">查看发布页 ↗</a><a id="remote" target="_blank" rel="noopener">来源原图 ↗</a></div>
+<div class="refs" id="sources"><button type="button" id="selectPhotos" hidden>载入本机照片</button><input id="photos" type="file" accept=".jpeg,.jpg" multiple hidden><span id="sourceName"></span><select id="ref" aria-label="选一张参考照片"></select><a id="page" target="_blank" rel="noopener">查看发布页 ↗</a><a id="remote" target="_blank" rel="noopener">来源原图 ↗</a></div>
 <div class="strip" id="films"></div>
 </main>
 <footer><div class="row"><a href="00_资料/@TAG@/逐图索引.csv">参考照片索引</a><a href="00_资料/@TAG@/来源表.csv">来源与日期</a><a href="05_核对/@TAG@/逐项复查.csv">分项台账</a><a href="05_核对/@TAG@/实景对位点.csv">量读点与偏差</a> @PAST@</div>
-<p>用 ← → 换机位，点击图片放大。实景照片只读取本机的参考目录，公开版可按链接到原发布页查看。两幅模型用同一台相机复拍。与实景对照时采用近似机位，像素差不能换算成实测精度。三维定位使用当前工程的简化网格和正交视图。</p></footer>
+<p>用 ← → 换机位，点击图片放大。公开资料可按链接查发布页。现场照片只在本机读取，可批量选择三位数编号的 JPG，刷新后需再选。两幅模型默认用同一台相机，跟随方座的机位另有标注。与实景对照时采用近似机位，像素差不能换算成实测精度。三维定位使用当前工程的简化网格和正交视图。</p></footer>
 <dialog id="zoom"><div><b id="zoomTitle"></b><a id="full" target="_blank" rel="noopener">原尺寸 ↗</a><button id="close">关闭 ×</button></div><img id="zoomImage" alt="放大"></dialog>
 <script id="catalog" type="application/json">@DATA@</script>
 <script>
@@ -77,7 +77,7 @@ if('ResizeObserver' in window)new ResizeObserver(fitArchive).observe($('a').pare
 else window.addEventListener('resize',fitArchive);
 function comparison(request=mode){
  const r=record,i=r.refs[ref],src=sources[i];
- const missing=!src||failed.has(i);
+ const missing=!src||!src.local||failed.has(i);
  const v=(request==='old'||request==='swipe')&&!r.old?(src&&!missing?'ref':'solo'):request==='ref'&&missing?(r.old?'old':'solo'):request;
  const swipe=v==='swipe',side=v==='ref'||v==='old';
  for(const b of modes){let k=b.dataset.view;pressing(b,k===v);b.disabled=k==='ref'?missing:(k!=='solo'&&!r.old)}
@@ -86,8 +86,8 @@ function comparison(request=mode){
  $('b').src=r.image;$('b').alt=r.title;
  for(const n of ['over','drag','swipe'])$(n).hidden=!swipe;
  $('labelB').textContent=swipe?prev+'　←　→　'+tag:tag+'　'+r.id;
- $('hintB').textContent=swipe?(r.follow?'随座心平移 · 拖动对照':'左右拖动分界线'):'Blender 重开渲染';
- $('hintA').textContent=v==='old'?(r.follow?'同角度 · 跟随方座':'同一机位'):(src?src.date:'');
+ $('hintB').textContent=swipe?(r.follow?(tag==='v11'?'随座心平移 · 拖动对照':'跟随方座调整取景 · 拖动对照'):'左右拖动分界线'):'Blender 重开渲染';
+ $('hintA').textContent=v==='old'?(r.follow?(tag==='v11'?'同角度 · 跟随方座':'按旧方座调整机位与视野'):'同一机位'):(src?src.date:'');
  $('labelA').textContent=v==='old'?prev+'　'+r.id:'照片　'+(i||'');
  if(side){
    const file=v==='old'?r.old:src.local;
@@ -105,9 +105,10 @@ function comparison(request=mode){
  }
  if(swipe){$('over').src=r.old;$('swipe').value=50;slide()}
  $('metric').textContent=r.metric&&r.metric.ref===i?'手读 '+r.metric.n+' 点　中位偏差 '+r.metric.mid+' px　最大 '+r.metric.max+' px':src?'近似视角 · '+i:'形体与位置复查';
- $('ref').hidden=r.refs.length<2;$('page').hidden=!src;$('remote').hidden=!src||!src.remote;
- $('sourceName').textContent=src?((failed.has(i)?'本机未载入原照，可查发布页　':'')+i+'　'+src.label+'　'+src.date):'依据见本页说明和分项记录';
- if(src){$('page').href=src.url;$('remote').href=src.remote}
+ $('ref').hidden=r.refs.length<2;$('selectPhotos').hidden=!src?.private;$('page').hidden=!src?.url;$('remote').hidden=!src||!src.remote;
+ $('sourceName').textContent=src?((src.private?(missing?'现场照片未随公开版分发　':'本机读取　'):(failed.has(i)?'本机未载入原照，可查发布页　':''))+i+'　'+src.label+'　'+src.date):'依据见本页说明和分项记录';
+ if(src?.url)$('page').href=src.url;else $('page').removeAttribute('href');
+  if(src?.remote)$('remote').href=src.remote;else $('remote').removeAttribute('href');
 }
 function update(){
  record=items[id()];const r=record;if(selected!=='全部'&&r.group!==selected)selected='全部';bar();
@@ -118,6 +119,19 @@ function update(){
 }
 function slide(){const a=$('swipe').value;$('drag').style.left=a+'%';$('over').style.clipPath='inset(0 '+(100-a)+'% 0 0)'}
 $('swipe').oninput=slide;
+$('selectPhotos').onclick=()=>$('photos').click();
+$('photos').onchange=()=>{
+ let loaded=0;
+ for(const f of $('photos').files){
+  const i=/^F?(\d{3})\.jpe?g$/i.exec(f.name);
+  if(!i)continue;
+  const k='F'+i[1],src=sources[k];if(!src?.private)continue;
+  if(src.local.startsWith('blob:'))URL.revokeObjectURL(src.local);
+  src.local=URL.createObjectURL(f);failed.delete(k);loaded++;
+ }
+ $('photos').value='';mode='ref';comparison();
+ $('selectPhotos').textContent=loaded?'已载入 '+loaded+' 张 · 更换':'请选择三位数编号 JPG';
+};
 list.onchange=()=>go(list.value);$('ref').onchange=()=>{ref=$('ref').selectedIndex;mode='ref';comparison()};
 for(const b of modes)b.onclick=()=>{mode=b.dataset.view;comparison()};
 function nav(d){go(active[(active.indexOf(record)+d+active.length)%active.length].id)}
