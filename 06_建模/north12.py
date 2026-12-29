@@ -132,7 +132,13 @@ def east1(u,f,w,d,h,peak,q):
     for s in (-1,1):
         isfront=q*s<0;b=8.21 if isfront else 5.684
         x=s*(d-b)/2
-        e.box(g,x,.947,G,b,2.062,h+.251-G,'slip12' if isfront else 'coolN12')
+        if STAGE>=24 and not isfront:
+            # The solid return reached 1.978 m down the rear wall, passing through
+            # the first recessed window. Retain the corner and step the block back.
+            e.box(g,x-s*.324,.947,G,b-.648,2.062,h+.251-G,'coolN12')
+            e.box(g,s*(d-.648)*.5,.193,G,.648,.554,h+.251-G,'coolN12')
+        else:
+            e.box(g,x,.947,G,b,2.062,h+.251-G,'slip12' if isfront else 'coolN12')
         for j in range(6):
             z=G+j*p
             if j==0 and q>0:e.box(g,x,-.181,G,b+.017,.333,p+.112,'chalk12')

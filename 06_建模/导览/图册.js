@@ -345,7 +345,7 @@ function compareShow(k){
  '<p class="quiet"><span style="color:#a84220">●  参考</span> 和 <span style="color:#08795c">●  模型</span> 的同号点对应。差值按参考原图 '+s.w+' × '+s.h+' 像素计算。上方统计只含参照点。另查点包含留出、构件、环缘及视线复核，均不等同于独立测量。</p>'+
  '<details><summary>展开 '+marks[pair].length+' 个点的坐标与偏差</summary><div class="compareTable"><table><thead><tr><th>序</th><th>点位</th><th>用途</th><th>参考 (u, v)</th><th>模型 (u, v)</th><th>相距 px</th></tr></thead><tbody>'+marks[pair].map((m,i)=>'<tr data-mark="'+i+'"><td>'+(i+1)+'</td><td>'+h(m.name)+'</td><td>'+m.tag+'</td><td>'+m.u+', '+m.v+'</td><td>'+m.x+', '+m.y+'</td><td>'+m.d+'</td></tr>').join('')+'</tbody></table></div></details>';
  const nouns=records.filter(r=>r.kind!=='道路'&&viewsFor(r).includes(pair)).slice(0,12);
- html('#annotation','<div class="checkText"><strong>核对记录　</strong>'+h(q.note)+'</div>'+table+'<p class="quiet">参考　'+tab(src.url,src.name+' ↗')+'　·　'+h(src.date)+'　·　'+h(ph.label)+'　·　'+ph.dimensions+'<br>模型　'+h(c.layer)+'　·　'+c.w+' × '+c.h+'　·　相机 '+c.baseW+' × '+c.baseH+' 的 '+c.pct+'%　·　'+(c.projection==='ORTHO'?'正交画幅 '+fmt(c.scale)+' m':'焦距 '+fmt(c.lens)+' mm')+'。'+(s?'测点是近似对应，不能换算成实地误差。':'选取接近的观察方向或相同构件，保留原画幅。滑动仅供观察，不代表已做几何配准。')+'</p>'+
+ html('#annotation','<div class="checkText"><strong>核对记录　</strong>'+h(q.note)+'</div>'+table+'<p class="quiet">参考　'+tab(src.url,src.name+' ↗')+'　·　'+h(src.date)+'　·　'+h(ph.label)+'　·　'+ph.dimensions+'<br>模型　'+h(c.layer)+(c.method?'　·　'+h(c.method):'')+'　·　'+c.w+' × '+c.h+'　·　相机 '+c.baseW+' × '+c.baseH+' 的 '+c.pct+'%　·　'+(c.projection==='ORTHO'?'正交画幅 '+fmt(c.scale)+' m':'焦距 '+fmt(c.lens)+' mm')+'。'+(s?'测点是近似对应，不能换算成实地误差。':'选取接近的观察方向或相同构件，保留原画幅。滑动仅供观察，不代表已做几何配准。')+'</p>'+
  '<div class="refGroup"><button data-view="'+pair+'" class="refTag">放大模型 ↗</button><a class="refTag" href="#archive/'+ph.src+'">查看资料记录</a>'+(data.field.includes(pair)?'<a class="refTag" href="09_实地核对.html#'+pair+'">选本机照片对照 ↗</a>':'')+nouns.map(r=>'<a class="refTag" href="#map/'+r.id+'">'+h(r.title)+'</a>').join('')+'</div>');
  if(s){
   $('#annotation .metrics').insertAdjacentHTML('beforebegin','<select id="focusPoint" aria-label="单独显示一个点">'+tag(-1,'显示全部 '+marks[pair].length+' 个测点')+marks[pair].map((m,i)=>tag(i,(i+1)+' · '+m.name+' · '+m.d+' px')).join('')+'</select>');
@@ -418,7 +418,7 @@ function showLarge(k,lineup,old=false){
  t('#shotInfo',info);
  $('#large').classList.remove('native');$('#large').alt=info;$('#large').src=url;
  $('#original').href=url;$('#toPair').hidden=!pairs[k]||old;
- t('#viewFoot',(pos+1)+' / '+lineup.length+'　·　'+(c?c.w+' × '+c.h+'　'+(c.projection==='ORTHO'?'正交 '+fmt(c.scale)+' m':fmt(c.lens)+' mm')+'　·　'+c.p.map(fmt).join(', ')+' m':ph.dimensions+'　·　'+refs[ph.src].name)+'　·　点击缩放　← → 翻页　Esc 关闭');
+ t('#viewFoot',(pos+1)+' / '+lineup.length+'　·　'+(c?c.w+' × '+c.h+'　'+(c.projection==='ORTHO'?'正交 '+fmt(c.scale)+' m':fmt(c.lens)+' mm')+'　·　'+c.p.map(fmt).join(', ')+' m'+(c.method?'　·　'+c.method:''):ph.dimensions+'　·　'+refs[ph.src].name)+'　·　点击缩放　← → 翻页　Esc 关闭');
  $$('.arr').forEach(e=>e.hidden=lineup.length<2);
  if(!dialog.open)dialog.showModal();
  const fld=$('#toField');fld.hidden=!data.field.includes(k)||old;if(!fld.hidden)fld.href='09_实地核对.html#'+k;

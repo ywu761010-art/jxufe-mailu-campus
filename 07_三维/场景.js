@@ -4,22 +4,185 @@
 const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s)),el=(tag,parent,cls,value)=>{
  const a=document.createElement(tag);if(cls)a.className=cls;if(value!=null)a.textContent=value;if(parent)parent.appendChild(a);return a
 };
-function fail(err){$('#status').hidden=false;$('.spinner').hidden=true;$('#waitTitle').textContent='暂时无法显示三维场景';$('#waitText').textContent=err.message||String(err);console.error(err)}
+const lightMode=new URL(location.href).searchParams.get('lite')==='1';
+const lighter=$('#lightMode');
+function switchDisplay(lite){
+ const next=new URL(location.href);
+ if(lite)next.searchParams.set('lite','1');else next.searchParams.delete('lite');
+ // 保留当前楼组、相机编号和导览步骤。已经是节省模式时只作一次手动重试。
+ if(next.href===location.href)location.reload();else location.replace(next.href)
+}
+lighter.checked=lightMode;
+lighter.onchange=()=>switchDisplay(lighter.checked);
+// 先检查本机能否绘制，再读取网格。图册链接沿用导览步骤、相机编号或楼组定位。
+const stillLink=$('#stillLink');
+function stillRoute(key){
+ const match=/^(?:tour|stills)\/([a-z]+)\/([1-9][0-9]?)$/.exec(key);
+ const steps=match&&window.MAILU_TOURS?.sections?.[match[1]]?.ids;
+ const id=match?steps?.[Number(match[2])-1]:key.replace(/^cam\//,'');
+ const views=window.MAILU_LENSES?.frames,centres=window.MAILU_LENSES?.centres;
+ if(views&&/^[A-Z][0-9]{2}$/.test(id)&&Object.prototype.hasOwnProperty.call(views,id)){
+  return ['views/'+id,'查看 '+id+(staticTour?' 大图 ↗':' 静帧 ↗'),id,steps&&match]
+ }
+ const generic={all:'A02',north:'A04',south:'A03'};
+ if(Object.prototype.hasOwnProperty.call(generic,key))return ['views/'+generic[key],'查看分区图 ↗',generic[key]];
+ if(centres&&Object.prototype.hasOwnProperty.call(centres,key)){
+  return ['map/'+key,'在图册中定位 '+key+' ↗',key==='S7.T1'?'D02':centres[key][0]]
+ }
+ return ['map','打开离线图册 ↗','A02']
+}
+// 从图册直接进入静帧导览时，沿用同一条路线，按需打开一张已渲染的图。
+const staticTour=location.hash.startsWith('#stills/');
+const stillPicker=$('#stillPicker');
+if(staticTour){
+ for(const [key,g]of Object.entries(window.MAILU_TOURS?.sections||{}))stillPicker.add(new Option(g.title,key));
+ stillPicker.onchange=()=>{location.hash='stills/'+stillPicker.value+'/1'}
+}
+function syncStillLink(){
+ if(staticTour!==location.hash.startsWith('#stills/')){location.reload();return}
+ const [where,label,id,match]=stillRoute(location.hash.slice(1)||'all');
+ stillLink.href='打开麦庐园.html#'+where;
+ stillLink.textContent=label;
+ if(!document.body.classList.contains('staticView'))return;
+ const still=$('#stillImage'),caption=$('#stillName'),bar=$('#stillSteps');
+ const meta=window.MAILU_LENSES?.frames?.[id],guide=window.MAILU_TOURS;
+ bar.hidden=true;still.hidden=true;caption.hidden=true;
+ if(!meta||!guide?.mainViews)return;
+ const ext=still.dataset.ext;
+ const dir=guide.mainViews.includes(id)||(!staticTour&&ext==='webp')?'':'全景/';
+ still.onload=()=>{still.hidden=false};
+ still.src='04_预览/'+guide.tag+'/'+dir+(staticTour?'':'缩略/')+id+'.'+ext;
+ caption.hidden=false;caption.textContent=id+' · '+meta.n;
+ if(match){
+  const [,group,num]=match,g=guide.sections[group],i=Number(num);
+  bar.hidden=false;
+  if(staticTour){
+   stillPicker.value=group;
+   $('#walk3d').href='#tour/'+group+'/'+i;
+   $('#walk3d').hidden=false
+  }
+  $('#stillCount').textContent=(staticTour?'':g.title+'　')+i+' / '+g.ids.length;
+  for(const [sel,step]of [['#stillPrev',i-1],['#stillNext',i+1]]){
+   const btn=$(sel);
+   btn.disabled=step<1||step>g.ids.length;
+   btn.onclick=()=>{location.hash=(staticTour?'stills/':'tour/')+group+'/'+step}
+  }
+ }
+}
+syncStillLink();
+window.addEventListener('hashchange',syncStillLink);
+async function bringGeometry(){
+ if(window.MAILU_PACK)return;
+ await new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src='07_三维/校区数据.js';
+  script.onload=()=>{script.remove();resolve()};
+  script.onerror=()=>{script.remove();reject(new Error('缺少校区网格。请先完整解压，保留“07_三维”目录。'))};
+  document.body.appendChild(script)
+ });
+ if(!window.MAILU_PACK)throw Error('未读到校区网格。请核对文件版本或先查看图册。')
+}
+let suspended=false;
+function fail(err,canRetry=true){
+ $('#status').hidden=false;$('.spinner').hidden=true;
+ document.body.classList.add('staticView');
+ $('#waitTitle').textContent='暂时无法显示三维场景';
+ $('#waitText').textContent=err.message||String(err);
+ const retry=$('#retryDisplay');
+ retry.hidden=!canRetry;retry.textContent=lightMode?'重试当前视角':'节省显存并重试';
+ retry.onclick=()=>switchDisplay(true);
+ syncStillLink();
+ if(!suspended&&canRetry)console.error(err)
+}
 try {
-if(!window.MAILU_PACK)throw Error('请保留同一目录下的“07_三维”文件夹和校区数据。');
-if(!window.DecompressionStream)throw Error('当前浏览器无法解压本地数据，请用本机新版 Edge 或直接查看图册。');
-const cv=$('#campus'),gl=cv.getContext('webgl2',{alpha:true,antialias:true,depth:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
-if(!gl)throw Error('此浏览器未开启 WebGL 2。可使用图册中的照片对照或打开 Blender 主工程。');
-cv.addEventListener('webglcontextlost',e=>{e.preventDefault();fail(new Error('图形设备已暂停。请等待其他出图任务结束后刷新，或直接打开图册。'))});
-cv.addEventListener('webglcontextrestored',()=>location.reload());
+if(staticTour&&stillPicker.options.length){
+ document.body.classList.add('staticView','slideShow');
+ $('.spinner').hidden=true;$('#waitTitle').textContent='静帧导览';
+ $('#waitText').hidden=true;stillPicker.hidden=false;
+ if(!stillRoute(location.hash.slice(1))[3])location.replace('#stills/highlights/1');
+ syncStillLink();
+ return
+}
+if(!window.DecompressionStream){fail(new Error('当前浏览器不支持解压校区数据，可在离线图册查看同一视角。'),false);return}
+const cv=$('#campus'),gl=cv.getContext('webgl2',{alpha:true,antialias:!lightMode,depth:true,preserveDrawingBuffer:true,powerPreference:'high-performance'});
+if(!gl){fail(new Error('此浏览器未能启用 WebGL 2。下方的静帧图册无需三维加速。'),false);return}
+cv.addEventListener('webglcontextlost',e=>{
+ e.preventDefault();suspended=true;
+ cv.dataset.quality='paused';
+ fail(new Error(lightMode?'图形设备已暂停。请稍后重试，或先查阅离线图册。':'图形设备已暂停。恢复后将保留机位，改用较低的显示分辨率。'))
+});
+cv.addEventListener('webglcontextrestored',()=>{if(!lightMode)switchDisplay(true)});
 const delay=()=>new Promise(r=>requestAnimationFrame(r));
 await delay();
-const parts=window.MAILU_PACK.map(x=>{let str=atob(x),arr=new Uint8Array(str.length);for(let i=0;i<str.length;i++)arr[i]=str.charCodeAt(i);return arr});
+if(suspended)return;
+await bringGeometry();
+if(suspended)return;
+// 解压后按导出顺序上传。只复用一块工作区，不同时保留整个压缩包与全校解压副本。
+async function openMeshStream(chunks){
+ const invalid=()=>{throw Error('校区数据不完整或与浏览器版本不符，请重新解压整个离线包。')};
+ const decode=s=>{
+  if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);
+  const text=atob(s),bytes=new Uint8Array(text.length);
+  for(let i=0;i<text.length;i++)bytes[i]=text.charCodeAt(i);
+  return bytes
+ };
+ let next=0;
+ const reader=new ReadableStream({
+  pull(controller){
+   if(next===chunks.length){chunks.length=0;controller.close();return}
+   const part=decode(chunks[next]);
+   chunks[next++]=null;
+   controller.enqueue(part)
+  }
+ }).pipeThrough(new DecompressionStream('gzip')).getReader();
+ let block=new Uint8Array(0),used=0,pos=0,work=new Uint8Array(4);
+ async function take(size){
+  if(!Number.isSafeInteger(size)||size<0||size>work.length)invalid();
+  let start=0;
+  while(start<size){
+   if(used===block.length){
+    const {done,value}=await reader.read();
+    if(done)invalid();
+    block=value;used=0
+   }
+   const count=Math.min(block.length-used,size-start);
+   work.set(block.subarray(used,used+count),start);
+   used+=count;start+=count
+  }
+  return work.subarray(0,size)
+ }
+ const n=new DataView((await take(4)).buffer).getUint32(0,true);
+ if(!n||n>16*1024*1024)invalid();
+ work=new Uint8Array(n+3);
+ const src=JSON.parse(new TextDecoder().decode(await take(n)));
+ await take((4-n%4)%4);
+ if(src.tag!=='v24'||!Number.isSafeInteger(src.bytes)||!src.meshes.length)invalid();
+ let cursor=0,largest=0;
+ for(const [vo,nv,io,width,counts]of src.meshes){
+  const v=nv*8,i=width*counts[0]*3;
+  if(!Number.isSafeInteger(v)||!Number.isSafeInteger(i)||v<=0||i<=0||
+     (width!==2&&width!==4)||vo!==Math.ceil(cursor/4)*4||io!==vo+v)invalid();
+  cursor=io+i;largest=Math.max(largest,v,i)
+ }
+ if(cursor!==src.bytes||largest>64*1024*1024)invalid();
+ work=new Uint8Array(largest);
+ return {src,
+  async bytes(offset,size){
+   const pad=offset-pos;
+   if(pad<0||pad>3||pos+pad+size>src.bytes)invalid();
+   if(pad)await take(pad);
+   pos=offset+size;
+   return take(size)
+  },
+  async finish(){
+   if(pos!==src.bytes||used!==block.length||!(await reader.read()).done)invalid();
+   reader.releaseLock();block=work=null
+  }
+ }
+}
+const reading=openMeshStream(window.MAILU_PACK);
 window.MAILU_PACK=null;
-let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
-const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
-const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v23'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+const stream=await reading,src=stream.src;
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -46,11 +209,11 @@ function program(vertex,fragment){
  return {p:prog,u:Object.fromEntries(Array.from({length:gl.getProgramParameter(prog,gl.ACTIVE_UNIFORMS)},(_,i)=>{const k=gl.getActiveUniform(prog,i).name;return [k,gl.getUniformLocation(prog,k)]}))}
 }
 const vsrc=[
-'layout(location=0) in vec4 a;',
+'layout(location=0) in highp uvec4 a;',
 'layout(location=1) in vec4 m0;layout(location=2) in vec4 m1;layout(location=3) in vec4 m2;',
 'layout(location=4) in vec2 item;',
 'uniform mat4 vp; out vec3 world; flat out vec3 meta;',
-'void main(){vec4 q=vec4(a.xyz/65535.,1.);world=vec3(dot(q,m0),dot(q,m1),dot(q,m2));meta=vec3(a.w,item);gl_Position=vp*vec4(world,1.);}'
+'void main(){vec4 q=vec4(vec3(a.xyz)/65535.,1.);world=vec3(dot(q,m0),dot(q,m1),dot(q,m2));meta=vec3(float(a.w),item);gl_Position=vp*vec4(world,1.);}'
 ].join('\n');
 const depth=program(vsrc,'void main(){}');
 // 剖切图要同步裁掉光源下的屋面和相机前的遮挡，剖面内的门窗才不会被隐去的部分投影盖住。
@@ -87,7 +250,7 @@ function texture(fmt,w,h,type,data=null){
 }
 if(src.colors.length>gl.getParameter(gl.MAX_TEXTURE_SIZE))throw Error('当前设备的色卡纹理宽度不足，请改用图册。');
 const lut=texture(gl.RGBA8,src.colors.length,1,gl.UNSIGNED_BYTE,new Uint8Array(src.colors.flat()));
-const lightSize=Math.min(2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)),lightAxes=basis(-38,56);
+const lightSize=Math.min(lightMode?1024:2048,gl.getParameter(gl.MAX_TEXTURE_SIZE)),lightAxes=basis(-38,56);
 function target(size,withColor){
  const fb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
  const z=texture(gl.DEPTH_COMPONENT24,size,size,gl.UNSIGNED_INT);
@@ -104,24 +267,43 @@ const batches=[];let total=0;
 function buffer(type,values,usage){
  let b=gl.createBuffer();gl.bindBuffer(type,b);gl.bufferData(type,values,usage);return b
 }
+// 所有组共用顶点、索引和实例缓冲，各自保留偏移。一次提交一帧中的实例，
+// 让校区鸟瞰和局部相机共用同一份几何，避免为数千组网格反复分配存储。
+const vertexBytes=src.meshes.reduce((n,a)=>n+a[1]*8,0);
+const indexBytes=src.meshes.reduce((n,a)=>n+Math.ceil(a[3]*a[4][0]*3/4)*4,0);
+const vert=buffer(gl.ARRAY_BUFFER,vertexBytes,gl.STATIC_DRAW);
+const indices=buffer(gl.ELEMENT_ARRAY_BUFFER,indexBytes,gl.STATIC_DRAW);
+const placement=new Float32Array(src.instances*14);
+const attrs=buffer(gl.ARRAY_BUFFER,placement.byteLength,gl.DYNAMIC_DRAW);
+let vAt=0,iAt=0;
 for(const [vo,nv,io,width,counts,instances]of src.meshes){
  const vao=gl.createVertexArray();gl.bindVertexArray(vao);
- buffer(gl.ARRAY_BUFFER,new Uint16Array(packed,offset+vo,nv*4),gl.STATIC_DRAW);
- gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.UNSIGNED_SHORT,false,8,0);
- let I=width===2?Uint16Array:Uint32Array;
- buffer(gl.ELEMENT_ARRAY_BUFFER,new I(packed,offset+io,counts[0]*3),gl.STATIC_DRAW);
- const work=new Float32Array(instances.length*14),use=gl.ARRAY_BUFFER;
+ gl.bindBuffer(gl.ARRAY_BUFFER,vert);
+ gl.bufferSubData(gl.ARRAY_BUFFER,vAt,await stream.bytes(vo,nv*8));
+ gl.enableVertexAttribArray(0);gl.vertexAttribIPointer(0,4,gl.UNSIGNED_SHORT,8,vAt);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,indices);
+ gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,iAt,await stream.bytes(io,width*counts[0]*3));
+ const work=placement.subarray(total*14,(total+instances.length)*14);
  for(const [m,center,radius,scale,mask,flag,k]of instances){
   const item=features[k],isB=item&&['建筑','校门'].includes(item.kind)||k==='S7.T1';
   m.push(keyID.get(k)||0,isB?1:0)
  }
- const attrs=buffer(use,work.byteLength,gl.DYNAMIC_DRAW);
- for(let j=0;j<4;j++){gl.enableVertexAttribArray(j+1);gl.vertexAttribPointer(j+1,j===3?2:4,gl.FLOAT,false,56,j*16);gl.vertexAttribDivisor(j+1,1)}
- batches.push({vao,attrs,work,instances,counts,idx:width===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT});
- total+=instances.length
+ gl.bindBuffer(gl.ARRAY_BUFFER,attrs);
+ for(let j=0;j<4;j++){
+  gl.enableVertexAttribArray(j+1);
+  gl.vertexAttribPointer(j+1,j===3?2:4,gl.FLOAT,false,56,work.byteOffset+j*16);
+  gl.vertexAttribDivisor(j+1,1)
+ }
+ batches.push({vao,work,instances,counts,idx:width===2?gl.UNSIGNED_SHORT:gl.UNSIGNED_INT,first:iAt,used:0,size:0});
+ total+=instances.length;vAt+=nv*8;iAt+=Math.ceil(width*counts[0]*3/4)*4;
+ if(batches.length%128===0){
+  if(gl.getError()!==gl.NO_ERROR)throw Error('图形设备暂时无法装入校区数据，可先查看离线图册。');
+  $('#waitText').textContent='正在装配三维网格　'+Math.floor(batches.length*100/src.meshes.length)+'%';
+  await delay()
+ }
 }
-if(total!==src.instances)throw Error('实例统计与网格数据不符。');
-packed=null;
+await stream.finish();
+if(total!==src.instances||vAt!==vertexBytes||iAt!==indexBytes)throw Error('实例统计与网格数据不符。');
 gl.bindVertexArray(null);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.DITHER);
 gl.clearColor(0,0,0,0);gl.clearDepth(1);
 const opt={leaves:true,hill:false,white:false,early:false,shadows:true,tags:true,bronze:false,animal:false};
@@ -136,7 +318,7 @@ function drawScene(axes,center,w,h,meter,fast,pass,film=null){
  const fig=activeFigure||(/^(?:Z09|N19|N20)$/.test(current)?src.signs[5]:/^N(?:2[1-9]|3[0-2])$/.test(current)?src.signs[Number(current.slice(1))-21]:stops.get(current)?.group===zAnimals?src.signs[Number(current.slice(1))-11]:null);
  const solo=fig&&zoom>.5&&Math.hypot(at[0]-fig[2],at[1]-fig[3])<1.82;
  for(const group of batches){
-  let n=0,sc=Infinity,trees=false;
+  let n=0,sc=Infinity,trees=false;group.used=0;
   for(const [m,pos,radius,size,mask,flag,k]of group.instances){
    if(!(bit&mask)||(!opt.leaves&&flag&&bit<=2)||(opt.hill&&flag>=3))continue;
    if(concealed.has(k))continue;
@@ -160,9 +342,15 @@ function drawScene(axes,center,w,h,meter,fast,pass,film=null){
   if(pass!=='pick')while(level<lvls.length&&lvls[level]<limit)level++;
   if(trees)while(level&&group.counts[level]<(fast?13:50))level--;
   const count=group.counts[level]*3;if(!count)continue;
-  gl.bindVertexArray(group.vao);gl.bindBuffer(gl.ARRAY_BUFFER,group.attrs);
-  gl.bufferSubData(gl.ARRAY_BUFFER,0,group.work,0,n*14);
-  gl.drawElementsInstanced(gl.TRIANGLES,count,group.idx,0,n);visible+=n;tri+=n*count/3
+  group.used=n;group.size=count;
+  visible+=n;tri+=n*count/3
+ }
+ gl.bindBuffer(gl.ARRAY_BUFFER,attrs);
+ gl.bufferSubData(gl.ARRAY_BUFFER,0,placement);
+ for(const group of batches){
+  if(!group.used)continue;
+  gl.bindVertexArray(group.vao);
+  gl.drawElementsInstanced(gl.TRIANGLES,group.size,group.idx,group.first,group.used)
  }
  gl.bindVertexArray(null);return [visible,tri]
 }
@@ -320,14 +508,15 @@ function fieldMeta(node,k){
  else link(l,'分区对照 ↗',exhibit(a.frame)||('打开麦庐园.html#views/'+a.frame));
  const currentShot=exhibit(a.frame)?.split('#')[1]||a.frame;
  if(/^[A-Z][0-9]{2}$/.test(currentShot))link(l,'本版大图 ↗','打开麦庐园.html#views/'+currentShot);
- if(['B55','B56','B57','B58','B59','B60','D45','D46','D47','D48'].includes(k))link(l,'老子像位置核对 ↗','现场总索引.html#'+(k==='B58'?'F134/B58':'F137/'+(k.startsWith('B')?k:'B56')));
+ const gardenRef={B55:'F137',B56:'F137',B57:'F138',B58:'F134',B59:'F136',B60:'F137',D42:'F132',D43:'F135',D44:'F136',D45:'F137',D46:'F138',D47:'F137',D48:'F136'};
+ if(gardenRef[k])link(l,(k==='D42'||k==='D43'?'楼后步道':'三教南园')+'现场对照 ↗','现场总索引.html#'+gardenRef[k]+'/'+k);
  action(l,'回到'+(jumpLabel(a)||'全景'),()=>goto(key));
  if(r)action(l,'整排立面',()=>goto(rowKeys[r.id[0]]));
  else for(const [id,alt] of stops){
   if(id!==k&&!signsAt.has(id)&&alt.owner===key&&alt.group===a.group)action(l,alt.title.split(' · ').at(-1),()=>goto(id))
  }
- if(['B55','B56','B57','B58','B59','B60','D45','D46','D47','D48'].includes(k)){
-  for(const [other,label] of [['B55','整园看雕像'],['B56','题名正面'],['B58','环岛路口'],['B59','俯视中径'],['B60','像前横路']]){
+ if(gardenRef[k]){
+  for(const [other,label] of [['B55','整园看雕像'],['B56','题名正面'],['B58','环岛路口'],['B59','俯视中径'],['B60','像前横路'],['D47','手势与袖口'],['D42','宿舍窗格'],['D44','锥灯和低篱']]){
    if(k!==other&&stops.get(other)?.owner!==key)action(l,label,()=>goto(other))
   }
  }
@@ -637,7 +826,7 @@ function identify(id,centerOn){
 
 const sizeRatios=[1,2,5,10,20,50,100,200,500];
 function render(fast){
- if(W<1||H<1)return;
+ if(W<1||H<1||suspended||gl.isContextLost())return;
  const axes=shot?shotAxes():basis(yaw,elev),film=shot?lensGeometry(axes):null;
  const h=film?film.height:h0/zoom,w=film?film.width:h*aspect,ppm=film?film.meter:w/cv.width;
  filterForeground(axes);
@@ -683,6 +872,7 @@ function render(fast){
   cv.dataset.pose=[yaw,elev,shot.a[2]].map(v=>v.toFixed(4)).join(',');
   $('#readout').textContent=shot.id+'　'+(shot.flat?'正交画幅 '+(shot.s/zoom).toFixed(1)+' m':'机位高程 '+at[2].toFixed(1)+' m')+'　'+zoom.toFixed(2)+'×';
  }else labels(axes,w,h);
+ if(gl.isContextLost())return;
  if(!wasFast&&!fast&&gl.getError()!==gl.NO_ERROR)throw Error('图形设备无法显示模型，请尝试图册或 Blender。');
  wasFast=fast;
  cv.dataset.items=visible;cv.dataset.triangles=tri;cv.dataset.quality=fast?'moving':'still';
@@ -699,7 +889,7 @@ function request(moving=false){
 function fit(){
  const box=cv.getBoundingClientRect();if(box.width<80||box.height<80)return;
  W=box.width;H=box.height;
- scale=Math.min(window.devicePixelRatio||1,1.6,2380/W,1680/H);
+ scale=lightMode?Math.min(1,1536/W,1024/H):Math.min(window.devicePixelRatio||1,1.6,2380/W,1680/H);
  const nextW=Math.round(W*scale),nextH=Math.round(H*scale);if(cv.width!==nextW)cv.width=nextW;if(cv.height!==nextH)cv.height=nextH;aspect=W/H;
 }
 function camera(key){
@@ -804,7 +994,9 @@ function explain(key){
   const roadBook={'N4.01':'I23','N1.01':'I34','N1.02':'I33','N1.03':'B45','N4.05':'I31','N4.06':'I31','N4.09':'I32','N4.10':'I32'};
   if(roadBook[key])link(l,'实训楼与北区教学路 ↗',exhibit(roadBook[key]));
   if(schoolBook[key])link(l,'北区教学与三教南园 ↗',exhibit(schoolBook[key]));
-  if(northBook[key])link(l,'北区宿舍与道路 ↗','15_北区宿舍沿路核对.html#'+northBook[key]);
+  if(northBook[key])link(l,'北区宿舍与道路 ↗',exhibit(northBook[key]));
+  const parkBook={'N2.01':'D42','N2.02':'D43',R44:'D42',R46:'B57',R60:'B56',R61:'B60','N1.01':'D44'};
+  if(parkBook[key])link(l,'楼后步道与石像 ↗',exhibit(parkBook[key]));
   if(['S7.01','S7.02','S5.03','S6.04'].includes(key))link(l,'商街与食堂 ↗','14_商街和食堂实景.html#'+({'S7.01':'S21','S7.02':'S44','S5.03':'S41','S6.04':'S53'})[key]);
   if(key==='S7.P'||key==='S7.01')link(l,'v09 对照 ↗','09_实地核对.html#'+({'S7.N':'K04','S7.A':'K05','S7.P':'K08','S7.R':'K11','S7.01':'S09'}[raw]||'K02'));
   link(l,'图册与资料 ↗',$('#back').href);
@@ -837,7 +1029,7 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'打开麦庐园.html#views/'+take.frame:null);
- $('#pairedBook').href=paired||(['S3.B','S3.L','S3.02','S3.03'].includes(k)?'23_群庐与英庐东湖.html':k==='R60'?'16_北区教学与餐饮.html#B55':['S2.C','S2.03','S2.01','S3.01'].includes(k)?'22_教学区院落与连廊.html':['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':k==='S7.T1'?'打开麦庐园.html#compare/Y06':['S4.03','S4.04','S4.T','S4.F','S4.W','S4.E'].includes(k)?'20_体育馆与田径场核对.html':k==='R39'||k==='N2.07G'||k==='S7.06'?'15_北区宿舍沿路核对.html':k.startsWith('N2.')||homes.has(k)?'12_宿舍逐栋核对.html':features[k]?'打开麦庐园.html#map/'+k:'打开麦庐园.html#map');
+ $('#pairedBook').href=paired||(['S3.B','S3.L','S3.02','S3.03'].includes(k)?'23_群庐与英庐东湖.html':['R46','R60','R61'].includes(k)?exhibit(({R46:'B57',R60:'B56',R61:'B60'})[k]):['S2.C','S2.03','S2.01','S3.01'].includes(k)?'22_教学区院落与连廊.html':['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':k==='S7.T1'?'打开麦庐园.html#compare/Y06':['S4.03','S4.04','S4.T','S4.F','S4.W','S4.E'].includes(k)?'20_体育馆与田径场核对.html':k==='R39'||k==='N2.07G'||k==='S7.06'?'15_北区宿舍沿路核对.html':k.startsWith('N2.')||homes.has(k)?'12_宿舍逐栋核对.html':features[k]?'打开麦庐园.html#map/'+k:'打开麦庐园.html#map');
 }
 function goto(k,move=true){
  const section=tour.resolve(k);

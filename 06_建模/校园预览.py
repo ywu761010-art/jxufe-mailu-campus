@@ -1,4 +1,4 @@
-"""转存本项目 Blender 总览渲染，核查相机分辨率比例及亮度。"""
+"""转存本项目的总览图，核查相机分辨率比例及亮度。可在机位前加 --also 第二个原图目录。"""
 from pathlib import Path
 import sys,csv,json,hashlib
 from PIL import Image,ImageStat
@@ -8,12 +8,14 @@ def main(stage,folder,*ids):
     base=(repo/f'04_预览/{tag}')
     data=json.loads((repo/f'05_核对/镜头_{tag}.json').read_text('utf8'))
     shots={s['镜号']:s for s in data}
-    work=(repo/folder).resolve()
-    assert repo/'工作' in work.parents and len(ids)==len(set(ids))>0
+    dirs=[(repo/folder).resolve()]
+    if ids and ids[0]=='--also':
+        dirs.append((repo/ids[1]).resolve());ids=ids[2:]
+    assert all(repo/'工作' in d.parents and d.is_dir()for d in dirs) and len(ids)==len(set(ids))>0
     rows=[]
     for k in ids:
         meta=shots[k]
-        png,=work.glob(k+'_*.png')
+        png,=(p for d in dirs for p in d.glob(k+'_*.png'))
         out=base/f'{k}.jpg'
         with Image.open(png)as i:
             assert i.format=='PNG'

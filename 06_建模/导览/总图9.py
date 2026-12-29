@@ -6,7 +6,7 @@ from xml.etree import ElementTree
 root=Path(__file__).resolve().parents[2]
 import sys
 ver='v'+sys.argv[1]if len(sys.argv)>1 and sys.argv[1].isdigit() else 'v09'
-assert ver=='v09' or int(ver[1:]) in (22,23)
+assert ver=='v09' or int(ver[1:]) in (22,23,24)
 audit=root/f'05_核对/{ver}'
 view=next(v for v in json.loads((root/f'05_核对/镜头_{ver}.json').read_text('utf8'))if v['镜号']=='A01')
 assert view['类型']=='ORTHO'and not any(view['旋转'])and not view['偏移X']and not view['偏移Y']

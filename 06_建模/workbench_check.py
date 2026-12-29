@@ -2,6 +2,33 @@
 import bpy,sys,json,math
 from mathutils import Vector
 from pathlib import Path
+def publish_png(file):
+    """去掉 Blender 记录的工程绝对路径和文字元数据，保留原始图像块。"""
+    import struct,zlib
+    path=Path(file)
+    blob=path.read_bytes()
+    assert blob[:8]==b'\x89PNG\r\n\x1a\n'
+    idx=8
+    kept=[blob[:8]]
+    kinds=[]
+    while idx<len(blob):
+        size,kind=struct.unpack_from('>I4s',blob,idx)
+        end=idx+12+size
+        assert end<=len(blob) and zlib.crc32(blob[idx+4:end-4])==struct.unpack_from('>I',blob,end-4)[0]
+        if kind not in (b'eXIf',b'tEXt',b'iTXt',b'zTXt'):
+            kept.append(blob[idx:end])
+            kinds.append(kind)
+        idx=end
+    assert kinds[0]==b'IHDR' and kinds[-1]==b'IEND' and b'IDAT'in kinds
+    out=b''.join(kept)
+    if len(out)!=len(blob):
+        # 先在同一个目录写好，避免中途终止留下残缺的 PNG。
+        import tempfile
+        with tempfile.NamedTemporaryFile(dir=path.parent,delete=False,suffix='.tmp') as f:
+            f.write(out)
+        Path(f.name).replace(path)
+
+
 root=Path(__file__).resolve().parents[1]
 sc=bpy.context.scene
 dest=root/'05_核对'
@@ -47,6 +74,7 @@ sc.camera=tmp
 sc.render.resolution_x=2048;sc.render.resolution_y=1220
 sc.render.filepath=str(dest/'视口_全校实体模式.png')
 bpy.ops.render.render(write_still=True)
+publish_png(sc.render.filepath)
 print('WB_DONE',sc.render.filepath,flush=True)
 # 单独生成带 OSM 的正北几何检查，改变只存在于该后台会话。
 if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
@@ -59,6 +87,7 @@ if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
     sc.display.shading.show_cavity=False
     sc.render.filepath=str(dest/'底图_轮廓叠加.png')
     bpy.ops.render.render(write_still=True)
+    publish_png(sc.render.filepath)
     print('GUIDE_DONE',sc.render.filepath,flush=True)
     if dest.name>='v09' and dest.name.startswith('v'):
         import csv
@@ -114,5 +143,6 @@ if any(c.name.startswith('Z9 ') for c in bpy.data.collections):
         bpy.ops.render.render(write_still=True)
         note.update(正北镜号='A01',正北像素=[1980,3300],去树株数=count,建筑组=len(by_building),道路着色数=len(roads),湖面数=len(water),说明='视口取已保存的 Layout 姿态。底图线叠加及白模采用同一 A01 相机。白模使用工作台浅色，隐去乔木和花木细节，全部改变只在本次后台运行中生效。')
         (dest/'视口参数.json').write_text(json.dumps(note,indent=1,ensure_ascii=False),'utf8')
+        publish_png(sc.render.filepath)
         print('WB_DONE',sc.render.filepath,flush=True)
 

@@ -3,6 +3,10 @@ from fieldtools15 import *
 from frame12 import window,steps,entrance,put,battens,record,end,ledge,lines
 from north12 import G,L2,L3,L5
 def bay(u,f,i,s,peak,first,pitch,num):
+    if stage.STAGE>=24 and s>0 and not (num==2 and i==16):
+        from northwall24 import north_face
+        north_face(u,f,i,peak,first,pitch,num)
+        return
     near=s<0
     corner=(i==15 and s<0 and num==1 or i==0 and s>0 and num==1 or
             i==0 and s<0 and num==2 or i==16 and s>0 and num==2)
@@ -135,7 +139,11 @@ def tip(u,f,w,d,h,peak,s,num):
         # 一栋东侧线脚转折，二栋西侧宽实墙端间夹窄竖窗。
         hall=num==2
         col='grey15' if hall else 'step15'
-        e.box(g,0,1.16,.136,d-.017,2.341,h-.068,col)
+        if stage.STAGE>=24:
+            # Short return strip at the glass corner. Keep clear of the first sash.
+            e.box(g,0,1.16,.136,d-1.384,2.341,h-.068,col)
+            for s0 in (-1,1):e.box(g,(d-.692)*s0/2,.204,.136,.692,.429,h-.068,col)
+        else:e.box(g,0,1.16,.136,d-.017,2.341,h-.068,col)
         for j in range(6):
             dz=G+j*p
             if not hall:
@@ -160,7 +168,10 @@ def tip(u,f,w,d,h,peak,s,num):
         else:
             # 照片里露出刻有 1 栋的转角和北立面玻璃小门。
             plate=f.sub(0,d*.5,0,180)
-            door(u,plate,-w*.5+4.399,-.594,'东北','F133',1.726)
+            if stage.STAGE>=24:
+                # The glass slot above the small door shares its centre line in F133.
+                door(u,plate,-w*.5+.4295+(w-.859)/16*(.5+1.07/3.65),-.594,'东北','F133',1.52)
+            else:door(u,plate,-w*.5+4.399,-.594,'东北','F133',1.726)
             plaque(u,e,1,8.72,-.287,4.81,'F133','东北牌')
         return
     # F122、125：临银杏路一面两道竖槽，中央高，两端退入，外侧底层有深色砖包角。

@@ -1,5 +1,5 @@
 """生成按现场纠正和核查问题组织的回看页。只读编号、台账与项目渲染清单。
-python -B -X utf8 06_建模/导览/修订回看.py 23
+python -B -X utf8 06_建模/导览/修订回看.py 24
 便携版在打包时复用同一份数据，替换为包内的缩图和主图。
 """
 import sys,re,json
@@ -117,7 +117,7 @@ def build(v,draft=False):
                仅相近构图=' '.join(k for k in codes if history.get(k,{}).get('reframed')),回看='修订回看.html#'+slug))
     assert Counter(allcoords)==Counter(photos.keys())
     assert {r for r in refs if re.fullmatch('U[0-9]+',r)}=={r for r in srcs if re.fullmatch('U[0-9]+',r)}
-    if v==23:
+    if v>=23:
         assert {'B55','B56','B58'}<=history.keys()
         assert {f'V{j:02}'for j in range(1,28)}<=shown.keys()
         assert {f'N{j:02}'for j in range(21,33)}<=shown.keys()

@@ -444,6 +444,31 @@ def save(stage):
     if stage>=21:extend21(out,book,stage)
     if stage>=22:extend22(out,book)
     if stage>=23:extend23(out,book)
+    if stage>=24:
+        from math import radians,cos,sin
+        def garden(x,y,h):
+            angle=radians(-9.888)
+            return [round(2.022+cos(angle)*x-sin(angle)*y,4),
+                    round(541.3+sin(angle)*x+cos(angle)*y,4),round(5.55+h,4)]
+        # 这是侧栏中的正交视图，目标为可辨认的路缘、窗和灯位。
+        # 照片对位另用原机位，不套用侧栏的剖切深度或俯角。
+        sight={
+            'D42':(garden(59.3,44.22,5.2),99.5,28.,31.,23.,16.8),
+            'D43':(garden(103.,46.7,4.2),-118.,24.,34.,21.,14.),
+            'D44':(garden(104.,50.4,1.52),-102.2,12.3,16.,9.7,10.),
+            'D46':(garden(78.3,46.6,3.2),124.,29.,30.,20.,13.4),
+            'B57':(garden(126.,46.9,4.1),114.,18.,33.7,22.,15.),
+        }
+        known={v[1]:v for v in out}
+        with (base/'视角24.csv').open(encoding='utf-8-sig',newline='') as f:
+            for r in csv.DictReader(f):
+                k=r['镜号']
+                a=known[k]
+                a[3]=r['短名']
+                if k in sight:a[4:10]=sight[k]
+                a[-1]=r['观察项']+r['边界']
+                book[k]=f'24_{pages[24][0]}.html#{k}'
+        book['D45']=book['B56']
     dump=lambda a:json.dumps(a,ensure_ascii=False,separators=(',',':'))
     (root/'07_三维/现场视角.js').write_text('/* 由 06_建模/现场浏览.py 生成。米制位置、简化视角与对照册索引。 */\nwindow.MAILU_SCENES=[\n'+',\n'.join(map(dump,out))+'\n];\nwindow.MAILU_BOOKS='+dump(book)+';\n',encoding='utf8')
     print('FIELD VIEWS',stage,len(book))

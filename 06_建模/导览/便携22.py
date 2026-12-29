@@ -1,5 +1,5 @@
 """构造麦庐园 当前阶段的可离线浏览的轻量副本。只从校验过的 Blender 画面与公开索引取材。
-在项目根目录运行 python -X utf8 06_建模/导览/便携22.py 23
+在项目根目录运行 python -X utf8 06_建模/导览/便携22.py 24
 工作目录中生成的 WebP 缓存可复用，改变原画或质量参数会更新缓存。
 """
 import csv,json,re,sys,math,hashlib,os,io,time
@@ -12,8 +12,8 @@ from PIL import Image
 from 全景 import root,base,read,table,sha
 from 本版总图 import assemble,build,text
 from 对照册 import pages
-rev=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdecimal() else 23
-assert rev in (22,23)
+rev=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdecimal() else 24
+assert rev in (22,23,24)
 tag='v'+str(rev);audit=root/'05_核对'/tag;art=root/'04_预览'/tag
 scratch=root/'工作'/('便携'+str(rev))
 scratch.mkdir(exist_ok=True,parents=True)
@@ -59,6 +59,14 @@ def authorized(n):
     items=table(s)
     if n==rev:items+=table(audit/'校园预览检查.csv')
     return {e['文件']:e['SHA256'].lower()for e in items}
+HISTORIC=(496,61) if rev==24 else (528,62)
+def pictureSettings(key,regular,older):
+    # B55、B58、B59 的旧图在 v16 图册。拉杆两边使用相同的长边上限。
+    if rev==24 and re.fullmatch(r'04_预览/(?:v24/(?:前版/)?(?:B55|B56|B58|B59|B60|D47)|v16/前版/(?:B55|B58|B59))\.jpg',key):
+        return (1344,80)
+    if not key.startswith(f'04_预览/{tag}/'):return older
+    if key.split('/')[-1]in ('A01.jpg','A03.jpg','A04.jpg','E24.jpg'):return (2220,85)
+    return regular if '/全景/'in key else (872,75)
 def historical(prefetch=False):
     seen=set()
     for n in range(10,rev+1):
@@ -71,7 +79,7 @@ def historical(prefetch=False):
                 assert path in allowed and sha(public(path))==allowed[path],(n,path)
                 seen.add(path)
                 if prefetch:
-                    cache(public(path),*( (528,62) if n<rev else (872,75)))
+                    cache(public(path),*pictureSettings(path,(776,68),HISTORIC))
         if prefetch:print('已校验并缩放',n,len(seen),flush=True)
     return seen
 def imageset():
@@ -108,10 +116,7 @@ class Pack:
         else:
             assert key in self.authorized,key
             assert sha(public(key))==self.authorized[key],key
-            settings=self.hist
-            if key.startswith(f'04_预览/{tag}/'):
-                settings=(872,75) if '/全景/'not in key else self.opts
-                if key.split('/')[-1]in ('A01.jpg','A03.jpg','A04.jpg','E24.jpg'):settings=(2220,85)
+            settings=pictureSettings(key,self.opts,self.hist)
         target=key[:-4]+'.webp'
         if mode=='thumb':
             target=f'04_预览/{tag}/缩略/'+Path(target).name
@@ -195,6 +200,7 @@ class Pack:
                      f'05_核对/{tag}/店招定位.csv',f'05_核对/{tag}/门廊铺地.csv',f'05_核对/{tag}/全景镜头.csv',
                      f'05_核对/{tag}/导览检查.csv',f'05_核对/{tag}/楼组轮廓.html',f'05_核对/{tag}/轮廓面积.csv',
                      f'05_核对/{tag}/分区导览.csv',f'05_核对/{tag}/群庐四周廊板.csv',f'05_核对/{tag}/东湖折桥铺地.csv',
+                     f'05_核对/{tag}/南园分项.csv',f'05_核对/{tag}/出图方式.csv',f'05_核对/{tag}/出图清单.csv',
                      f'05_核对/{tag}/逐镜偏差.csv',f'05_核对/{tag}/网页机位检查.csv']:
             if (root/item).exists():self.add(item)
         # 便携版的浏览入口不依赖早期整本图册。
@@ -212,8 +218,46 @@ class Pack:
         self.put('07_三维/场景.js',s)
         t=text(root/'三维浏览.html')
         t=t.replace(d['path'],remote(d['path'])).replace('>主工程 ↗','>下载主工程 ↗')
+        if rev>=24:
+            assert all(f'04_预览/{tag}/缩略/{k}.webp' in self.files for k in [q['机位'] for q in table(audit/'全景镜头.csv')])
+            t=t.replace('data-ext="jpg"','data-ext="webp"')
         self.put('三维浏览.html',t)
+    def notes(self):
+        """便携版的本地图像用 WebP。只在整库提供的内容指向对应版本，不自动加载外部图片。"""
+        import posixpath
+        fixes=Counter()
+        for f in sorted(self.files):
+            if not f.endswith('.md'):continue
+            base=posixpath.dirname(f)
+            def rewrite(m):
+                img,label,link=m.groups()
+                if link.startswith(('http:', 'https:', '#', 'mailto:')):return m.group()
+                path,mark,part=link.partition('#')
+                key=posixpath.normpath(posixpath.join(base,unquote(path)))
+                assert key and not key.startswith(('/', '../','工作/','00_资料/参考/'))and '\\'not in key and ':'not in key,(f,link)
+                webp=posixpath.splitext(key)[0]+'.webp'
+                if key==dest.relative_to(root).as_posix():
+                    # 构建时压缩包可能尚未生成。解压后对应本地说明，避免链接到自身或再次下载。
+                    assert not img and not mark
+                    loc=posixpath.relpath('先读我.txt',base);label='离线包说明';fixes['本地说明']+=1
+                elif key in self.files:
+                    loc=path;fixes['本地']+=1
+                elif key.endswith(('.png','.jpg'))and webp in self.files:
+                    loc=posixpath.relpath(webp,base);fixes['本地预览']+=1
+                else:
+                    assert (root/key).is_file() or (root/key).is_dir(),(f,key)
+                    loc=remote(key) if (root/key).is_file() else repo+f'/tree/{tag}/'+quote(key)
+                    fixes['完整仓库']+=1
+                    img='';label+=' ↗' if '↗'not in label else ''
+                return f'{img}[{label}]({loc}{mark}{part})'
+            s=text(public(f))
+            # 旧版的缩略图与原图组成嵌套链接。便携版只保留每处的一张预览。
+            s=re.sub(r'\[!\[([^\[\]\n]*)\]\([^)\r\n]+\)\]\(([^)\r\n]+)\)',r'![\1](\2)',s)
+            s=re.sub(r'(!?)\[([^\[\]\n]*?)\]\(([^)\r\n]+)\)',rewrite,s)
+            self.files[f]=s.encode('utf8')
+        print('便携说明链接',dict(fixes),flush=True)
     def save(self,profile):
+        if rev>=24:self.notes()
         self.put('先读我.txt','\ufeff'+INFO)
         output=scratch/f'Mailu-{profile}.zip'
         with ZipFile(output,'w',compression=ZIP_DEFLATED,compresslevel=6)as z:
@@ -226,12 +270,12 @@ class Pack:
         return output
 INFO=f"""江西财经大学 · 麦庐园南北区外景   {tag}
 请先完整解压，再进入 Mailu-{tag} 目录。保留子目录和文件名。
-「三维浏览.html」  选择分区导览可依次查看各处。点地图图标核对朝向，绿点可切换同组近景。输入老子像、群庐、英庐或其他地名，左键旋转，滚轮缩放。B55 看像座落点，B56 看向横路的题名，B58 看园路收口。点「原机位」可按图册构图看周围，在透视机位中用 W A S D 移动，Q 降 E 升，R 复位。
+「三维浏览.html」  选择分区导览可依次查看各处。点地图图标核对朝向，绿点可切换同组近景。输入老子像、群庐、英庐或其他地名，左键旋转，滚轮缩放。B55 看像座落点，B56 看朝向横路的题名，B58 看园路收口。点「原机位」可按图册构图看周围，在透视机位中用 W A S D 移动，Q 降 E 升，R 复位。
 「05_核对/{tag}/修订回看.html」  按事项查看已修正和待核的部分。B55 看老子像前后变化，B58 看砖路收口。可以查镜号或输入 F137 等现场编号。
 「打开麦庐园.html」  正北总图、建筑和道路查询、楼组轮廓叠合、625 个本版机位、分区对照册及版本索引。地表和楼高为估算。
 「现场总索引.html」  根据 154 个补拍编号检索模型与照片描述。仅含本项目自制模型图，个人照片不在包内。
-不需要安装插件或启动服务。用支持 WebGL 2 的浏览器打开。显存紧张时请先打开图册。
-便携版为缩略预览。全部 625 个机位保留原比例，另含 v10–{tag} 的分区对照和历史记录。原版清单中的文件名和像素指完整仓库。
+不需要安装插件或启动服务。用支持 WebGL 2 的浏览器打开。在「场景显示」勾选「节省显存」可降低显示分辨率。不支持三维显示时可直接打开图册中的同一机位。点总图中的「静帧导览」可逐张看图，不加载三维网格。
+便携版为缩略预览。全部 625 个机位保留原比例，另含 v10–{tag} 的分区对照和历史记录。清单中的文件名和像素指完整仓库。05_核对/{tag}/现场与模型.md 可查修订依据、图片与估算，其中带 ↗ 的链接需要联网。
 打开外部来源、下载可编辑工程和查阅较早历史图册需要网络。地图仅供外景模型核查，不能用于定位导航或施工。
 地理数据 © OpenStreetMap contributors · ODbL 1.0   https://www.openstreetmap.org/copyright
 公开项目 https://github.com/ywu761010-art/jxufe-mailu-campus/tree/{tag}
@@ -272,6 +316,11 @@ def verify(pkg):
                 continue
             s=get(f).decode('utf-8-sig')
             assert not re.search(r'file:/{2,}|[a-zA-Z]:[\\/]Users[\\/]',s),f
+            if ext=='.md' and rev>=24:
+                for href in re.findall(r'\]\(([^)\r\n]+)\)',s):
+                    if href.startswith(('https:','http:','#','mailto:')):continue
+                    key=posixpath.normpath(posixpath.join(posixpath.dirname(f),unquote(href.split('#')[0])))
+                    assert key in names,(f,href,key)
             if ext!='.html':continue
             if f=='打开麦庐园.html':
                 d=extractJSON(s,'data')
@@ -302,11 +351,14 @@ def verify(pkg):
     print('离线引用与解码通过',count,exts,flush=True)
     return dict(分区镜头条目=count,文件分类=dict(exts),成员数=len(names))
 def create():
-    for params in [(776,68,528,62),(693,65,528,62),(666,64,442,57),(568,60,398,56)]:
+    profiles=[(776,68,*HISTORIC)]
+    if rev==24:profiles.append((750,67,482,61))
+    profiles.extend([(693,65,*HISTORIC),(666,64,442,57),(568,60,398,56)])
+    for params in profiles:
         out=Pack(*params)
         out.atlas();out.plates();out.scene()
         pkg=out.save(params[0])
-        if pkg.stat().st_size<=102400000:break
+        if pkg.stat().st_size<=(103800000 if rev==24 else 102400000):break
     else:raise RuntimeError('压缩后体积仍偏大，请检查清单。')
     report=verify(pkg)
     report.update(文件=dest.relative_to(root).as_posix(),字节=pkg.stat().st_size,SHA256=sha(pkg),三维数据SHA256=sha(root/'07_三维/校区数据.js'),

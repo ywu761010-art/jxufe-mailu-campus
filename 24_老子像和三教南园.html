@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>麦庐园 · 三教南园与老子像</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#162e2b;background:#f5f5f1;font:15px/1.63 system-ui,"Microsoft YaHei",sans-serif;--green:#0c5949;--rule:#d5dcd6}
+a{color:var(--green);text-underline-offset:4px}a:hover{color:#a65025}p,h1,h2{margin:0}h1{font-size:clamp(21px,2.5vw,32px);letter-spacing:.04em;line-height:1.4}h2{font-size:20px}small,.light{font-size:13px;color:#4c665d}
+header,.row,nav,.top,.foot,.tabs,.actions,.refs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#083e37;color:#fff;padding:15px max(4vw,calc((100vw - 1720px)/2));justify-content:space-between;border-bottom:3px solid #cea473}header a{color:#f4f6ed;text-decoration:none}header a:hover{color:#ffdfa2}header b{font:500 23px serif;letter-spacing:.23em}header i{font:13px ui-monospace,monospace;background:#2e6054;padding:4px 9px;border-radius:5px}header .row span{color:#cddad1;font-size:14px}
+main,footer{width:min(92vw,1720px);margin:0 auto}main{padding:23px 0}button,select,.jump{appearance:none;font:inherit;font-size:14px;cursor:pointer;color:#19493e;background:#fff;border-radius:7px;border:1px solid #cbd6cf;padding:8px 14px;line-height:1.44}select{appearance:auto;max-width:100%;padding-right:9px}button:hover,.jump:hover{background:#e7f0e8}button[aria-pressed=true],.jump{background:var(--green);border-color:var(--green);color:#fff}.jump{text-decoration:none}.jump:hover{background:#114d41;color:white}button[disabled]{opacity:.46;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #c7903e;outline-offset:3px}
+.top,.foot{justify-content:space-between}.top{align-items:flex-end}.eyebrow,.num{color:#876336;font-weight:600;font-size:13px;letter-spacing:.08em}.eyebrow{margin-bottom:4px}.num{font-variant-numeric:tabular-nums}nav{margin:15px 0 12px;gap:6px}nav button{font-size:14px;background:transparent}nav span{color:#507264;font-size:12px;margin-left:6px}.tabs{gap:5px}#bar{padding:13px 0;border-top:1px solid var(--rule);gap:10px}.actions{gap:8px}
+#views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}figure{background:#fdfdfb;border-radius:10px;min-width:0;margin:0;box-shadow:0 0 0 1px #d8ddd6;overflow:hidden}figcaption{padding:10px 15px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;min-height:48px;font-size:14px}figcaption span{font-size:12px;letter-spacing:.015em;color:#58685e}figcaption a{margin-left:auto}
+.img{height:clamp(270px,min(34vw,51vh),680px);position:relative;background:#e5e9e5;display:grid;place-items:center}.img img{position:absolute;width:100%;height:100%;inset:0;object-fit:contain;cursor:zoom-in}.img{overflow:hidden}.img img[hidden],[hidden]{display:none!important}.img .empty{max-width:75%;text-align:center;line-height:2;color:#445e52}#views.single{grid-template-columns:minmax(0,1fr)}#views.single .img{height:clamp(337px,65vh,980px)}
+#swipe{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}#drag{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff;box-shadow:0 0 3px #174235;pointer-events:none}#drag:after{content:'↔';position:absolute;top:50%;left:0;transform:translate(-50%,-50%);width:36px;height:36px;line-height:34px;border-radius:50%;text-align:center;background:white;color:var(--green);font-size:21px}.img:focus-within #drag:after{outline:3px solid #dea645}
+.note{display:grid;grid-template-columns:1fr 1fr;gap:17px;margin:17px 0 12px}.note article{padding:0 15px;border-left:3px solid #367660}.note article+article{border-color:#bc8944}.note b{display:block;font-size:13px;color:#41705d;margin-bottom:4px}.note article+article b{color:#8b5b24}
+.refs{align-items:baseline;border-top:1px solid var(--rule);padding:10px 0;gap:7px 17px}.refs select{font-size:13px;max-width:320px}.refs a,.refs span{font-size:13px}.muted{color:#596961}.strip{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(141px,13.75vw,215px);gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:9px 4px 14px} .strip button{border-radius:9px;overflow:hidden;padding:0;border:2px solid transparent;scroll-snap-align:start;text-align:left;background:#fff;color:#263831}.strip button[aria-pressed=true]{border-color:var(--green);color:#fff;background:var(--green)}
+.strip img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}.strip span{display:block;padding:6px 8px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.foot{margin-top:9px}footer{padding:10px 0 30px;border-top:1px solid var(--rule);font-size:13px;color:#566860}footer p{margin-top:8px}dialog{padding:0;max-width:98vw;max-height:96vh;background:#122420;border:none;color:white;border-radius:8px}dialog::backdrop{background:#0b1715da}dialog div{display:flex;align-items:center;gap:12px;padding:8px 12px}dialog a{color:#dae6dc}dialog img{width:95vw;height:81vh;object-fit:contain;display:block}dialog button{margin-left:auto}
+@media(max-width:824px){header{gap:8px;padding:11px 4vw}header b{font-size:20px}header .row span{font-size:13px}main{padding:15px 0}.top{gap:8px}.top select{flex:1;min-width:150px}.top .actions{width:100%}#views,.note{grid-template-columns:1fr;gap:12px}.img{height:clamp(210px,57vw,420px)}#views.single .img{height:min(68vh,108vw)}nav{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin;padding-bottom:6px;margin-bottom:0}nav button{white-space:nowrap}.tabs{max-width:100%;flex-wrap:wrap}button,select,.jump{font-size:13px;padding:7px 10px}figcaption{min-height:38px;padding:8px 10px}.refs select{max-width:100%}.note{font-size:14px}.note article{padding-right:0}.refs{gap:6px 10px}#bar{padding:10px 0}#counter{display:none}header .actions{gap:15px;font-size:13px}}
+</style>
+<header><div class="row"><b>麦庐园</b><i>v24</i><span>三教南园与老子像</span></div>
+<div class="actions"><a href="三维浏览.html">全校三维</a><a href="05_核对/v24/现场与模型.md">复查记录</a><a href="03_全校/麦庐园_v24_三教南园与老子像.blend">Blender 工程 ↗</a></div></header>
+<main>
+<div class="top"><div><p class="eyebrow" id="group"></p><h1 id="title"></h1></div>
+<div class="actions"><button id="prev" aria-label="上一视角">←</button><select id="list" aria-label="选择镜头"></select><button id="next" aria-label="下一视角">→</button><a class="jump" id="location">三维定位 ↗</a></div></div>
+<nav id="groups" aria-label="按区域筛选"></nav>
+<div class="foot" id="bar"><div id="modes" class="tabs" aria-label="对照方式"><button data-view="ref">实景对照</button><button data-view="old">上版对照</button><button data-view="swipe">拉杆复看</button><button data-view="solo">大图</button></div><span id="counter" class="num"></span><span class="light" id="metric"></span></div>
+<div id="views">
+<figure id="left"><figcaption><b id="labelA"></b><span id="hintA"></span><a target="_blank" rel="noopener" id="original">查看原图 ↗</a></figcaption><div class="img"><img id="a" alt="参照"><div class="empty" id="err" hidden></div></div></figure>
+<figure><figcaption><b id="labelB"></b><span id="hintB"></span><a id="big" href="#">放大 ↗</a></figcaption><div class="img"><img id="b" alt="本版模型"><img id="over" alt="旧版模型" hidden><i id="drag" hidden></i><input type="range" id="swipe" min="0" max="100" value="50" aria-label="移动新旧版本分界线" hidden></div></figure>
+</div>
+<div class="note"><article><b>可对照的部位</b><p id="evidence"></p></article><article><b>估算与待补</b><p id="limit"></p></article></div>
+<div class="refs" id="sources"><button type="button" id="selectPhotos" hidden>载入本机照片</button><input id="photos" type="file" accept=".jpeg,.jpg" multiple hidden><span id="sourceName"></span><select id="ref" aria-label="选一张参考照片"></select><a id="page" target="_blank" rel="noopener">查看发布页 ↗</a><a id="remote" target="_blank" rel="noopener">来源原图 ↗</a></div>
+<div class="strip" id="films"></div>
+</main>
+<footer><div class="row"><a href="00_资料/v24/逐图索引.csv">参考照片索引</a><a href="00_资料/v24/来源表.csv">来源与日期</a><a href="05_核对/v24/逐项复查.csv">分项台账</a><a href="05_核对/v24/实景对位点.csv">量读点与偏差</a> <a href="10_教学楼核对.html">第 10 版 · 教学楼与中至大楼</a><a href="11_生肖与钟楼.html">第 11 版 · 生肖广场与钟楼</a><a href="12_宿舍逐栋核对.html">第 12 版 · 学生宿舍与教工公寓</a><a href="13_现场钟楼与生肖.html">第 13 版 · 钟楼围沿与生肖两翼</a><a href="14_商街和食堂实景.html">第 14 版 · 东西商业街与两座食堂</a><a href="15_北区宿舍沿路核对.html">第 15 版 · 北区宿舍与银杏大道</a><a href="16_北区教学与餐饮.html">第 16 版 · 北区三教中至与第三食堂</a><a href="17_一二教与中轴核对.html">第 17 版 · 一二教与校训中轴</a><a href="18_至善广场与校园步道.html">第 18 版 · 服务中心图书馆与至善广场</a><a href="19_荟庐西湖实景.html">第 19 版 · 荟庐湖侧与西湖</a><a href="20_体育馆与田径场核对.html">第 20 版 · 体育馆与田径场西看台</a><a href="21_实训大楼与机位对照.html">第 21 版 · 实训大楼与全校机位校订</a><a href="22_教学区院落与连廊.html">第 22 版 · 萃庐环庭与一二教连廊</a><a href="23_群庐与英庐东湖.html">第 23 版 · 群庐天井与英庐东湖</a></div>
+<p>用 ← → 换机位，点击图片放大。公开资料可按链接查发布页。现场照片只在本机读取，可批量选择三位数编号的 JPG，刷新后需再选。两幅模型默认用同一台相机，跟随方座的机位另有标注。与实景对照时采用近似机位，像素差不能换算成实测精度。三维定位使用当前工程的简化网格和正交视图。</p></footer>
+<dialog id="zoom"><div><b id="zoomTitle"></b><a id="full" target="_blank" rel="noopener">原尺寸 ↗</a><button id="close">关闭 ×</button></div><img id="zoomImage" alt="放大"></dialog>
+<script id="catalog" type="application/json">{"rows":[{"id":"B56","owner":"R60","title":"老子像 · 题名朝横路","short":"从横路看题名","target":"B56","refs":["F137"],"group":"石像正面","follow":false,"obs":"东侧横路内沿的唯一像座。题名“老子”朝向横路。绿篱夹在座的两侧，正面留出一段冬草。","est":"方位据使用者指认，退距和修剪状况为目估。铭文小字未识读。举指按轮廓近似。","metric":{"ref":"F137","n":11,"mid":4.68,"max":8.82},"image":"04_预览/v24/B56.jpg","old":"04_预览/v24/前版/B56.jpg","thumb":"04_预览/v24/缩略/B56.jpg"},{"id":"D47","owner":"R60","title":"雕像 · 长袍与题名","short":"举指与经卷","target":"D47","refs":["F137"],"group":"石像正面","follow":false,"obs":"从侧前看举起的一根手指、并拢的其余手指和另一手托起的经卷。衣袖从肩向下垂到腰间。","est":"褶裥、发髻、须髯和襟带纹样只取大致轮廓。学院揭幕报道 L24 记载手持经卷。卷口、厚度及斜度按 F137 估计。","metric":null,"image":"04_预览/v24/D47.jpg","old":"04_预览/v24/前版/D47.jpg","thumb":"04_预览/v24/缩略/D47.jpg"},{"id":"B57","owner":"R46","title":"转角 · 像旁回看二栋","short":"靠二栋的弯角","target":"B57","refs":["F138","F137"],"group":"东口","follow":false,"obs":"转角处的路缘石从长边弯到像前的横路，红灰砖沿石缘收口。像座和横路保持原位。","est":"远端被树遮住，弧径及边石分段数从画面估计。","metric":{"ref":"F138","n":13,"mid":17.73,"max":28.39},"image":"04_预览/v24/B57.jpg","old":"04_预览/v24/前版/B57.jpg","thumb":"04_预览/v24/缩略/B57.jpg"},{"id":"B60","owner":"R61","title":"东口 · 像前横路与绿篱","short":"像前横路和绿篱","target":"B60","refs":["F137","F138"],"group":"东口","follow":false,"obs":"俯看像座与灰砖横路之间的间隔。两侧绿篱修出圆肩，边沿有红色新梢。","est":"像座高度、土色、叶量与绿篱株数近似。东口的铺装线型未量。","metric":null,"image":"04_预览/v24/B60.jpg","old":"04_预览/v24/前版/B60.jpg","thumb":"04_预览/v24/缩略/B60.jpg"},{"id":"D42","owner":"R46","title":"一栋楼后 · 灰红砖步道","short":"一栋楼后灰红铺地","target":"D42","refs":["F132","F133","F134"],"group":"楼后步道","follow":false,"obs":"从楼后看横带、灰砖和红色方纹。短树干下白上深，与球形灌木沿楼边分布。","est":"透视与原图相近，未按照片逐块计砖。不能用镜中车辆推断固定车位。","metric":{"ref":"F132","n":10,"mid":26.74,"max":46.59},"image":"04_预览/v24/D42.jpg","old":"04_预览/v24/前版/D42.jpg","thumb":"04_预览/v24/缩略/D42.jpg"},{"id":"D43","owner":"R46","title":"转身看 · 楼后球灌木","short":"楼后灌木与灯","target":"D43","refs":["F135","F132"],"group":"楼后步道","follow":false,"obs":"同段反向，宿舍在右。对照左侧灯杆、排水箅和右侧白树脚、灌木与上悬窗。","est":"灌木色泽和篱高受季节影响，树种及个体位置未核实。","metric":{"ref":"F135","n":10,"mid":12.95,"max":47.14},"image":"04_预览/v24/D43.jpg","old":"04_预览/v24/前版/D43.jpg","thumb":"04_预览/v24/缩略/D43.jpg"},{"id":"D44","owner":"R46","title":"灯与绿篱 · 二栋至三教","short":"黑色锥灯与长篱","target":"D44","refs":["F136","F134"],"group":"楼后步道","follow":false,"obs":"从灯旁朝像背看，灯杆穿出暗红色的低篱。草地在左，灰红砖路和二栋在右。","est":"灯距、灯罩支条数量和植株分段近似。楼体平面沿用原版。","metric":{"ref":"F136","n":11,"mid":21.25,"max":111.26},"image":"04_预览/v24/D44.jpg","old":"04_预览/v24/前版/D44.jpg","thumb":"04_预览/v24/缩略/D44.jpg"},{"id":"D46","owner":"R46","title":"回看灰红步道转角","short":"从中径看二栋楼角","target":"D46","refs":["F138","F135"],"group":"楼后步道","follow":false,"obs":"从中径看弧形路缘、低篱、二栋端墙和灰石支路。楼后步道与一栋三栋之间的停车路分开。","est":"与照片是邻近方位，转角、铺装和冠幅非实测。","metric":null,"image":"04_预览/v24/D46.jpg","old":"04_预览/v24/前版/D46.jpg","thumb":"04_预览/v24/缩略/D46.jpg"},{"id":"D48","owner":"R60","title":"三教南园 · 分区与衔接","short":"短篱与两片草地","target":"D48","refs":["F134","F136","F137","F138"],"group":"俯视核对","follow":false,"obs":"连看两侧长边、中央横径、老子像和东口。中径旁无第二座像，环岛端红砖收在园边。","est":"地砖分格与灯杆数量仅示形制。用 B55 复看圈选的方向，用 B58 检查环岛端。","metric":null,"image":"04_预览/v24/D48.jpg","old":"04_预览/v24/前版/D48.jpg","thumb":"04_预览/v24/缩略/D48.jpg"}],"sources":{"F127":{"local":"","area":"一三栋间主路","url":"","remote":"","label":"现场 · 一三栋间主路","date":"2026-12-28","private":true},"F128":{"local":"","area":"一三栋间向东","url":"","remote":"","label":"现场 · 一三栋间向东","date":"2026-12-28","private":true},"F129":{"local":"","area":"一栋入口与前路","url":"","remote":"","label":"现场 · 一栋入口与前路","date":"2026-12-28","private":true},"F130":{"local":"","area":"一栋正面","url":"","remote":"","label":"现场 · 一栋正面","date":"2026-12-28","private":true},"F131":{"local":"","area":"一二栋之间","url":"","remote":"","label":"现场 · 一二栋之间","date":"2026-12-28","private":true},"F132":{"local":"","area":"一二栋后","url":"","remote":"","label":"现场 · 一二栋后","date":"2026-12-28","private":true},"F133":{"local":"","area":"一栋东北角","url":"","remote":"","label":"现场 · 一栋东北角","date":"2026-12-28","private":true},"F134":{"local":"","area":"宿舍背后朝转角","url":"","remote":"","label":"现场 · 宿舍背后朝转角","date":"2026-12-28","private":true},"F135":{"local":"","area":"楼后回看","url":"","remote":"","label":"现场 · 楼后回看","date":"2026-12-28","private":true},"F136":{"local":"","area":"二栋与三教之间","url":"","remote":"","label":"现场 · 二栋与三教之间","date":"2026-12-28","private":true},"F137":{"local":"","area":"老子石雕正视","url":"","remote":"","label":"现场 · 老子石雕正视","date":"2026-12-28","private":true},"F138":{"local":"","area":"老子像旁回看","url":"","remote":"","label":"现场 · 老子像旁回看","date":"2026-12-28","private":true}},"tag":"v24","prev":"v23"}</script>
+<script>
+'use strict';
+const $=k=>document.getElementById(k),{rows,sources,tag,prev}=JSON.parse($('catalog').textContent);
+const items=Object.fromEntries(rows.map(q=>[q.id,q])),list=$('list'),modes=[...document.querySelectorAll('[data-view]')];
+const create=(t,host,label)=>{const a=document.createElement(t);host.append(a);if(label)a.textContent=label;return a};
+let selected='全部',active=rows,mode='ref',ref=0,record,failed=new Set();
+const id=()=>{const k=location.hash.slice(1);return Object.hasOwn(items,k)?k:rows[0].id};
+const go=k=>{if(location.hash==='#'+k)update();else location.hash=k};
+const pressing=(b,x)=>b.setAttribute('aria-pressed',String(!!x));
+for(const name of ['全部',...new Set(rows.map(r=>r.group))]){
+ const f=create('button',$('groups'),name);f.dataset.name=name;
+ f.onclick=()=>{selected=name;const m=rows.find(r=>name==='全部'||r.group===name);if(selected!=='全部'&&record.group!==selected)go(m.id);else update()};
+}
+function bar(){
+ active=rows.filter(r=>selected==='全部'||selected===r.group);
+ Array.from($('groups').children).forEach(b=>pressing(b,b.dataset.name===selected));
+ list.replaceChildren();$('films').replaceChildren();
+ for(const r of active){const o=create('option',list,r.id+'  '+r.short);o.value=r.id;
+ const t=create('button',$('films'));t.title=r.title;t.onclick=()=>go(r.id);
+ const i=create('img',t);i.alt='';i.loading='lazy';i.src=r.thumb;
+ create('span',t,r.id+'　'+r.short);pressing(t,r.id===record.id);t.dataset.key=r.id}
+ const p=active.indexOf(record);
+ $('counter').textContent=String(p+1).padStart(2,'0')+' / '+String(active.length).padStart(2,'0');
+ list.value=record.id;
+ const film=$('films').children[p];if(film)$('films').scrollLeft=film.offsetLeft-$('films').offsetLeft-($('films').clientWidth-film.clientWidth)/2;
+}
+// 只在查看 DB18_08 旧楼时将上方 202 行与模型同框。原图与放大窗口保留完整画幅。
+function fitArchive(){
+ const img=$('a'),pane=img.parentElement;
+ if(img.dataset.region!=='upper'){img.removeAttribute('style');return}
+ const w=Math.min(pane.clientWidth,pane.clientHeight*600/202);
+ if(!w)return;
+ Object.assign(img.style,{width:w+'px',height:w*451/600+'px',inset:'auto',
+  left:(pane.clientWidth-w)/2+'px',top:(pane.clientHeight-w*202/600)/2+'px',
+  clipPath:'inset(0 0 '+(100-202/451*100)+'% 0)'});
+}
+if('ResizeObserver' in window)new ResizeObserver(fitArchive).observe($('a').parentElement);
+else window.addEventListener('resize',fitArchive);
+function comparison(request=mode){
+ const r=record,i=r.refs[ref],src=sources[i];
+ const missing=!src||!src.local||failed.has(i);
+ const v=(request==='old'||request==='swipe')&&!r.old?(src&&!missing?'ref':'solo'):request==='ref'&&missing?(r.old?'old':'solo'):request;
+ const swipe=v==='swipe',side=v==='ref'||v==='old';
+ for(const b of modes){let k=b.dataset.view;pressing(b,k===v);b.disabled=k==='ref'?missing:(k!=='solo'&&!r.old)}
+ $('left').hidden=!side;$('views').classList.toggle('single',!side);
+ $('a').hidden=!side;$('err').hidden=true;
+ $('b').src=r.image;$('b').alt=r.title;
+ for(const n of ['over','drag','swipe'])$(n).hidden=!swipe;
+ $('labelB').textContent=swipe?prev+'　←　→　'+tag:tag+'　'+r.id;
+ $('hintB').textContent=swipe?(r.follow?(tag==='v11'?'随座心平移 · 拖动对照':'跟随方座调整取景 · 拖动对照'):'左右拖动分界线'):'Blender 重开渲染';
+ $('hintA').textContent=v==='old'?(r.follow?(tag==='v11'?'同角度 · 跟随方座':'按旧方座调整机位与视野'):'同一机位'):(src?src.date:'');
+ $('labelA').textContent=v==='old'?prev+'　'+r.id:'照片　'+(i||'');
+ if(side){
+   const file=v==='old'?r.old:src.local;
+   const upper=v==='ref'&&r.id==='V37'&&i==='DB18_08';
+   $('a').dataset.region=upper?'upper':'all';fitArchive();
+   if(upper)$('hintA').textContent+=' · 顶部 202 行';
+   $('a').alt=$('labelA').textContent;
+   $('a').onerror=()=>{if($('a').getAttribute('src')!==file||r!==record)return;
+     if(v==='ref'){failed.add(i);comparison(request)}
+     else{$('a').hidden=true;$('err').hidden=false;$('err').textContent='缺少上版预览，请检查图片目录。'}};
+   $('a').src=file;$('original').href=file;
+   if(v==='ref'&&i==='N01_05')$('labelA').textContent='方案　'+i;
+   if(v==='ref'&&i.startsWith('M0'))$('labelA').textContent='资料　'+i;
+   if(v==='ref'&&i.startsWith('P20_')&&i.includes('_f'))$('labelA').textContent='截帧　'+i;
+ }
+ if(swipe){$('over').src=r.old;$('swipe').value=50;slide()}
+ $('metric').textContent=r.metric&&r.metric.ref===i?'手读 '+r.metric.n+' 点　中位偏差 '+r.metric.mid+' px　最大 '+r.metric.max+' px':src?'近似视角 · '+i:'形体与位置复查';
+ $('ref').hidden=r.refs.length<2;$('selectPhotos').hidden=!src?.private;$('page').hidden=!src?.url;$('remote').hidden=!src||!src.remote;
+ $('sourceName').textContent=src?((src.private?(missing?'现场照片未随公开版分发　':'本机读取　'):(failed.has(i)?'本机未载入原照，可查发布页　':''))+i+'　'+src.label+'　'+src.date):'依据见本页说明和分项记录';
+ if(src?.url)$('page').href=src.url;else $('page').removeAttribute('href');
+  if(src?.remote)$('remote').href=src.remote;else $('remote').removeAttribute('href');
+}
+function update(){
+ record=items[id()];const r=record;if(selected!=='全部'&&r.group!==selected)selected='全部';bar();
+ $('group').textContent=r.group+'　/　'+r.owner+'　/　'+r.id;$('title').textContent=r.title;
+ $('location').href='三维浏览.html#cam/'+r.id;$('evidence').textContent=r.obs;$('limit').textContent=r.est;
+ $('ref').replaceChildren();for(const k of r.refs)create('option',$('ref'),k+'　'+sources[k].area).value=k;
+ ref=0;comparison();
+}
+function slide(){const a=$('swipe').value;$('drag').style.left=a+'%';$('over').style.clipPath='inset(0 '+(100-a)+'% 0 0)'}
+$('swipe').oninput=slide;
+$('selectPhotos').onclick=()=>$('photos').click();
+$('photos').onchange=()=>{
+ let loaded=0;
+ for(const f of $('photos').files){
+  const i=/^F?(\d{3})\.jpe?g$/i.exec(f.name);
+  if(!i)continue;
+  const k='F'+i[1],src=sources[k];if(!src?.private)continue;
+  if(src.local.startsWith('blob:'))URL.revokeObjectURL(src.local);
+  src.local=URL.createObjectURL(f);failed.delete(k);loaded++;
+ }
+ $('photos').value='';mode='ref';comparison();
+ $('selectPhotos').textContent=loaded?'已载入 '+loaded+' 张 · 更换':'请选择三位数编号 JPG';
+};
+list.onchange=()=>go(list.value);$('ref').onchange=()=>{ref=$('ref').selectedIndex;mode='ref';comparison()};
+for(const b of modes)b.onclick=()=>{mode=b.dataset.view;comparison()};
+function nav(d){go(active[(active.indexOf(record)+d+active.length)%active.length].id)}
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+addEventListener('keydown',e=>{if($('zoom').open||/^(INPUT|SELECT)$/.test(e.target.tagName))return;if(e.key==='ArrowLeft')nav(-1);if(e.key==='ArrowRight')nav(1)});
+function zoom(which){
+ const im=$(which);$('zoomTitle').textContent=im.alt;$('zoomImage').src=im.src;$('full').href=im.src;$('zoom').showModal()
+}
+$('big').onclick=e=>{e.preventDefault();zoom('b')};$('a').onclick=()=>zoom('a');$('b').onclick=()=>zoom('b');
+$('close').onclick=()=>$('zoom').close();$('zoom').onclick=e=>{if(e.target===$('zoom'))$('zoom').close()};
+addEventListener('hashchange',update);update();
+</script>
+</html>

@@ -8,7 +8,7 @@ here=Path(__file__).resolve().parent
 root=next(q for q in here.parents if (q/'06_建模').is_dir())
 sys.path.insert(0,str(root/'06_建模'))
 from 对照册 import pages,read,table,text,emit
-REV=23
+REV=24
 part=root/'05_核对'/f'v{REV}'
 def image(n):return f'F{n:03}'
 def group(n):
@@ -20,9 +20,9 @@ def group(n):
 prefer={
     1:'N09',2:'N10 S45',3:'N11 S46',4:'N12 N26',5:'N13 N27',6:'N14 N26',
     7:'N01 S59',8:'N02',9:'N03',21:'S56',22:'S32 S38',29:'S57 S36',32:'S56',34:'Q31',58:'J33',
-    102:'S60',106:'S50',107:'S51',110:'S48',111:'S46 S51',112:'S46',113:'S49',114:'S45 N15',
-    120:'D25',122:'D26 D27',134:'B58 D42 B59',136:'B55 B59 D44',137:'B56 B55 B60 B59',138:'B57 B60 B55',140:'B26',
-    139:'B21 I23 I24',149:'B33 I34',150:'B39 I22',152:'B41 I33',153:'B45 B47 B48',154:'B46 B49 I25',
+    102:'S60',106:'S50',107:'S51',110:'S48',111:'S48 S51 S46',112:'S46',113:'S49',114:'N15 S45',
+    120:'D25',122:'D26 D27',132:'D42 D43',134:'B58 D42 B59',135:'D43 D46',136:'D44 B55 B59',137:'B56 D47 B55 B60 B59',138:'B57 B60 B55',140:'B26',
+    139:'B21 I23 I24',149:'B33 I34',150:'B39 I22',152:'I33 B41',153:'B45 B47 B48',154:'B46 B49 I25',
 }
 notes={
     1:'两侧各六尊，街口留空，半圆向钟楼敞开。整体顺序按正反面照片推定，个别辨识和背面细节暂定。',
@@ -40,8 +40,11 @@ notes={
     122:'使用者确认从过街处连续到明德广场为银杏路。树种依据口述，拍摄在落叶期，具体分段及树位有估计。',
     124:'使用者对 3、5 栋的对应关系尚无把握。楼号和地理位置应分别核对。',
     127:'使用者区分了 1 与 3 栋之间的停车主路及 1 与 2 栋楼后的灰红砖步道。',
-    136:'使用者在图上标出东端草地。这里看的是两块草坪的关系，中间的横径已让开。',
-    137:'使用者圈定在画面下方横路内侧，题字面朝横路，背对园内。B55 对照原构图，B58 看顶部收边。',
+    132:'朝路口看楼后六层窗格、灰砖红带和楼边灌木。开间与层高按透视估计。',
+    133:'一栋楼角和侧门，阶前有灰色铺地。D42 看远处窗格，D43 回看侧面。',
+    135:'沿楼后步道反向看，墙面在右，草坪和球状灌木在路与楼之间。',
+    136:'锥形路灯位于长篱之间。使用者在图上标出东端草地。这里看的是两块草坪的关系，中间的横径已让开。',
+    137:'使用者圈定在画面下方横路内侧，题字面朝横路，背对园内。B55 对照原构图，B58 看顶部收边，D47 看手势与袖口。',
     138:'从像旁转身朝二栋看。原来在中间横径的像座和低篱已整组移至东端。',
     139:'三教蓝玻璃端部是近处定位参照，右侧远楼的地块归属根据方向和另外三个视角推定。',
     149:'按路边白线增加三教北侧停车带，树池与方位由邻近照片估计，车辆只用于提示尺度。',
@@ -58,6 +61,14 @@ def collect():
         for item in table(idx):
             f=root/item['文件'];assert f.is_relative_to(root/'04_预览') and f.is_file()
             latest.setdefault(item['机位'],f)
+    checks={}
+    audit=here/'导览'/f'现场复看{REV}.csv'
+    if idx.exists() and audit.is_file():
+        for item in table(audit):
+            fid=item['现场编号']
+            assert fid not in checks and item['对照范围'] in {'主体对照','局部对照','区域参考'}
+            checks[fid]=item
+        assert set(checks)=={image(i)for i in range(1,155)}
     facts=defaultdict(dict);views={};keys=defaultdict(list)
     for v in range(13,REV+1):
         refs=table(root/f'00_资料/v{v}/逐图索引.csv')
@@ -82,7 +93,7 @@ def collect():
             # 旧版同一机位引用的其他现场角度继续可检索。
             if k in views:links=list(dict.fromkeys(links+views[k]['rel']))
             name=r['短名'];obs=r['观察项'];limit=r['边界']
-            if k in ('D44','D45','D46','D47','D48') and k in latest:
+            if v<24 and k in ('D44','D45','D46','D47','D48') and k in latest:
                 name=cams[k]['名称'];obs='二栋与三教之间的灰红砖路、树篱和东端像座。参看 B55 至 B60。'
                 limit='题面朝东侧横路的依据是使用者指认。树位、路宽和草地进深按影像推估。'
             if k=='J24'and k in latest and v<22:
@@ -90,7 +101,7 @@ def collect():
             views[k]=dict(name=name,unit=r['对象'],obs=obs,limit=limit,v=v,edition=REV if k in latest else v,
                 path=path.relative_to(root).as_posix(),prev=prev.relative_to(root).as_posix(),
                 book=f'{v}_{pages[v][0]}.html#{k}',web='三维浏览.html#'+r['三维位置'],
-                rel=links,follow=r['同位上版']=='随座'or k in ('D45','D47','D48')and k in latest)
+                rel=links,follow=r['同位上版']=='随座'or (v<24 and k in ('D45','D47','D48')and k in latest))
     m=defaultdict(list)
     for p in table(part/'实景对位点.csv'):
         k=p['镜号'];fid=p['照片']
@@ -119,6 +130,11 @@ def collect():
         rows.append(dict(现场编号=fid,时相=one['date'],区域=one['group'],画面=one['area'],首选镜号=ks[0],关联镜号=' '.join(ks),
             首选渲染版本=f"v{views[ks[0]]['edition']}",有取样的镜号=' '.join(one['points']),逐项来源=' '.join(f"v{v}/{vrow['出处ID']}"for v,vrow in facts[fid].items()),
             照片所见与限制=one['note'],补充说明=one['add'],索引页='../../现场总索引.html#'+fid))
+        if checks:
+            chk=checks[fid]
+            assert chk['首选镜号']==ks[0] and views[ks[0]]['edition']==REV
+            one['check']=dict(kind=chk['对照范围'],see=chk['核对内容'],diff=chk['差异与估算'])
+            rows[-1].update(对照范围=chk['对照范围'],核对内容=chk['核对内容'],差异与估算=chk['差异与估算'])
     return dict(records=records,views=views,version=REV),rows
 def page(data):
     f=here/'导览/现场索引.html' if (here/'导览').is_dir() else here/'现场索引.html'

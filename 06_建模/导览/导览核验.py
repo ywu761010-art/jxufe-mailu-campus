@@ -1,4 +1,4 @@
-"""在项目根目录运行 python -B -X utf8 06_建模/导览/导览核验.py 23。
+"""在项目根目录运行 python -B -X utf8 06_建模/导览/导览核验.py 24。
 按同版本检查题名、路口和总图/回看/三维索引。只读公开材料，不依赖私人照片。
 导出结果中的距离仅属于模型。地图中心线和名义路幅无法代表现场施工路缘。
 """
@@ -103,11 +103,25 @@ def verify(stage,trial=False):
             assert [cam['img'],cam['thumb']]==[q['文件'],q['缩略']]
             assert cam['edition']==tag and cam['img'].startswith(f'04_预览/{tag}/')
             assert cam['w']==int(q['宽']) and cam['h']==int(q['高'])
+    if stage>=24 and not trial:
+        for k,c in main['cams'].items():
+            path='' if k in tours['mainViews'] else '全景/'
+            assert c['thumb']==f'04_预览/{tag}/{path}缩略/{k}.jpg'
     items={i['slug']:i for i in review['items']}
     found={r['现场编号']:r for r in rows(ver/'补拍总索引.csv')}
     fields=[q for item in items.values()for q in item['fields']]
     assert Counter(q['id']for q in fields)==Counter(found.keys())
     assert index['records'].keys()==found.keys()
+    if stage==24 and not trial:
+        assert all(v['edition']==stage and v['path']==main['cams'][k]['img'] for k,v in index['views'].items())
+        audit=rows(Path('06_建模/导览/现场复看24.csv'))
+        assert len(audit)==len(found)
+        for entry in audit:
+            f=entry['现场编号']
+            v=index['records'][f]
+            assert v['shots'][0]==entry['首选镜号']
+            for field,name in (('kind','对照范围'),('see','核对内容'),('diff','差异与估算')):
+                assert v['check'][field]==found[f][name]==entry[name] and entry[name]
     for q in fields:
         f=q['id'];k=q['key']
         assert k==found[f]['首选镜号']==main['photos'][f]['first']

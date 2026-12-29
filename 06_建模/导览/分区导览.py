@@ -7,7 +7,7 @@ sys.path.insert(0,str(base.parent))
 from plan import SOUTH,NORTH,west,east
 from 全景 import read,table,sha,dump
 suites=[
-('park','老子像与三教南园','从园外看题名，再回头核对草地、路口和二栋。','B55 B56 B60 B57 B59 B58 D44 D42 B26 B25 B31'),
+('park','老子像与三教南园','从横路看题名，再核对举指与经卷、转角、两片草地和宿舍后路。','B55 B56 D47 B60 B57 B59 B58 D44 D42 B26 B25 B31'),
 ('lakes','群庐、东湖与英庐','先在天井辨认柱列，出楼看桥，再进英庐内院。两岸以校方旧照复原。','E08 R17 Y18 X13 R16 Y16 F12 Y15 Y17 F13 Y13'),
 ('highlights','南北两区概览','由南门沿教学区、生活区进入北区，按主题串看。部分机位位于空中。','E24 A03 G11 J42 M14 T01 B02 H54 R17 R16 W56 D01 N01 S27 N09 S51 G10 D26 B56 B31 B40 B45 I21 A04'),
 ('axis','五号门到至善广场','核对草坪、对称的下行阶梯与干池，再从两面看图书馆前的同一块石头。','G11 G05 G09 J40 J41 J42 M11 M12 M13 J38 J43 J52 J50 T01 Q53 Q42 Q41 Q51 Q48 Q43 Q47 Q40 Q36 Q34'),
@@ -56,6 +56,8 @@ def build(n):
     links=reviewLinks(loc).get('views',{})
     assert links.keys()<=cams.keys()
     data=dict(tag=tag,sections=sections,city=city,review=links)
+    if n>=24:
+        data['mainViews']=sorted(k for k in cams if (root/'04_预览'/tag/(k+'.jpg')).is_file())
     out=root/'07_三维/导览点.js'
     out.write_text('/* 地理数据 © OpenStreetMap contributors · ODbL 1.0。仅供核对模型。 */\nwindow.MAILU_TOURS='+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf8')
     print(tag,len(suites),'组',len(rows),'次取景',len(used),'个不同机位',len(city['blocks']),'体块',len(roads),'条道路')

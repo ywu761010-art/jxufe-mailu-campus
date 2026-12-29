@@ -1,5 +1,5 @@
 """读取同一局部坐标下的建筑体块定位面、上一版定位面与 OSM 快照。
-python -B -X utf8 06_建模/导览/轮廓复核.py 23
+python -B -X utf8 06_建模/导览/轮廓复核.py 24
 仅对具有对应地图建筑面者比较。面积只是模型检查量，不代表实测占地。
 """
 import math, sys, json
@@ -157,12 +157,13 @@ def build(v):
           '比较范围':note,'模型依据':' / '.join(dict.fromkeys(i['how'] for i in ids))})
     assert sum(len(p['ids'])for p in result.values())==len(this)
     dump(ver/'轮廓面积.csv',rows)
+    if v==24:assert not any(e['changed'] for e in result.values())
     if v==23:assert {k for k,e in result.items() if e['changed']}=={'S3.03','S3.02'}
     print('楼组与校门',len(this),'对照组',len(result),'独立可比面',len(used),'本次变动',sum(g['changed']for g in result.values()))
     return result
 
 if __name__=='__main__':
-    number=int(sys.argv[1]) if len(sys.argv)>1 else 23
+    number=int(sys.argv[1]) if len(sys.argv)>1 else 24
     data=build(number)
     src=(base/'楼组轮廓.html').read_text('utf8')
     values=dict(TAG='v'+str(number),LAST='v'+str(number-1),ORIGIN=f'{lon0}° E，{lat0}° N',

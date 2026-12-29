@@ -39,6 +39,9 @@ names=[a for a in names if a!='retain']
 if cachecheck:
     if 'J04' in names or 'all' in names:raise ValueError('retain 只适用同一视图层的镜组')
     sc.render.use_persistent_data=True
+# tiles 只改变大图计算时的分块大小。按相机指定的完整分辨率输出。
+tiles='tiles' in names
+names=[a for a in names if a!='tiles']
 safe='oidn' in names
 names=[name for name in names if name!='oidn']
 if 'all' in names:names=sorted(cams)
@@ -96,6 +99,9 @@ for name in names:
         # 10 MP 以上曾有 OptiX 报完成但返回全黑。保持光线计算在 GPU，仅将大幅图的降噪改为 CPU。
         cpu_denoise=safe or pixels>=1.e7 or dev!='OPTIX'
         sc.cycles.use_auto_tile=(not cachecheck and cpu_denoise) or pixels>8.5e6
+        if tiles:
+            sc.cycles.use_auto_tile=True
+            sc.cycles.tile_size=1024
         sc.cycles.denoiser='OPENIMAGEDENOISE' if cpu_denoise else 'OPTIX'
         if hasattr(sc.cycles,'denoising_use_gpu'):sc.cycles.denoising_use_gpu=False
     fn=c.name.replace(' · ','_')+'.png';sc.render.filepath=str(path/fn)

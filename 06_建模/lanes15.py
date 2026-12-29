@@ -71,12 +71,28 @@ def north(u,f):
     # 石板扇铺直通一栋门，右侧延长到二栋侧门并从一、二栋之间穿过去。
     grey(g,f,66.145,8.932,25.978,13.716,.191)
     grey(g,f,131.426,9.581,17.601,14.882,.19)
-    grey(g,f,73.6,30.792,8.101,29.998,.195,19)
-    grey(g,f,66.218,41.116,6.664,7.637,.198,37)
-    grey(g,f,78.644,41.065,2.097,7.727,.195,37)
+    if stage.STAGE>=24:grey(g,f,73.6,30.309,8.101,29.032,.195,19)
+    else:grey(g,f,73.6,30.792,8.101,29.998,.195,19)
+    if stage.STAGE>=24:
+        # F132-133: the lawn meets the corner, with only a short grey spur in front of 1.
+        grey(g,f,66.268,39.103,6.632,1.632,.193,37)
+        grey(g,f,64.112,39.254,2.633,1.18,.201,37)
+        f.box(t,66.22,39.972,.041,6.607,.12,.209,'curb15')
+        for i in range(5):
+            f.box(t,69.488,40.426+i*.964,.041,.125,.952,.212,'curb15')
+    else:grey(g,f,66.218,41.116,6.664,7.637,.198,37)
+    if stage.STAGE>=24:grey(g,f,78.679,40.982,2.055,7.562,.195,37)
+    else:grey(g,f,78.644,41.065,2.097,7.727,.195,37)
     for x,y,w,d in [(43.889,-8.683,5.186,13.188),(80.468,-17.51,4.514,31.08),(115.501,-8.48,5.714,12.97)]:
         grey(g,f,x,y,w,d,.193,29)
-    for x,y in [(74.251,12.614),(72.365,38.704),(59.42,7.238)]:
+    if stage.STAGE>=24:
+        for x,y in [(70.297,36.224),(71.477,36.036),(72.412,41.511)]:
+            f.cyl(t,x,y,.19,.438,.016,'ring15',36)
+            f.cyl(t,x,y,.205,.388,.011,'iron15',36)
+            for l in range(-5,6):
+                w=sqrt(.372**2-(l*.065)**2)
+                f.box(t,x+l*.065,y,.215,.019,w*2,.003,'slate15')
+    for x,y in ([(74.251,12.614),(59.42,7.238)]if stage.STAGE>=24 else [(74.251,12.614),(72.365,38.704),(59.42,7.238)]):
         f.box(t,x,y,.19,.634,.749,.018,'ring15')
         f.box(t,x,y,.204,.579,.697,.012,'step15')
         for j in range(9):f.box(t,x-.238+j*.059,y,.216,.014,.646,.009,'grey15')
@@ -159,6 +175,8 @@ def masonry(g,f,length,width,h,trim=True,motif=True):
             if p<=m:continue
             red=(y>width*.5-.335 or .021<t<.421 or (motif and y<.681 and 2.163<t<3.421))
             col=r.choice(('brickB15','redbrick15','brickC15') if red else ('paveB15','paveC15','slate15','paverK15','grey15'))
+            if stage.STAGE>=24:
+                col=r.choice(('gardenBrick24','gardenAsh24','gardenRed24') if red else ('gardenA24','gardenB24','gardenC24','gardenD24','gardenE24'))
             f.quad(g,[(a,m,h),(a+s-.009,m,h),(a+s-.009,p,h),(a,p,h)],col)
     if trim:
         for b in [-1,1]:
@@ -174,7 +192,10 @@ def garden(u,f):
         if stage.STAGE>=16 and i in (0,5):continue
         d=hypot(z-a,w-v)
         r=f.sub(a,v,0,degrees(atan2(w-v,z-a)))
-        masonry(g,r,d,4.65 if i!=5 else 4.43,.166+.002*i,False)
+        if stage.STAGE>=24 and i==3:
+            from garden24 import forecourt_pavers
+            forecourt_pavers(g,r,d,4.65,.172)
+        else:masonry(g,r,d,4.65 if i!=5 else 4.43,.166+.002*i,False)
         for s in (-1,1):
             if i==0 or i==5:cuts=[(1.96,d-2.287)]
             elif i in (1,3):
@@ -184,21 +205,39 @@ def garden(u,f):
             elif (i==2 and s>0) or (i==4 and s<0):
                 x=43.6 if i==2 else 44.53
                 cuts=[(2.718,x-2.264),(x+2.315,d-2.776)]
+                if stage.STAGE>=24:
+                    from garden24 import junctions
+                    ends=junctions()
+                    cuts=[(2.718,ends[i,-1][0]),(ends[i,1][0],d-2.776)]
             elif i==2:cuts=[(.1,21.09),(37.31,d-.146)]
             else:cuts=[(.06,38.47),(48.39,d-.12)]
+            if stage.STAGE>=24 and i==2 and s<0:cuts=[(.1,27.84),(37.912,d-.146)]
+            if stage.STAGE>=24 and i==2 and s>0:cuts[-1]=(cuts[-1][0],d-4.42)
+            if stage.STAGE>=24 and i==3 and s>0:cuts[0]=(4.42,cuts[0][1])
             for l,h in cuts:
                 for j in range(max(1,round(h-l))):
                     m=(h-l)/max(1,round(h-l))
-                    r.box(t,l+m*(j+.5),s*2.383,.042,m-.011,.128,.211,'curb15')
+                    r.box(t,l+m*(j+.5),s*2.383,.042,m-.011,.128,.211,'gardenGrey24' if stage.STAGE>=24 else 'curb15')
         if i in (2,4):
             for x in (7,26,49,64,82):
+                if stage.STAGE>=24 and i==2 and x==49:
+                    # F135. First visible drain before the lamp, fitted to the ground plane.
+                    r.box(t,55.132,1.748,.166,.535,.426,.018,'ink15')
+                    for j in range(9):
+                        r.box(t,55.132,1.554+j*.0485,.182,.546,.015,.013,'gardenIron24')
+                    for j in range(4):
+                        r.box(t,54.871+j*.174,1.748,.183,.021,.426,.012,'gardenIron24')
+                    continue
                 r.box(t,x,1.991,.167,.648,.453,.026,'iron15')
                 for j in range(9):r.box(t,x-.28+j*.069,1.991,.188,.028,.445,.019,'slate15')
     if stage.STAGE>=16:
         # 四处转角完整铺砌，两条长边的尽头用短边同色砖压住底板。
         for x,y,angle in ((41.79,47.284,89.946),(41.77,68.469,89.946),(135.127,46.77,88.483),(135.71,68.778,88.483)):
             masonry(g,f.sub(x,y,0,angle).sub(-2.329,0),4.658,4.651,.183,False)
-    for s in (-1,1):
+    if stage.STAGE>=24:
+        import garden24
+        garden24.central(g,t,f)
+    for s in (() if stage.STAGE>=24 else (-1,1)):
         for a in (-1,1):
             x=85.85+a*.397+s*2.617;y=57.829+a*8.046
             # 弯角绿地石边，避开人行区。
@@ -206,6 +245,13 @@ def garden(u,f):
                 p=i*pi/14;q=(i+1)*pi/14
                 f.beam(t,(x-s*.794*cos(p),y+a*.794*sin(p),.15),
                        (x-s*.794*cos(q),y+a*.794*sin(q),.15),.139,.212,'curb15')
+    if stage.STAGE>=24:
+        import garden24
+        piece(u,g,'01 南园步道','灰砖错缝与红色横带方纹',0)
+        piece(u,t,'02 边石与照明','雨箅和石侧缘',.003)
+        garden24.bend(u,f)
+        garden24.lower_planting(u,f)
+        return
     for x in [43,48,53,58,62,82,87,92.4,97.66,103.3,108.2,113.8,119.1,124.4,129.6,134.5]:
         a=int(x*5)
         bush(b,f,x,42.297,.038,1.25+sin(x)*.136,1.39+sin(x*.47)*.189,
@@ -245,6 +291,9 @@ def run(axis,lane):
     garden(r['R46'],axis)
     x=Frame(94.228,572.988,5.55,degrees(atan2(21.091,4.581)))
     g=Mesh();masonry(g,x,hypot(21.091,4.581),3.61,.179,False)
-    for s in (-1,1):
+    if stage.STAGE>=24:
+        import garden24
+        garden24.through(g,x)
+    for s in (() if stage.STAGE>=24 else (-1,1)):
         for i in range(16):x.box(g,2.856+1.031*i,s*1.866,.052,1.018,.132,.197,'curb15')
     piece(r['R60'],g,'01 南园步道','石雕前中径')

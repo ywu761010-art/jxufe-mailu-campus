@@ -94,6 +94,13 @@ def statue(u,r):
     piece(u,t,'04 石雕','右掌、左手与衣褶',.003,'F137','手指与纹饰的细节示意。')
     piece(u,m,'04 石雕','发髻、眉眼和长须',.002,'F137','面部和发丝做浅雕，非扫描细节。')
 def run(u,f):
+    if stage.STAGE>=24:
+        from garden16 import U,V
+        import sculpt24,garden24
+        a=f.sub(U,V,0,90)
+        sculpt24.carving(u,a)
+        garden24.at_base(u,a)
+        return
     if stage.STAGE>=16:
         import garden16
         a=f.sub(garden16.U,garden16.V,0,90)
