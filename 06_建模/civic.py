@@ -145,6 +145,7 @@ def courts():
                         t.box(xx,y+(d/2+.65)*s,z+j*h/b.n+.77,.81,.064,.48,'steel')
     if STAGE<19:
         asset(u,'圆端悬挑架',g,.039);asset(u,'内外机组示意',t)
+    if STAGE>=23:return  # 宽阶与落地层改由 lakeside23 构造
     # 群庐西南侧道路较低，前廊补阶
     u=units['S3.03'];g=Mesh()
     for x in [196,214]:

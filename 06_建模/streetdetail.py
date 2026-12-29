@@ -53,6 +53,7 @@ def walkdeck():
         x=173.9+j*2.19;y=-129.4-.281*(x-173.9)
         if x<190 or x>198:ledge(g,x,y,4.47,1.34,.79,R.uniform(.91,1.63),R.uniform(-41,14))
         kettle(t,x,y+.873,4.813,1.21,.86,.83,['wine','green','leaf','bush'])
+    if STAGE>=23:return  # 保持岸边景石的抽样顺序，桥与桥头由 lakeside23 接手
     g.finish('东湖 │ 折线汀桥与栏板',group('S3','03 水景'),prop={'依据':'P21_16、I01，折点、桥面做法和尺寸推定。'})
     t.finish('东湖 │ 岸丛及石缝',group('S3','03 水景'))
 def furniture():

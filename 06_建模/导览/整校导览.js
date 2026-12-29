@@ -40,8 +40,8 @@ function otherRefs(k){
 const preferredRef=new Map(), dropped=new Map();
 function compareImages(){
  const p=pairs[pair],photo=photos[p.ref],c=cams[pair],src=refs[photo.src];
- const old=c.previous, canFlip=old&&!old.moved, picked=dropped.get(p.ref),local=picked||photo.local;
- const options=[...(canFlip?[['previous','旧版模型']]:[]),...(local?[['photo','参考照片']]:[]),
+ const old=c.previous, canFlip=old&&(!old.moved||old.reframed), picked=dropped.get(p.ref),local=picked||photo.local;
+ const options=[...(canFlip?[['previous',old.reframed?'旧版近似角度':'旧版模型']]:[]),...(local?[['photo','参考照片']]:[]),
    ...(stats[pair]?[['points','照片测点']]:[]),['index','拍摄记录']];
  const choose=$('#leftMode'),defaultMode=local?'photo':canFlip?'previous':stats[pair]?'points':'index';
  let key=preferredRef.get(pair);
@@ -50,13 +50,13 @@ function compareImages(){
  choose.value=key;choose.hidden=options.length===1;
  choose.onchange=()=>{preferredRef.set(pair,choose.value);compareImages()};
  const original=photo.onsite?'<a href="现场总索引.html#'+p.ref+'/'+pair+'">现场索引 ↗</a>':tab(src.url,'出处 ↗');
- const canSlide=key==='previous'||key==='photo';
+ const canSlide=key==='previous'&&!old.reframed||key==='photo';
  $('#pairOptions').hidden=!canSlide;$('#pairOptions [data-mode=slide]').disabled=!canSlide;
  if(!canSlide)mode='side';
  const film=(text,alt,field,url)=>'<img class="comparisonImg" '+field+'="'+h(text)+'" alt="'+h(alt)+'" src="'+h(url)+'">';
  let reference,caption,extra=original,showPts=key!=='previous'&&key!=='index';
  if(key==='previous'){
-    caption=old.edition+' 模型 · '+pair;reference=film(pair,caption,'data-prior',old.img);
+    caption=old.edition+' 模型 · '+pair+(old.reframed?' · 近似角度':'');reference=film(pair,caption,'data-prior',old.img);
     extra=tab(old.img,'旧图 ↗');
  }else if(key==='photo'){
     caption='参考 · '+p.ref+(picked?' · 本次选图':p.still?' · 帧 '+p.frame:'');
@@ -81,7 +81,7 @@ function compareImages(){
  toggle('[data-mode]',b=>b.dataset.mode===mode);
  $('#togglePoints').hidden=!stats[pair]||!showPts;toggle('#togglePoints',()=>pointOn);
  $('#loadLabel').textContent=picked?'移除选图':'选本机照片';
- t('#compareNote',key==='previous'?'左图是较早的模型。下方测点只比较照片与本版模型。'+(pair==='K23'?'旧版的玻璃门挡住了视线。':''):key==='points'?'左侧按参考照片的比例显示手读点位。可选择本机原图核对，选图仅在当前页面显示。':key==='photo'?'已显示本机参考。拍摄角度和光照有差异。':'只显示图像索引。可以在本机选择对应的原图。');
+ t('#compareNote',key==='previous'?'左图是较早的模型。'+(old.oldNote||'')+(old.reframed?'旧镜头只作外观比照。':'')+'下方测点只比较照片与本版模型。'+(pair==='K23'?'旧版的玻璃门挡住了视线。':''):key==='points'?'左侧按参考照片的比例显示手读点位。可选择本机原图核对，选图仅在当前页面显示。':key==='photo'?'已显示本机参考。拍摄角度和光照有差异。':'只显示图像索引。可以在本机选择对应的原图。');
  isolateMark(detailPoint)
 }
 function revealMarks(){
@@ -112,3 +112,11 @@ $('#localReference').onchange=async event=>{
 $('#comparison').addEventListener('click',e=>{
  const old=e.target.closest('[data-prior]');if(old)showLarge(old.dataset.prior,[old.dataset.prior],true)
 });
+function gardenFocus(active,zoom,scale){
+ // 同一条台账涵盖像座和中径。题名法线转为屏幕方向，标注箭头长度不参与比例尺。
+ if(zoom<3)return '';
+ const [x,y]=coords(active.xy),[east,north]=data.inscription;
+ const a=Math.atan2(-north,east)*180/Math.PI;
+ const road='<polyline points="'+points(active.path)+'" fill="none" stroke="#10665d" stroke-dasharray="5 4" stroke-width="3" vector-effect="non-scaling-stroke"/>';
+ return road+'<g id="inscriptionArrow" transform="translate('+x+' '+y+') rotate('+a+') scale('+1/scale+')"><title>题名正向 · 朝东口横路</title><path d="M12 0H33 M25 -6L33 0L25 6" stroke-width="6" stroke="white" stroke-linejoin="round" fill="none"/><path d="M12 0H33 M25 -6L33 0L25 6" stroke-width="3" stroke="#aa4829" stroke-linejoin="round" fill="none"/></g>';
+}

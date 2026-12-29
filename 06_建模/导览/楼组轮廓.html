@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>楼组轮廓复核 · 江西财经大学麦庐园</title>
+<style>
+:root{--pine:#08473f;--ink:#15332d;--muted:#53665f;--line:#d6dfd7;--clay:#a04a24;--pap:#f4f5ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--pap);color:var(--ink);font:15px/1.66 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--pine);color:white;border-bottom:3px solid #c89658}
+header>div,main{width:min(1390px,94%);margin:auto}
+header>div,header nav,.buttons,.nav,.legend,.meta,.method,.titles,.group{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{min-height:65px;justify-content:space-between}
+a{color:#085c50;text-underline-offset:4px}
+a:hover{color:#a9461b}header a{color:white;text-decoration:none}header a:hover{color:#ffe1ad}
+header b{font-family:STSong,SimSun,serif;letter-spacing:.15em;font-size:21px}
+header small{font-size:13px;letter-spacing:.06em;color:#e3eadf}
+h1,h2,p{margin:0}h1{font-size:clamp(23px,2.2vw,32px);letter-spacing:.023em;font-weight:650}
+h2{font-size:16px}.titles,.meta,.method{justify-content:space-between}
+main{padding:22px 0 42px}
+.titles{align-items:end;gap:8px}.titles p,.sub,small,footer{color:var(--muted);font-size:13px}
+.nav{margin:18px 0;gap:8px}
+button,select,input,.buttons a{font:inherit;color:var(--ink);border:1px solid #bbcfc6;min-height:41px;border-radius:7px;background:white;padding:7px 13px;cursor:pointer}
+input{min-width:110px;width:min(27vw,240px);cursor:text}select{max-width:100%}
+#building{flex:1;min-width:180px;max-width:420px}
+button:disabled{cursor:default;opacity:.52}button:not(:disabled):hover,.buttons a:hover{box-shadow:0 0 0 1.3px #38766a}
+button[aria-pressed=true],a.action{background:#115b50;color:#fff;border-color:#115b50}
+:focus-visible{outline:3px solid #d77727;outline-offset:3px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(309px,1fr);gap:16px;align-items:start}
+article,aside,.how{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.meta,.legend{padding:15px 18px}
+.meta{border-bottom:1px solid var(--line)}.meta b{font-size:17px}.meta span{font-size:13px;color:var(--muted)}
+#plot{width:100%;display:block;min-height:205px;aspect-ratio:740/496;max-height:660px}
+#plot text{fill:#344d45;font-size:14px}
+.legend{border-top:1px solid var(--line);font-size:13px;gap:8px}
+.legend label{display:inline-flex;padding:5px 8px;border:1px solid var(--line);align-items:center;gap:6px;border-radius:7px;cursor:pointer}
+.legend input{min-height:0;min-width:0;width:16px;height:16px;accent-color:#15584c;margin:0}
+.legend i{width:20px;height:12px;display:inline-block}
+#nowLegend{background:#30877666;border:2px solid #106455}
+#lastLegend{border:2px dashed #72578d;background:#baa9ca33}
+#mapLegend{border:2px dashed #a34019;background:#ffe1b288}
+[hidden]{display:none!important}
+#clue{padding:13px 18px 18px;font-size:14px}#clue b{color:var(--clay);margin-right:7px}
+aside{padding:18px 20px}
+#numbers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+#numbers>div{background:#f5f7f2;padding:10px 12px;border-radius:7px}
+#numbers strong{font-size:clamp(19px,1.73vw,26px);line-height:1.4;font-weight:650;display:block}
+#numbers span{font-size:13px;color:#465c54}
+#numbers sup{font-size:13px;vertical-align:baseline;margin-left:5px;font-weight:400}
+#notes{font-size:14px}.diff{display:flex;justify-content:space-between;gap:10px;margin:5px 0;flex-wrap:wrap}
+#records section{border-top:1px solid var(--line);margin-top:15px;padding-top:14px}
+#records h2{margin-bottom:5px}
+#records p{font-size:14px;color:#354e46;overflow-wrap:anywhere}
+.buttons{margin-top:12px;gap:8px}
+.buttons a{min-height:34px;padding:6px 10px;font-size:13px;text-decoration:none}
+#sources{margin-top:10px;color:var(--muted);font-size:13px}
+.how{padding:17px 20px;margin:16px 0;font-size:14px}
+.how p{margin-top:6px;max-width:115ch}footer{padding:0 4px}
+#empty{color:var(--clay);margin:11px 0}
+@media(max-width:880px){.grid{grid-template-columns:1fr}main{padding-top:14px}header>div{padding:10px 0}#plot{max-height:none}}
+@media(max-width:585px){body{font-size:14px}header small{display:none}header nav{font-size:13px;gap:9px}
+.titles>p{max-width:100%}.titles{display:block}.nav{gap:7px;margin:12px 0}
+#scope{width:42%}#search{flex:1;width:45%}#building{min-width:0;flex:auto;width:calc(100% - 103px);padding-left:6px}
+.nav button{padding:7px 11px;width:43px}.nav small{width:100%}.grid{gap:10px}.meta,.legend{padding:11px;gap:6px}
+.meta b{font-size:16px}aside,.how{padding:14px}.legend label{font-size:12px;padding:4px 6px}#clue{padding:6px 12px 13px}#plot text{font-size:20px}
+#numbers>div{padding:9px}#numbers{gap:6px}main,header>div{width:94%}}
+</style></head>
+<body><header><div><div class="group"><b>麦庐园</b><small>外景核对　/　@@TAG@@</small></div><nav><a href="../../打开麦庐园.html">全校图册 ↗</a><a href="../../三维浏览.html">三维浏览 ↗</a></nav></div></header>
+<main>
+<div class="titles"><div><small>南北两区　/　建筑与校门</small><h1>楼组轮廓复核</h1></div>
+<p id="count"></p></div>
+<div class="nav">
+<select id="scope" aria-label="筛选区域"><option value="all">全部楼组</option><option value="new">本版变动</option><option value="S">南区</option><option value="N">北区</option><option value="dorm">宿舍与公寓</option><option value="ref">有建筑面</option><option value="noRef">仅定位</option></select>
+<input id="search" type="search" placeholder="楼名或编号" aria-label="查找楼名或编号">
+<button id="prev" aria-label="上一组">←</button><select id="building" aria-label="选择楼组"></select><button id="next" aria-label="下一组">→</button>
+<small id="index" role="status"></small>
+</div>
+<p id="empty" hidden>没有匹配的楼组。请调整关键词或筛选范围。</p>
+<div class="grid" id="contents">
+<article>
+ <div class="meta"><b id="title"></b><span id="region"></span></div>
+ <svg id="plot" viewBox="0 0 740 496" role="img" aria-label="模型体块轮廓和地图叠合图"></svg>
+ <div class="legend">
+  <label><input id="toggleNow" type="checkbox" checked><i id="nowLegend"></i>@@TAG@@ 体块</label>
+  <label id="oldLabel"><input id="toggleOld" type="checkbox" checked><i id="lastLegend"></i>@@LAST@@ 体块</label>
+  <label id="refLabel"><input id="toggleMap" type="checkbox" checked><i id="mapLegend"></i><span id="refCaption">地图建筑面</span></label>
+  <label><input id="toggleGrid" type="checkbox" checked>米格</label>
+ </div>
+ <p id="clue"></p>
+</article>
+<aside>
+ <div class="method"><h2>平面投影</h2><small id="condition"></small></div>
+ <div id="numbers"></div><div id="notes"></div><p id="sources"></p>
+ <div id="records"></div>
+</aside>
+</div>
+<div class="how">
+ <div class="method"><h2>图中怎样判断差异</h2><a href="轮廓面积.csv" download>下载逐组数据 ↓</a></div>
+ <p>北向上，右为东。网格和比例尺都用米。切换图层能分开看旧底图和前后两版的体块。所有轮廓使用相同坐标，未为贴合地图而挪动。小型附房、校门和运动设施缺少可比的独立建筑面时，仅展示可用信息。</p>
+ <p>面积由楼翼等主要体块的定位轮廓合并去重得到，未逐一描出檐口、雨棚、室外梯和连廊。形心按面积加权，差值为模型减地图。旧地图常将天井、中巷等空地包在楼内，形心偏离不等于整楼挪位。地图曾用于本项目定位，不能作为独立测量。图中数字仅供检查模型，不能当作房产面积或施工尺寸。</p>
+</div>
+<footer>WGS84 局部切平面　·　原点 @@ORIGIN@@　·　<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors，ODbL</a>　·　日期为地图元素版本时间。查阅日见<a href="../../00_资料/@@TAG@@/来源表.csv">来源表</a>。</footer>
+</main>
+<script type="application/json" id="outlineData">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const groups=JSON.parse($('outlineData').textContent);
+const pairs=Object.entries(groups);
+const keys=Object.fromEntries(pairs.flatMap(([k,q])=>q.ids.map(t=>[t.id,k])));
+const aliases={'S1.02':'图书馆','S2.01':'一教','S3.01':'二教','N1.01':'三教','S7.01':'钟楼 生肖广场 双扶梯 商业街西段','S7.02':'商业街东段','N1.02':'工商楼 商学院','S4.01':'大活 大学生服务中心','N4.01':'实训楼','S5.03':'一食堂','S6.04':'二食堂','N1.03':'三食堂'};
+let filtered=[],current='S3.03';
+function option(v,t){const o=document.createElement('option');o.value=v;o.textContent=t;return o}
+function svg(type,attrs,txt=''){
+ const n=document.createElementNS('http://www.w3.org/2000/svg',type);
+ for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);
+ n.textContent=txt;return n
+}
+function create(tag,body,attrs={}){
+ const n=document.createElement(tag);Object.assign(n,attrs);n.textContent=body;return n
+}
+function plot(v){
+ const graph=$('plot'),geo=[...v.now,...v.old,...v.ref,...v.extra,...v.venue].flat();
+ const x=geo.map(p=>p[0]),y=geo.map(p=>p[1]),W=740,H=496;
+ const x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);
+ const s=Math.min(593/(x1-x0),359/(y1-y0)),cx=(x0+x1)/2,cy=(y0+y1)/2;
+ const X=a=>W/2+(a-cx)*s,Y=b=>H/2-(b-cy)*s;
+ graph.replaceChildren(svg('title',{},v.title+' 位置核对'),svg('rect',{width:W,height:H,fill:'#fbfcf7'}));
+ graph.setAttribute('aria-label',v.title+'。北向上。'+v.note);
+ const step=[1,2,5,10,20,25,50,100].find(m=>m*s>=57)||200;
+ const grid=svg('g',{id:'grid'});
+ for(let a=step*Math.ceil((cx-W/2/s)/step);X(a)<W;a+=step)grid.append(svg('line',{x1:X(a),y1:0,x2:X(a),y2:H,stroke:'#dce4db','stroke-width':1}));
+ for(let b=step*Math.ceil((cy-H/2/s)/step);Y(b)>0;b+=step)grid.append(svg('line',{y1:Y(b),x1:0,y2:Y(b),x2:W,stroke:'#dce4db','stroke-width':1}));
+ graph.append(grid);
+ function layer(id,rings,color,fill,alpha,dash='',width=2.6){
+  const g=svg('g',{id,stroke:color,fill,'fill-opacity':alpha,'stroke-linejoin':'round','stroke-width':width,'stroke-dasharray':dash||'none'});
+  for(const a of rings)g.append(svg('polygon',{points:a.map(p=>X(p[0]).toFixed(3)+','+Y(p[1]).toFixed(3)).join(' ')}));graph.append(g)
+ }
+ layer('under',[...v.ref,...v.venue],'none',v.venue.length?'#c0cbc9':'#eeba79',v.venue.length ? .23 : .29);
+ layer('now',v.now,'#096250','#43a18b',.49);
+ layer('other',v.extra,'#777f7d','#92978b',.4);
+ layer('last',v.old,'#755894','#9d7fb7',.08,'10 6',3.3);
+ layer('boundary',[...v.ref,...v.venue],v.venue.length?'#667978':'#a34019','none',0,'4 4',3.2);
+ const span=[.5,1,2,5,10,15,20,25,50,100].filter(a=>a*s<=150).at(-1)||.25;
+ const len=span*s;
+ graph.append(svg('path',{d:'M28 451V461H'+(28+len)+'V451 M28 457H'+(28+len/2),stroke:'#254d44','stroke-width':4,fill:'none'}),
+  svg('text',{x:28,y:442,'font-weight':'bold'},span+' m'),
+  svg('text',{x:711,y:463,'text-anchor':'end'},'每格 '+step+' m'),
+  svg('text',{x:696,y:35,'font-weight':'bold','text-anchor':'middle'},'N'),
+  svg('path',{d:'M696 43L686 71L696 65L706 71Z',fill:'#174e43'}));
+ visibility()
+}
+function visibility(){
+ for(const [k,id]of Object.entries({grid:'toggleGrid',now:'toggleNow',other:'toggleNow',last:'toggleOld',under:'toggleMap',boundary:'toggleMap'})){
+  $(k).style.display=$(id).checked?'':'none'
+ }
+}
+const fmt=n=>n.toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1});
+const delta=(n,pos,neg)=>Math.abs(n)<.05?'约 0 m':(n>0?pos:neg)+fmt(Math.abs(n))+' m';
+function card(t,n){
+ const b=create('div',''),e=create('strong',fmt(n));e.append(create('sup','m²'));b.append(create('span',t),e);
+ return b
+}
+function line(l,r){
+ const row=create('div','',{className:'diff'});row.append(create('span',l),create('b',r));return row
+}
+function draw(k){
+ const v=groups[k],s=v.s;
+ $('title').textContent=v.title;$('region').textContent=v.area+'　'+v.ids.map(t=>t.id).join(' / ');
+ $('building').value=k;$('index').textContent=(filtered.indexOf(k)+1)+' / '+filtered.length+' 组';
+ $('oldLabel').hidden=!v.changed;
+ $('refLabel').hidden=!v.ref.length&&!v.venue.length;
+ $('refCaption').textContent=v.venue.length?'场地范围':'地图建筑面';
+ $('mapLegend').style.cssText=v.venue.length?'background:#dce1dc;border-color:#667978':'';
+ if(!$('toggleNow').checked&&($('refLabel').hidden||!$('toggleMap').checked)&&(!v.changed||!$('toggleOld').checked))$('toggleNow').checked=true;
+ plot(v);
+ $('clue').replaceChildren(create('b',v.kind==='建筑面'?'读图':'仅定位'),v.note);
+ $('numbers').replaceChildren(card('@@TAG@@ 体块',s.current),card('@@LAST@@ 体块',s.last));
+ $('notes').replaceChildren();
+ if(v.ref.length){
+  $('numbers').append(card('地图建筑面',s.source),card('@@TAG@@ 与地图重合',s.shared));
+  $('notes').append(line('形心差（东西）',delta(s.dx,'向东 ','向西 ')),line('形心差（南北）',delta(s.dy,'向北 ','向南 ')));
+ }else $('notes').append(create('p','没有可直接比较的地图建筑面。',{className:'sub'}));
+ $('condition').textContent=v.changed?'本版已调整':'体块轮廓沿用';
+ if(v.changed){
+  $('notes').append(line('较 @@LAST@@ 新增 / 移出',fmt(s.added)+' / '+fmt(s.removed)+' m²'));
+  if(v.ref.length)$('notes').append(line('@@LAST@@ 与地图重合',fmt(s.oldShared)+' m²'))
+ }
+ $('sources').replaceChildren();
+ if(v.key){
+  $('sources').append(create('a','OSM '+v.key+' · 历史版本 '+v.wayVersion+' ↗',{href:'https://www.openstreetmap.org/way/'+v.key+'/history/'+v.wayVersion}),create('br',''),v.kind==='校门'?'道路要素，仅定位　':'更新于 ',v.stamp)
+ }else $('sources').append('底图未配对');
+ $('records').replaceChildren();
+ for(const u of v.ids){
+  const r=create('section',''),nav=create('div','',{className:'buttons'});
+  r.append(create('h2',u.title+'　'+u.z),create('p',u.todo),create('small',u.how+'　·　'+u.link));
+  nav.append(create('a',u.view+' 三维机位 ↗',{className:'action',href:'../../三维浏览.html#cam/'+u.view}),create('a','总图定位',{href:'../../打开麦庐园.html#map/'+u.id}),create('a','模型预览',{href:'../../打开麦庐园.html#views/'+u.view}));
+  r.append(nav);$('records').append(r)
+ }
+ document.title=v.title+' · 楼组轮廓复核'
+}
+function filter(){
+ const word=$('search').value.toUpperCase().replace(/\s/g,''),scope=$('scope').value;
+ filtered=pairs.filter(([k,v])=>{
+  const terms=(v.title+v.area+v.ids.map(t=>t.id).join(' ')+(aliases[k]||'')).replace(/\s/g,'').toUpperCase();
+  if(!terms.includes(word))return false;
+  if(scope==='all')return true;
+  if(scope==='new')return v.changed;
+  if(scope==='dorm')return /宿舍|公寓|和庐|宁庐|静庐|祥庐/.test(v.title);
+  if(scope==='ref')return v.ref.length;
+  if(scope==='noRef')return !v.ref.length;
+  return k.startsWith(scope)
+ }).map(([k])=>k);
+ $('building').replaceChildren(...filtered.map(k=>option(k,k+'　'+groups[k].title)));
+ $('empty').hidden=!!filtered.length;$('contents').hidden=!filtered.length;
+ $('next').disabled=$('prev').disabled=filtered.length<2;
+ $('building').disabled=!filtered.length;
+ if(!filtered.length){$('index').textContent='0 组';return}
+ show(filtered.includes(current)?current:filtered[0],true)
+}
+function show(k,replace=false){
+ current=k;draw(k);
+ if(keys[location.hash.slice(1)]===k)return;
+ if(replace)history.replaceState(null,'','#'+k);else location.hash=k
+}
+function fromURL(){
+ const key=keys[location.hash.slice(1)]||'S3.03';
+ if(!filtered.includes(key)){$('scope').value='all';$('search').value='';current=key;filter()}
+ else show(key)
+}
+function nav(d){show(filtered[(filtered.indexOf(current)+d+filtered.length)%filtered.length])}
+$('count').textContent=Object.keys(keys).length+' 个楼组与校门　·　'+pairs.length+' 组对照　·　'+pairs.filter(([,g])=>g.ref.length).length+' 个地图建筑面';
+for(const k of ['toggleNow','toggleOld','toggleMap','toggleGrid'])$(k).onchange=visibility;
+$('scope').onchange=filter;$('search').oninput=filter;
+$('building').onchange=e=>show(e.target.value);
+$('prev').onclick=()=>nav(-1);$('next').onclick=()=>nav(1);
+window.addEventListener('hashchange',fromURL);
+fromURL();
+</script></body></html>

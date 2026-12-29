@@ -1,4 +1,4 @@
-"""把 v22 工程记录的 625 台相机导入本机三维页。坐标、米制和 Z 向上与 Blender 一致。
+"""把本版 工程记录的 625 台相机导入本机三维页。坐标、米制和 Z 向上与 Blender 一致。
 不载入相片。逐条用重开时 Blender 输出的投影点检查视轴、移轴、画幅和横滚。
 """
 from pathlib import Path
@@ -8,7 +8,8 @@ from collections import Counter,defaultdict
 import csv,json,sys
 from 全景 import root,table,read,sha
 from 本版总图 import assemble
-audit=root/'05_核对/v22'
+rev=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdecimal() else 23
+audit=root/f'05_核对/v{rev}'
 to=lambda p:json.dumps(p,ensure_ascii=False,separators=(',',':'),allow_nan=False)
 def saveCSV(path,fields,rows):
     with path.open('w',encoding='utf-8-sig',newline='')as f:
@@ -61,7 +62,7 @@ def stats(records,data):
         output.append([k,records[k]['n'],g['照片'],g['原宽'],g['原高'],len(points),*metrics(points),len(a),*metrics(a),len(b),*metrics(b),
                        data['pairs'][k]['note']])
     output.sort(key=lambda r:(-r[7],r[0]))
-    assert len(output)==len(data['stats'])==116
+    assert len(output)==len(data['stats'])==len(read(audit/'重开复核.json')['取样对位'])
     print('独立投影坐标差最大、次大',sorted(deltas,reverse=True)[:3])
     assert max(deltas)[0]<.1,max(deltas)
     saveCSV(audit/'逐镜偏差.csv','镜号 名称 参考图 宽 高 总点数 全部中位px 全部中位占宽百分比 全部最大px 全部最大点 参照点数 参照中位px 参照中位占宽百分比 参照最大px 参照最大点 留看点数 留看中位px 留看中位占宽百分比 留看最大px 留看最大点 观察与适用范围',output)
@@ -69,11 +70,11 @@ def stats(records,data):
                 与Blender投影坐标差中位px=round(median(v[0]for v in deltas),6),与Blender投影坐标差最大px=round(max(deltas)[0],6),
                 计算说明='按导出角度在参考图的宽高上重新投影，比较的是两种计算的像素坐标。模型与照片的偏差见逐镜偏差.csv，二者意义不同。')
 def build():
-    data=assemble(22,draft=True);frames={};targets=defaultdict(list);centres={}
+    data=assemble(rev,draft=True);frames={};targets=defaultdict(list);centres={}
     for r in data['records']:
         for k in r['views'].split():targets[k].append(r['id'])
         if r['views']:centres[r['id']]=r['views'].split()
-    for r in read(root/'05_核对/镜头_v22.json'):
+    for r in read(root/f'05_核对/镜头_v{rev}.json'):
         k=r['镜号'];flat=r['类型']=='ORTHO';info=data['albums'].get(k,{})
         group=targets[k]
         own=info.get('owner') or (group[0]if len(group)==1 else '')
@@ -87,7 +88,7 @@ def build():
     payload={'frames':frames,'centres':centres}
     output.write_text('window.MAILU_LENSES='+to(payload)+';\n',encoding='utf8',newline='\n')
     report.update(镜头数=len(frames),正交=sum(v['flat']for v in frames.values()),透视=sum(not v['flat']for v in frames.values()),
-                  视图层分布=dict(Counter(r['layer']for r in frames.values())),相机源SHA256=sha(root/'05_核对/镜头_v22.json'),
+                  视图层分布=dict(Counter(r['layer']for r in frames.values())),相机源SHA256=sha(root/f'05_核对/镜头_v{rev}.json'),
                   导出SHA256=sha(output),限度='网页以简化材质显示，取景框以 Blender 原始长宽比为准。保留原图局部遮挡和拍摄角度估算，灯光、临时遮挡、远近裁切与静帧有区别。')
     (audit/'原机位复算.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n',encoding='utf8')
     print('导出机位',len(frames),report['点总数'],'手读点')

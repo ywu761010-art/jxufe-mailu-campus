@@ -163,6 +163,30 @@ def frond(g,x,y,z,size,seed):
             def p(q,v):return (q*L,v*size*(.014+sin(q*pi)**.6)*.126,H*q*(1.954-q)-q*q*.682*size-abs(v)*.039)
             for sign in (-1,1):
                 F.quad(g,[p(a,0),p(min(1.,a+.04),sign),p(b,sign),p(b,0)],['fol22','gpal22','hedge22','ball15'][(k+(sign>0))%4])
+def cycad(g,x,y,z,h,seed):
+    """P22_30 左边弧形植坛。羽状复叶与弧形叶轴，仅供外形辨认。"""
+    rnd=random.Random(10791+seed)
+    f=Frame(x,y,z)
+    f.cyl(g,0,0,0,.117*h,.454*h,'trunk15',9,.166*h)
+    for k in range(32):
+        F=f.sub(0,0,(.357+.0031*k)*h,k*137.508)
+        q=k/31
+        length=h*rnd.uniform(.668,.92)*(1.178-.64*q)
+        height=h*(.14+.801*q)*rnd.uniform(.863,1.05)
+        curve=(.88-.362*q)*h
+        def cord(s,u=0):return (s*length,u,height*s+curve*s*(1-s))
+        color=['688329','7b8c25','9c9f36','a2a935','748832','465b23'][rnd.randrange(6)]
+        shade=['5a7425','7c962a','7d992e','809439','6c7f24','55622a'][rnd.randrange(6)]
+        for j in range(6):F.rod(g,cord(j/6),cord((j+1)/6),.014*h*(1-j*.118),shade,4,.011*h*(1-j*.125))
+        for j in range(19):
+            t=.08+.04475*j
+            xx,yy,zz=cord(t)
+            q0=sin(t*pi)**.723
+            for side in [-1,1]:
+                h1=side*h*.108*q0
+                e=xx+.121*h*q0
+                ez=zz+(.049+.064*q-.071*t)*h
+                F.quad(g,[(xx,0,zz),(e,h1,ez),(e+.032*h,h1*.946,ez+.003),(xx+.023*h,0,zz+.014*h)],color if (side+k+j)%4 else shade)
 def yard(u):
     g,t,b,s,l=Mesh(),Mesh(),Mesh(),Mesh(),Mesh()
     z=8.057
@@ -252,8 +276,12 @@ def yard(u):
         f.beam(l,(30.454,y,.276),(33.722,y,1.661),.264,.357,'aGray22')
         f.box(l,35.247,y,1.327,3.09,.259,.343,'aGray22')
     # 院内靠环路的一排棕榈状植株和细杆路灯见 P22_30。位置根据台阶与转角的相对位置估计。
-    for n,(theta,size) in enumerate([(15.611,1.245),(19.88,1.664),(27.681,1.137),(33.429,.812)]):
-        frond(s,*polar(*LAWN,17.937,theta),z+.216,size,311+n)
+    if STAGE>=23:
+        for n,(a,h,r0)in enumerate([(-10.67,1.906,17.654),(13.868,1.764,17.613),(20.82,1.406,17.916),(28.385,1.148,17.594),(35.614,.881,17.754)]):
+            cycad(s,*polar(*LAWN,r0,a),z+.347,h,311+n)
+    else:
+        for n,(theta,size) in enumerate([(15.611,1.245),(19.88,1.664),(27.681,1.137),(33.429,.812)]):
+            frond(s,*polar(*LAWN,17.937,theta),z+.216,size,311+n)
     for theta in (21.872,32.95):
         x,y=polar(*LAWN,30.996,theta)
         f=Frame(x,y,z+.241,theta+90)

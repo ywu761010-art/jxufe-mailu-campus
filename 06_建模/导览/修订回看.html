@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐项回看 · 江西财经大学麦庐园</title>
+<style>
+:root{--pine:#0c4a42;--jade:#156654;--rose:#934a24;--ink:#172e2a;--gray:#53665e;--bg:#f3f5ef;--border:#d7e0d9}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.58 "Microsoft YaHei UI","Noto Sans SC",sans-serif;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink)}
+a{color:var(--jade);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--rose)}
+header{background:var(--pine);color:white;border-bottom:3px solid #cb9861}
+header>div,main{width:min(1580px,96%);margin:auto}
+header>div,nav,.flex,.actions,#topbar,.toolbar,#switch,.chips{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header>div,#topbar,.toolbar{justify-content:space-between}
+header>div{min-height:62px;padding:10px 0;gap:7px}header b{letter-spacing:.15em;font:700 22px SimSun,serif}
+header .meta{font-size:14px;color:#f0f1df;padding-left:11px;border-left:1px solid #ffffff6b}
+header a,header a:hover{color:white}header a{text-decoration:none}
+header a:hover{text-decoration:underline}
+header nav{font-size:14px;gap:18px}header span{font-size:12px}
+header #ver{border:1px solid #ffffff80;border-radius:5px;padding:1px 6px}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}h1{font-size:clamp(20px,1.65vw,29px);font-weight:650;line-height:1.35}
+h2{font-size:16px}h3{font-size:14px;letter-spacing:.04em}
+small,.muted{font-size:13px;color:var(--gray)}.muted{margin:5px 0}
+main{padding:14px 0 35px}
+#workspace{display:grid;grid-template-columns:245px minmax(0,1.8fr) minmax(300px,1fr);gap:14px;align-items:start;margin:14px 0}
+.card{border:1px solid var(--border);background:white;border-radius:12px;overflow:hidden;min-width:0}
+#list{display:flex;flex-direction:column;max-height:calc(100vh - 165px);min-height:420px}
+#list>div:first-child{padding:14px;display:grid;gap:9px}
+button,input,select,.btn{font:inherit;font-size:14px;line-height:1.45;color:var(--ink);background:#fff;border:1px solid #c4d4c8;min-height:37px;padding:7px 10px;border-radius:7px;cursor:pointer}
+input{cursor:text}input,select{min-width:0;max-width:100%;width:100%}
+.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button:hover,.btn:hover{border-color:var(--jade);color:var(--jade);background:#ecf3ec}
+:focus-visible{outline:3px solid #ca762e;outline-offset:2px}
+[hidden]{display:none!important}
+button.on,.btn.primary{border-color:var(--jade);background:var(--jade);color:white}
+button:disabled{opacity:.54;cursor:default}
+#navlist{overflow:auto;scrollbar-width:thin;scrollbar-color:#adc1b5 transparent;border-top:1px solid var(--border);padding-bottom:10px}
+#navlist div{background:#f4f6f1;font-size:13px;position:sticky;top:0;padding:7px 14px;color:#415950;font-weight:600;letter-spacing:.06em}
+#navlist button{width:100%;border:0;text-align:left;border-radius:0;display:grid;grid-template-columns:23px 1fr;align-items:start;padding:11px 13px;gap:5px;line-height:1.5}
+#navlist button span{font-size:12px;opacity:.82;line-height:21px}#itemSelect{display:none}
+#topbar{gap:6px}#stats{font-size:13px;color:#465f55}
+.toolbar{padding:12px 15px;gap:6px}
+.toolbar div{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#stage{background:#e5e8e1;position:relative;isolation:isolate;overflow:hidden;display:grid;place-items:center;min-height:290px;height:clamp(345px,51vh,745px);--portion:0%}
+#stage img{display:block;width:100%;height:100%;object-fit:contain;position:absolute;inset:0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#then{clip-path:inset(0 calc(100% - var(--portion)) 0 0);background:#e5e8e1;z-index:1}
+#stage.split{cursor:ew-resize;touch-action:pan-y}
+#stage.split::after{content:'';position:absolute;left:var(--portion);top:0;bottom:0;z-index:2;width:2px;background:#fff;box-shadow:0 0 0 1px #25443299}
+.badge{position:absolute;z-index:3;bottom:13px;letter-spacing:.03em;font-size:12px;padding:4px 9px;border-radius:5px;color:white;background:#143d36e8;pointer-events:none}
+#tagNow{right:12px}#tagOld{left:12px;background:#82401ee8}
+#marks{position:absolute;z-index:4;pointer-events:none;inset:0;margin:auto;container-type:inline-size}
+.pin{--mark:#0d5143;--size:clamp(17px,6cqw,34px);position:absolute;transform:translate(-50%,-50%);width:var(--size);height:var(--size);border:2px solid #fff;border-radius:100%;box-shadow:0 0 0 2px var(--mark),0 1px 6px #0006;white-space:nowrap}
+.copper{--mark:#883c1c}
+.pin span{position:absolute;padding:3px 7px;font-size:clamp(11px,2.95cqw,13px);font-weight:500;background:var(--mark);border-radius:4px;color:#fff;box-shadow:0 0 0 1px #fff,0 1px 4px #0004;line-height:1.46}
+.pin::after{content:'';display:block;position:absolute;background:var(--mark);box-shadow:0 0 0 1px #ffffffd4}
+.pin.right span,.pin.left span{top:50%;transform:translateY(-50%)}
+.pin.right span{left:calc(100% + 13px)}.pin.left span{right:calc(100% + 13px)}
+.pin.left::after,.pin.right::after{width:10px;height:2px;top:calc(50% - 1px)}
+.pin.right::after{left:calc(100% + 3px)}.pin.left::after{right:calc(100% + 3px)}
+.pin.up span,.pin.down span{left:50%;transform:translateX(-50%)}
+.pin.up span{bottom:calc(100% + 13px)}.pin.down span{top:calc(100% + 13px)}
+.pin.up::after,.pin.down::after{height:10px;width:2px;left:calc(50% - 1px)}
+.pin.up::after{bottom:calc(100% + 3px)}.pin.down::after{top:calc(100% + 3px)}
+#switch{gap:5px}#switch button{padding:5px 9px;min-height:32px;font-size:13px}
+#slider{padding:2px 14px 0;display:flex;align-items:center;gap:12px;white-space:nowrap}
+#slider input{padding:0;min-height:28px;cursor:ew-resize;accent-color:var(--jade)}
+#shots{display:grid;grid-auto-columns:112px;grid-auto-flow:column;overflow-x:auto;gap:8px;scrollbar-width:thin;padding:10px 13px;scrollbar-color:#91ad9d transparent}
+#shots button{min-height:0;padding:3px;border:2px solid transparent;white-space:nowrap;font-size:13px;background:#f0f3ed;overflow:hidden}
+#shots button.on{border-color:var(--jade);color:var(--jade);font-weight:700;background:#ebf4ef}
+#shots button:hover{border-color:#95b5a8}
+#shots img{width:100%;height:70px;object-fit:contain;display:block;margin-bottom:3px}
+#focusbar{padding:12px 15px 0}#caption{font-weight:600;font-size:15px}#note{padding:12px 15px 14px;line-height:1.7;border-top:1px solid var(--border)}
+#note a{margin-right:8px}#fit{margin-top:7px;overflow-wrap:anywhere}
+#info{padding:18px}
+#info section{border-top:1px solid var(--border);padding:14px 0}
+#info section:first-child{border:0;padding-top:0}
+#info h3{color:var(--jade);margin-bottom:5px}#info .uncertain h3{color:var(--rose)}
+#info section:last-child{padding-bottom:0}
+#info .chips{gap:6px;margin-top:8px}#info .chips a,#info .chips button{font-size:13px;min-height:31px;border:1px solid var(--border);padding:4px 7px;border-radius:6px;text-decoration:none}
+#info .chips a:hover,#info .chips button:hover{border-color:var(--jade)}
+#info .chips a.active{background:#e2efe9;border-color:#388272}#info details{margin-top:10px}
+summary{cursor:pointer;line-height:1.75}
+#summary{font-size:14px;padding:14px 18px}#summary summary{font-weight:600;color:var(--pine)}
+#summary ol{columns:2;column-gap:42px;padding-left:24px}
+#summary li{break-inside:avoid;padding-bottom:9px}#summary b{display:block}
+footer{font-size:13px;color:var(--gray);padding:14px 0}
+footer a{margin-right:8px}#message{padding:15px 5px}
+#reader{min-width:0}
+dialog{border:none;border-radius:12px;background:#f8f9f3;padding:10px;width:min(1400px,98vw);max-height:97dvh;overscroll-behavior:contain;box-shadow:0 16px 48px #11252433}
+dialog::backdrop{background:#102522cc}
+#dialogImg{max-width:100%;max-height:80dvh;display:block;margin:0 auto;object-fit:contain}
+@media(max-width:1180px){#workspace{grid-template-columns:213px minmax(0,1.6fr) minmax(280px,1fr);gap:10px}#info{padding:14px}#stage{height:45vh}#topbar nav{gap:5px}#stats{width:100%}}
+@media(max-width:1000px){#workspace{grid-template-columns:minmax(0,1.5fr) minmax(278px,1fr)}#list{grid-column:1/-1;min-height:auto;max-height:none}#navlist{display:none}#list>div:first-child{grid-template-columns:1fr 1fr 1.7fr;padding:10px}#itemSelect{display:block}#list h2{display:none}#stage{height:48vh}}
+@media(max-width:730px){#workspace{grid-template-columns:minmax(0,1fr);gap:10px;margin-top:9px}main{padding-top:10px}#list>div:first-child{grid-template-columns:1fr 1fr;gap:7px;padding:9px}#itemSelect{grid-column:1/-1}#stage{height:clamp(260px,45vh,540px);min-height:0}header>div,main{width:94%}header nav{font-size:13px;gap:12px}header>div{padding:7px 0}.toolbar{padding:10px}.btn,button,input,select{font-size:13px}#shots{grid-auto-columns:90px}#shots img{height:58px}#summary ol{columns:1}#topbar nav{width:100%;justify-content:space-between}#topbar nav span{font-size:13px}#topbar nav button{min-height:33px;padding:5px 11px}#info p{font-size:14px}.actions{gap:6px}#stats{display:none}}
+@media(max-width:385px){header nav{gap:8px}.toolbar{padding:8px}#switch button{padding-inline:6px}#slider{gap:5px;padding-inline:9px}#slider small{font-size:12px}.actions{gap:4px}.actions .btn{padding-inline:6px}}
+</style>
+</head>
+<body>
+<header><div>
+ <div class="flex"><b>麦庐园</b><span class="meta">逐项回看</span><span id="ver">@@TAG@@</span></div>
+ <nav><a href="../../打开麦庐园.html">校园总图</a><a href="../../三维浏览.html#tour/park/1">分区导览</a><a href="楼组轮廓.html">楼组轮廓</a><a href="../../现场总索引.html">现场索引</a></nav>
+</div></header>
+<main>
+ <div id="topbar"><div><h1 id="heading"></h1><div id="stats"></div></div>
+  <nav><button id="prev">← 上一项</button><span id="index" role="status"></span><button id="next">下一项 →</button></nav>
+ </div>
+ <div id="workspace">
+  <div id="list" class="card"><div><h2>按区域找</h2>
+   <select id="area" aria-label="筛选区域"></select><input id="find" placeholder="楼名、镜号或 F137" type="search" aria-label="按楼名、镜号或现场编号查找">
+   <select id="itemSelect" aria-label="选择核对事项"></select>
+  </div><div id="navlist"></div></div>
+  <article class="card" id="reader">
+   <div class="toolbar"><div id="switch"><button id="after">本版</button><button id="compare">拉杆对照</button><button id="before">旧版</button><button id="mark" aria-pressed="true" hidden>标注</button></div><button id="zoom">放大 ↗</button></div>
+   <div id="stage"><img id="now" alt="本版模型"><img id="then" alt="早期版本" hidden><div id="marks" hidden></div><span id="tagOld" class="badge" hidden></span><span id="tagNow" class="badge">@@TAG@@</span></div>
+   <div id="slider" hidden><small id="oldName"></small><input id="cut" type="range" min="0" max="100" value="50" aria-label="分隔线位置"><small>右侧为本版</small></div>
+   <div id="focusbar"><p id="caption"></p><small id="stageNote"></small></div>
+   <div id="shots" aria-label="本项机位"></div>
+   <div id="note"><div class="actions"><a class="btn primary" id="go3d">三维原机位 ↗</a><a class="btn" id="goTour">分区导览</a><a class="btn" id="goMap">总图定位</a></div>
+     <div id="fit" class="muted"></div>
+     <div><a id="goFit" hidden>照片对位点 ↗</a><a id="goBook" hidden>分区对照册 ↗</a><a id="full" target="_blank" rel="noopener">打开图片 ↗</a></div>
+   </div>
+  </article>
+  <aside class="card" id="info">
+   <section><h3>这次看哪里</h3><p id="what"></p></section>
+   <section class="uncertain"><h3>哪些还靠估计</h3><p id="limits"></p></section>
+   <section id="photoSection"><h3>对应的现场记录</h3><p class="muted">按现场文件编号查阅取景说明和模型对应关系。公开版只含记录与渲染图。</p><div class="chips" id="photos"></div></section>
+   <section><h3>对应楼组与道路</h3><div class="chips" id="owners"></div>
+    <details><summary>查阅依据</summary><div id="sources"></div></details>
+   </section>
+  </aside>
+ </div>
+ <p hidden id="message" role="status">未找到匹配的条目。请修改关键词或选择全部区域。</p>
+ <details class="card" id="summary"><summary id="pending"></summary><ol id="todos"></ol></details>
+ <footer><a href="修订回看.csv">逐项清单</a><a href="07_分项台账.csv">完整台账</a><a href="逐镜偏差.csv">投影偏差</a><a href="../../00_资料/@@TAG@@/全校来源.csv">来源与日期</a><a href="../../00_资料/@@TAG@@/全校图像索引.csv">图像索引</a><br>同一镜号的前后版本可能有材质、光线和画质差异。投影误差只比较图中标记点，无法换算成地面实测精度。按 ← → 切换条目，按 ↑ ↓ 切换当前条目的镜头。</footer>
+</main>
+<dialog id="large"><div class="toolbar"><b id="largeTitle"></b><div><button id="flip">切换版本</button><button id="close">关闭</button></div></div><img id="dialogImg" alt="放大预览"></dialog>
+<script type="application/json" id="review">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('review').textContent);
+const {items,shots,refs,pending}=data;
+const base='../../',all=Object.values(shots);
+let list=[],active,cam,mode='after',zoomBefore=false;
+function el(tag,title,props={}){
+ const node=document.createElement(tag);
+ if(title)node.textContent=title;
+ Object.assign(node,props);return node
+}
+function link(label,href){return el('a',label,{href})}
+const itemIndex=i=>String(items.indexOf(i)+1).padStart(2,'0');
+const key=i=>[i.label,i.area,i.what,i.limits,...i.owners.map(v=>v.id+' '+v.name),...i.fields.map(v=>v.id+' '+v.description),...i.refs,...i.views.map(k=>k+' '+shots[k].title)].join(' ').toUpperCase().replace(/\s/g,'');
+const findText=new Map(items.map(i=>[i,key(i)]));
+const countPhotos=items.reduce((p,i)=>p+i.fields.length,0);
+$('stats').textContent=items.length+' 项核对　·　'+countPhotos+' 条补拍记录　·　'+all.length+' 个机位　·　'+all.filter(k=>k.before&&!k.reframed).length+' 组同机位对照';
+$('pending').textContent='还有 '+pending.length+' 个待核条目　展开查看证据缺口';
+for(const q of pending){
+ const li=el('li');li.append(el('b',q.id+'　'+q.name),q.note);$('todos').append(li)
+}
+for(const x of ['全部区域',...new Set(items.map(i=>i.area))])$('area').append(new Option(x,x));
+function selectItem(i,k=i.views[0],replace=false){
+ if(!i.views.includes(k))k=i.views[0];
+ const h='#'+i.slug+'/'+k;
+ if(replace&&location.hash!==h)history.replaceState(null,'',h);
+ else if(!replace&&location.hash!==h){location.hash=h;return}
+ if(active!==i)drawItem(i);
+ view(k)
+}
+function fromUrl(){
+ const [slug,k]=location.hash.slice(1).split('/');
+ const i=items.find(t=>t.slug===slug)||items[0];
+ if(!list.includes(i)){
+  $('area').selectedIndex=0;$('find').value='';rebuild(i,k)
+ }else selectItem(i,k,true)
+}
+function rebuild(target=active,k=cam?.id){
+ const filter=$('find').value.trim().toUpperCase().replace(/\s/g,'');
+ const scope=$('area').value;
+ list=items.filter(i=>(scope==='全部区域'||i.area===scope)&&findText.get(i).includes(filter));
+ $('navlist').replaceChildren();$('itemSelect').replaceChildren();
+ let last='';
+ for(const i of list){
+  if(last!==i.area){last=i.area;$('navlist').append(el('div',last))}
+  const btn=el('button','',{id:'to-'+i.slug,onclick:()=>selectItem(i)});
+  btn.append(el('span',itemIndex(i)),i.label);$('navlist').append(btn);
+  $('itemSelect').append(new Option(itemIndex(i)+'　'+i.label,i.slug))
+ }
+ $('reader').hidden=$('info').hidden=!list.length;
+ $('prev').disabled=$('next').disabled=list.length<2;
+ $('message').hidden=!!list.length;
+ $('index').textContent='0 项';
+ active=null;
+ if(!list.length){$('heading').textContent='没有匹配项';return}
+ const pick=list.includes(target)?target:list[0];
+ const exact=pick.views.includes(filter)?filter:pick.fields.find(q=>q.id===filter)?.key;
+ selectItem(pick,exact||k,true)
+}
+function toggleTag(btn,state){
+ btn.classList.toggle('on',state);btn.setAttribute('aria-pressed',state?'true':'false')
+}
+function drawItem(i){
+ active=i;
+ $('index').textContent=(list.indexOf(i)+1)+' / '+list.length;
+ $('heading').textContent=i.label;
+ document.title=i.label+' · 麦庐园逐项回看';
+ $('itemSelect').value=i.slug;
+ for(const b of $('navlist').querySelectorAll('button'))toggleTag(b,b.id==='to-'+i.slug);
+ const b=$('to-'+i.slug),r=b.getBoundingClientRect(),box=$('navlist').getBoundingClientRect();
+ if(r.top<box.top+38||r.bottom>box.bottom)$('navlist').scrollTop+=r.top-box.top-52;
+ $('what').textContent=i.what;$('limits').textContent=i.limits;
+ $('photoSection').hidden=!i.fields.length;
+ $('photos').replaceChildren();
+ for(const q of i.fields){
+  const a=link(q.id,base+'现场总索引.html#'+q.id+'/'+q.key);
+  a.title=q.description+' · 现场记录 '+q.key;a.dataset.ref=q.key;
+  a.setAttribute('aria-label',q.id+' '+q.description+'的拍摄记录');
+  $('photos').append(a)
+ }
+ $('sources').replaceChildren(...i.refs.map(code=>el('p',code+'　'+refs[code].join(' · '),{className:'muted'})));
+ $('owners').replaceChildren();
+ for(const b of i.owners){
+  const a=link(b.name+(b.hasPlan?' · 轮廓':' · 总图'),b.hasPlan?'楼组轮廓.html#'+b.id:base+'打开麦庐园.html#map/'+b.id);
+  a.title=b.id+' '+b.name;$('owners').append(a)
+ }
+ $('shots').replaceChildren();
+ for(const id of i.views){
+  const q=shots[id],b=el('button','',{onclick:()=>selectItem(active,id),title:id+' '+q.title});
+  b.dataset.view=id;b.setAttribute('aria-label',b.title);
+  b.append(el('img','',{src:base+q.thumb,alt:''}),id);$('shots').append(b)
+ }
+ $('shots').scrollLeft=0
+}
+let marksOn=true;
+function frameBox(){
+ const stage=$('stage'),img=$('now');
+ const width=stage.clientWidth,height=stage.clientHeight;
+ const ratio=img.naturalWidth/img.naturalHeight||width/height||1;
+ const w=Math.min(width,height*ratio),h=w/ratio;
+ return {width,height,w,h,left:(width-w)*.5}
+}
+function refreshMarks(){
+ const pins=cam?.pins;
+ $('mark').hidden=!pins;toggleTag($('mark'),marksOn);
+ $('marks').hidden=!marksOn||!pins;
+ $('marks').replaceChildren();
+ if(!pins||!marksOn)return;
+ const {w,h}=frameBox();
+ $('marks').style.width=w+'px';$('marks').style.height=h+'px';
+ for(const [label,ink,side,x,y]of pins){
+  const box=el('div','',{className:'pin '+ink+' '+side});
+  box.style.left=x*100+'%';box.style.top=y*100+'%';
+  box.append(el('span',label));$('marks').append(box)
+ }
+}
+$('mark').onclick=()=>{marksOn=!marksOn;refreshMarks()};
+function rescale(){
+ if(!cam)return;
+ refreshMarks();moveSlider()
+}
+$('now').onload=rescale;
+new ResizeObserver(rescale).observe($('stage'));
+function view(k){
+ const q=shots[k];cam=q;
+ for(const b of $('shots').querySelectorAll('button')){
+  toggleTag(b,b.dataset.view===k);
+  if(b.dataset.view===k){
+   const r=b.getBoundingClientRect(),wrap=$('shots').getBoundingClientRect();
+   if(r.left<wrap.left||r.right>wrap.right)$('shots').scrollLeft+=r.left-wrap.left-13
+  }
+ }
+ for(const a of $('photos').children)a.classList.toggle('active',a.dataset.ref===k);
+ $('now').alt=q.title+' · 本版';$('now').src=base+q.picture;
+ $('tagNow').textContent=data.draft?'本机试阅 · '+q.picture.split('/')[1]:data.tag;
+ $('then').removeAttribute('src');
+ $('before').hidden=!q.before;$('compare').hidden=!q.before||!!q.reframed;
+ $('then').alt=q.title+' · 旧版';
+ if(q.before){
+  $('oldName').textContent='左侧 '+q.then;$('tagOld').textContent=q.then+' · 旧版';
+  $('before').textContent=q.then+' 旧版'
+ }
+ $('caption').textContent=k+'　'+q.title;
+ $('stageNote').textContent=q.before?(q.oldNote||'')+(q.reframed?'机位有变化，仅切换查看。':'同机位，左旧右新。'):'此机位仅展示本版。';
+ $('go3d').href=base+'三维浏览.html#cam/'+k;
+ $('goTour').hidden=!q.route;if(q.route)$('goTour').href=base+q.route;
+ $('goMap').href=base+'打开麦庐园.html#map/'+active.owners[0].id;
+ $('goBook').hidden=!q.book;if(q.book)$('goBook').href=base+q.book;
+ $('goFit').hidden=!q.fit;
+ $('fit').textContent='';
+ if(q.fit){
+  const [source,count,median,max,point,held,check,width,height]=q.fit;
+  $('fit').textContent=source+'（'+width+' × '+height+'）'+count+' 个点的中位差为 '+median+' px。最大差 '+max+' px，位于“'+point+'”。'+(+held?'另看其中未参与对位的 '+held+' 点，中位差 '+check+' px。':'');
+  $('goFit').href=base+'打开麦庐园.html#compare/'+k
+ }
+ refreshMarks();setMode('after')
+}
+function setMode(key){
+ mode=key;
+ for(const name of ['before','after','compare'])toggleTag($(name),key===name);
+ const split=key==='compare',past=key==='before';
+ if(key!=='after'&&cam.before)$('then').src=base+cam.before;
+ $('slider').hidden=!split;$('stage').classList.toggle('split',split);
+ $('then').hidden=$('tagOld').hidden=key==='after';$('tagNow').hidden=past;
+ $('full').href=base+(past?cam.before:cam.picture);
+ $('cut').value='50';moveSlider()
+}
+function moveSlider(){
+ const part=mode==='before'?100:mode==='after'?0:+$('cut').value;
+ const {width,w,left}=frameBox();
+ const edge=mode==='compare'&&width?100*(left+w*part/100)/width:part;
+ $('stage').style.setProperty('--portion',edge+'%');
+ if(mode==='compare'){$('tagNow').hidden=part>83;$('tagOld').hidden=part<17}
+}
+function movePointer(e){
+ const r=$('stage').getBoundingClientRect();
+ const {w,left}=frameBox();
+ $('cut').value=Math.round(100*(e.clientX-r.left-left)/w);
+ moveSlider()
+}
+$('stage').onpointerdown=e=>{
+ if(mode==='compare'&&e.isPrimary){$('stage').setPointerCapture(e.pointerId);movePointer(e)}
+};
+$('stage').onpointermove=e=>{if(mode==='compare'&&$('stage').hasPointerCapture(e.pointerId))movePointer(e)};
+$('cut').oninput=moveSlider;
+for(const id of ['after','compare','before'])$(id).onclick=()=>setMode(id);
+function large(old){
+ zoomBefore=old;
+ $('largeTitle').textContent=cam.id+'　'+(old?cam.then+' 旧版':data.tag)+'　'+cam.title;
+ $('flip').hidden=!cam.before;
+ $('dialogImg').src=base+(old?cam.before:cam.picture);
+ if(!$('large').open)$('large').showModal()
+}
+$('zoom').onclick=()=>large(mode==='before');$('flip').onclick=()=>large(!zoomBefore);
+$('close').onclick=()=>$('large').close();
+$('large').addEventListener('close',()=>$('dialogImg').removeAttribute('src'));
+$('area').onchange=()=>rebuild();$('find').oninput=()=>rebuild();
+$('itemSelect').onchange=e=>selectItem(list.find(i=>i.slug===e.target.value));
+const shift=d=>selectItem(list[(list.indexOf(active)+d+list.length)%list.length]);
+function change(d){
+ const keys=active.views;
+ selectItem(active,keys[(keys.indexOf(cam.id)+d+keys.length)%keys.length])
+}
+$('prev').onclick=()=>shift(-1);$('next').onclick=()=>shift(1);
+addEventListener('keydown',e=>{
+ if(!active||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||$('large').open||e.target.closest('input,select,summary,textarea'))return;
+ const steps={ArrowLeft:()=>shift(-1),ArrowRight:()=>shift(1),ArrowUp:()=>change(-1),ArrowDown:()=>change(1)};
+ if(Object.hasOwn(steps,e.key)){e.preventDefault();steps[e.key]()}
+});
+addEventListener('hashchange',fromUrl);fromUrl();
+</script>
+</body></html>

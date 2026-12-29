@@ -1,4 +1,4 @@
-"""从正式渲染与 v09 台账生成正北索引图。SVG 内只嵌入本版 A01 模型。"""
+"""从正式渲染与各版台账生成正北索引图。SVG 内只嵌入本版 A01 模型。"""
 import csv,json,base64,math,itertools
 from pathlib import Path
 from xml.sax.saxutils import escape
@@ -6,20 +6,20 @@ from xml.etree import ElementTree
 root=Path(__file__).resolve().parents[2]
 import sys
 ver='v'+sys.argv[1]if len(sys.argv)>1 and sys.argv[1].isdigit() else 'v09'
-assert ver=='v09' or ver=='v22'
+assert ver=='v09' or int(ver[1:]) in (22,23)
 audit=root/f'05_核对/{ver}'
 view=next(v for v in json.loads((root/f'05_核对/镜头_{ver}.json').read_text('utf8'))if v['镜号']=='A01')
 assert view['类型']=='ORTHO'and not any(view['旋转'])and not view['偏移X']and not view['偏移Y']
 with (audit/'07_分项台账.csv').open(encoding='utf-8-sig',newline='')as f:rows={r['编号']:r for r in csv.DictReader(f)}
 buildings=sorted(k for k,r in rows.items() if r['类别']in('建筑','校门'))
 sites='S1.P1 S1.P2 SB13 S2.P S2.L S3.L S4.T S4.F S4.W S4.E S5.G S7.G S7.T1 S7.P R39 N3.P N3.M N3.R N3.C N4.Y'.split()
-if ver=='v22':
+if ver!='v09':
     sites=sites+['R60']
 zones=[[k for k in buildings if k.startswith(side)]for side in 'SN']+[sites]
 assert list(map(len,zones))==[38,18,len(sites)]
 abbr={'S1.01':'南区南门 · 5 号','S7.06':'南区北门 · 6 号','N2.07G':'北区南门 · 7 号','N1.08':'北区北门 · 8 号',
 'N1.02':'中至大楼 · 工商管理学院','S7.01':'商业街西段与中桥扶梯','S7.P':'新民广场 · 十二生肖','SB13':'一教西口 · 非机动车','R39':'北区南大道 · 银杏','N4.Y':'东部开敞地块 · 待核'}
-if ver=='v22':abbr.update({'R60':'老子像 · 东端朝向横路','N4.01':'数字经济实训大楼','S7.01':'钟楼与商业街西段'})
+if ver!='v09':abbr.update({'R60':'老子像 · 东端朝向横路','N4.01':'数字经济实训大楼','S7.01':'钟楼与商业街西段'})
 palette=['#185d4e','#aa4828','#334e71']
 W=1660;H=1800;mw=924;mh=mw*view['高']/view['宽'];mx=(W-mw)/2;my=146
 scale=mh/view['正交画幅m'];ox=mx+mw/2-view['位置'][0]*scale;oy=my+mh/2+view['位置'][1]*scale
@@ -62,7 +62,7 @@ for n,keys in enumerate(zones):
     for j,k in enumerate(keys):
         num+=1;r=rows[k];name=abbr.get(k,r['名称'])
         x0=ox+float(r['局部X米'])*scale;y0=oy-float(r['局部Y米'])*scale
-        mr=11.83 if ver=='v22'and k in ('S7.02','S7.P') else 13.3
+        mr=11.83 if ver!='v09'and k in ('S7.02','S7.P') else 13.3
         points.append((num,x0,y0,mr))
         y=round(top+47+(j+.5)*rowh,2)
         s.append(f'<a xlink:href="../../打开麦庐园.html#map/{k}"><title>{k}　{escape(r["名称"])} · 打开图册</title>')

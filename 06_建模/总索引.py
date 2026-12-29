@@ -8,7 +8,7 @@ here=Path(__file__).resolve().parent
 root=next(q for q in here.parents if (q/'06_建模').is_dir())
 sys.path.insert(0,str(root/'06_建模'))
 from 对照册 import pages,read,table,text,emit
-REV=22
+REV=23
 part=root/'05_核对'/f'v{REV}'
 def image(n):return f'F{n:03}'
 def group(n):

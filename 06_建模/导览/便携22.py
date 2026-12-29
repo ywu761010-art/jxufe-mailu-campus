@@ -1,5 +1,5 @@
-"""构造麦庐园 v22 可离线浏览的轻量副本。只从校验过的 Blender 画面与公开索引取材。
-在项目根目录运行 python -X utf8 06_建模/导览/便携22.py
+"""构造麦庐园 当前阶段的可离线浏览的轻量副本。只从校验过的 Blender 画面与公开索引取材。
+在项目根目录运行 python -X utf8 06_建模/导览/便携22.py 23
 工作目录中生成的 WebP 缓存可复用，改变原画或质量参数会更新缓存。
 """
 import csv,json,re,sys,math,hashlib,os,io,time
@@ -12,15 +12,16 @@ from PIL import Image
 from 全景 import root,base,read,table,sha
 from 本版总图 import assemble,build,text
 from 对照册 import pages
-rev=22
-tag='v22';audit=root/'05_核对/v22';art=root/'04_预览/v22'
-scratch=root/'工作/便携22'
+rev=int(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1].isdecimal() else 23
+assert rev in (22,23)
+tag='v'+str(rev);audit=root/'05_核对'/tag;art=root/'04_预览'/tag
+scratch=root/'工作'/('便携'+str(rev))
 scratch.mkdir(exist_ok=True,parents=True)
-bundle='Mailu-v22'
+bundle='Mailu-'+tag
 dest=root/'08_便携'/f'{bundle}-3D.zip'
 repo='https://github.com/ywu761010-art/jxufe-mailu-campus'
 def remote(v):
-    return repo+('/raw/refs/tags/v22/' if v.endswith('.blend')else '/blob/v22/')+quote(v)
+    return repo+(f'/raw/refs/tags/{tag}/' if v.endswith('.blend')else f'/blob/{tag}/')+quote(v)
 def public(path):
     file=root/path
     if file.is_file():return file
@@ -56,7 +57,7 @@ def catalog(n):
 def authorized(n):
     s=root/f'05_核对/v{n}/预览检查.csv'
     items=table(s)
-    if n==22:items+=table(audit/'校园预览检查.csv')
+    if n==rev:items+=table(audit/'校园预览检查.csv')
     return {e['文件']:e['SHA256'].lower()for e in items}
 def historical(prefetch=False):
     seen=set()
@@ -70,7 +71,7 @@ def historical(prefetch=False):
                 assert path in allowed and sha(public(path))==allowed[path],(n,path)
                 seen.add(path)
                 if prefetch:
-                    cache(public(path),*( (528,62) if n<22 else (872,75)))
+                    cache(public(path),*( (528,62) if n<rev else (872,75)))
         if prefetch:print('已校验并缩放',n,len(seen),flush=True)
     return seen
 def imageset():
@@ -101,19 +102,19 @@ class Pack:
         if (key,mode)in self.names:return self.names[key,mode]
         if re.fullmatch('04_预览/v09/[A-Z][0-9]{2}\\.jpg',key):
             settings=(414,55)
-        elif key.startswith('05_核对/v22/')and key.endswith('.png'):
+        elif key.startswith(f'05_核对/{tag}/')and key.endswith('.png'):
             assert Path(key).name in ('视口_全校实体模式.png','底图_轮廓叠加.png','正北_去树白模.png')
             settings=(2140,83)
         else:
             assert key in self.authorized,key
             assert sha(public(key))==self.authorized[key],key
             settings=self.hist
-            if key.startswith('04_预览/v22/'):
+            if key.startswith(f'04_预览/{tag}/'):
                 settings=(872,75) if '/全景/'not in key else self.opts
                 if key.split('/')[-1]in ('A01.jpg','A03.jpg','A04.jpg','E24.jpg'):settings=(2220,85)
         target=key[:-4]+'.webp'
         if mode=='thumb':
-            target='04_预览/v22/缩略/'+Path(target).name
+            target=f'04_预览/{tag}/缩略/'+Path(target).name
             settings=(221,56)
         cached,dim=cache(public(key),*settings)
         if target not in self.files:self.put(target,cached)
@@ -136,9 +137,9 @@ class Pack:
         content=build(d)
         content=content.replace('江西财经大学 · 校园三维图册','江西财经大学 · 便携图册')
         content=content.replace('主工程 <span','下载工程 <span')
-        content=content.replace('04_预览/v22/A01.jpg','04_预览/v22/A01.webp')
+        content=content.replace(f'04_预览/{tag}/A01.jpg',f'04_预览/{tag}/A01.webp')
         for key in ('正北_去树白模','底图_轮廓叠加','视口_全校实体模式'):
-            path='05_核对/v22/'+key+'.png'
+            path=f'05_核对/{tag}/'+key+'.png'
             content=content.replace(path,self.cover(path)[0])
         for f in ('05_核对/v08/林地_隐去局部树冠检查.png','05_核对/v08/底图_轮廓叠加.png','05_核对/v08/视口_全校实体模式.png','01_白模/A01_两区正北俯视.png','README.md'):
             content=content.replace('href="'+f+'"','href="'+remote(f)+'"')
@@ -166,30 +167,46 @@ class Pack:
         match=re.search(r'<script[^>]*type="application/json"[^>]*>(.*?)</script>',site,re.S)
         assert match
         data=json.loads(match[1])
-        assert not data.get('photos') and data['version']==22
+        assert not data.get('photos') and data['version']==rev
         for k,v in data['views'].items():
             v['path']=self.cover(v['path'])[0]
             v['prev']=self.cover(v['prev'])[0]
         self.put('现场总索引.html',site[:match.start(1)]+serialize(data)+site[match.end(1):])
+        if rev>=23:
+            review=f'05_核对/{tag}/修订回看.html'
+            html=text(root/review)
+            shots=extractJSON(html,'review')
+            assert not shots['draft'] and shots['tag']==tag
+            for q in shots['shots'].values():
+                for key in ('picture','thumb','before'):
+                    if key not in q:continue
+                    # 总图将全景与分区图的缩略图统一放在本版缩略目录。
+                    target=self.cover(q['picture'],'thumb')[0] if key=='thumb' else self.cover(q[key])[0]
+                    assert target in self.files,target
+                    html=html.replace(q[key],target)
+            self.put(review,html)
+            self.add(f'05_核对/{tag}/修订回看.csv')
         for pin in ['05_核对/v12/宿舍平面对照.html','05_核对/v14/店招逐牌.html']:
             doc=text(root/pin).replace("v12/缩略/","v12/").replace("+'.jpg'","+'.webp'")
             self.put(pin,doc)
-        for item in ['00_资料/v22/全校图像索引.csv','00_资料/v22/全校来源.csv',
+        for item in [f'00_资料/{tag}/全校图像索引.csv',f'00_资料/{tag}/全校来源.csv',
                      '05_核对/v12/平面叠合.csv','05_核对/v12/投影面积抽查.csv','05_核对/v14/店招定位.csv','05_核对/v14/店招网格复核.csv','05_核对/v12/逐栋尺寸复核.csv',
-                     '05_核对/v22/补拍总索引.csv','05_核对/v22/07_分项台账.csv','05_核对/v22/07_道路清单.csv',
-                     '05_核对/v22/店招定位.csv','05_核对/v22/门廊铺地.csv','05_核对/v22/全景镜头.csv',
-                     '05_核对/v22/逐镜偏差.csv','05_核对/v22/网页机位检查.csv']:
+                     f'05_核对/{tag}/补拍总索引.csv',f'05_核对/{tag}/07_分项台账.csv',f'05_核对/{tag}/07_道路清单.csv',
+                     f'05_核对/{tag}/店招定位.csv',f'05_核对/{tag}/门廊铺地.csv',f'05_核对/{tag}/全景镜头.csv',
+                     f'05_核对/{tag}/导览检查.csv',f'05_核对/{tag}/楼组轮廓.html',f'05_核对/{tag}/轮廓面积.csv',
+                     f'05_核对/{tag}/分区导览.csv',f'05_核对/{tag}/群庐四周廊板.csv',f'05_核对/{tag}/东湖折桥铺地.csv',
+                     f'05_核对/{tag}/逐镜偏差.csv',f'05_核对/{tag}/网页机位检查.csv']:
             if (root/item).exists():self.add(item)
         # 便携版的浏览入口不依赖早期整本图册。
         for p in ['01_白模检查.md','02_水塔复核.md','04_修订量级.csv','06_底图逐项覆盖.csv','09_几何检查与版本.md','v09/现场与模型.md','v08/05_照片投影点.csv','v08/东段复查.md','v07/商街与生肖复查.md']:
             if (root/'05_核对'/p).is_file():self.add('05_核对/'+p)
         # 原始 SVG 的嵌入图较大，改用 A01 的便携图，投影尺寸不动。
-        path='05_核对/v22/全校定位索引.svg'
-        self.put(path,re.sub('data:image/jpeg;base64,[a-zA-Z0-9+/=]+','../../04_预览/v22/A01.webp',text(root/path)))
+        path=f'05_核对/{tag}/全校定位索引.svg'
+        self.put(path,re.sub('data:image/jpeg;base64,[a-zA-Z0-9+/=]+',f'../../04_预览/{tag}/A01.webp',text(root/path)))
     def scene(self):
-        d=read(root/'05_核对/重开检查_v22.json')
+        d=read(root/f'05_核对/重开检查_{tag}.json')
         assert read(audit/'三维浏览数据.json')['原件SHA256'].lower()==d['sha256']
-        for fn in ('校区数据.js','公寓视角.js','现场视角.js','原机位.js','页面.css'):self.add('07_三维/'+fn)
+        for fn in ('校区数据.js','公寓视角.js','现场视角.js','原机位.js','页面.css','分区导览.js','导览点.js'):self.add('07_三维/'+fn)
         s=text(root/'07_三维/场景.js')
         s=s.replace('09_实地核对.html#','打开麦庐园.html#views/').replace('v09 对照 ↗','对应大图 ↗')
         self.put('07_三维/场景.js',s)
@@ -207,16 +224,17 @@ class Pack:
                 z.writestr(item,buf,compress_type=ZIP_STORED if key.endswith('webp')else ZIP_DEFLATED,compresslevel=6)
         print('size',profile,output.stat().st_size,'members',len(self.files),flush=True)
         return output
-INFO="""江西财经大学 · 麦庐园南北区外景   v22
-请先完整解压，再进入 Mailu-v22 目录。保留子目录和文件名。
-「三维浏览.html」  输入老子像、萃庐或其他地名，左键旋转，滚轮缩放。B55 看像座落点，B56 看向横路的题名，B58 看园路收口。点「原机位」可按图册构图看周围，在透视机位中用 W A S D 移动，Q 降 E 升，R 复位。
-「打开麦庐园.html」  正北总图、建筑和道路查询、625 个本版机位、分区对照册及版本索引。地表和楼高为估算。
+INFO=f"""江西财经大学 · 麦庐园南北区外景   {tag}
+请先完整解压，再进入 Mailu-{tag} 目录。保留子目录和文件名。
+「三维浏览.html」  选择分区导览可依次查看各处。点地图图标核对朝向，绿点可切换同组近景。输入老子像、群庐、英庐或其他地名，左键旋转，滚轮缩放。B55 看像座落点，B56 看向横路的题名，B58 看园路收口。点「原机位」可按图册构图看周围，在透视机位中用 W A S D 移动，Q 降 E 升，R 复位。
+「05_核对/{tag}/修订回看.html」  按事项查看已修正和待核的部分。B55 看老子像前后变化，B58 看砖路收口。可以查镜号或输入 F137 等现场编号。
+「打开麦庐园.html」  正北总图、建筑和道路查询、楼组轮廓叠合、625 个本版机位、分区对照册及版本索引。地表和楼高为估算。
 「现场总索引.html」  根据 154 个补拍编号检索模型与照片描述。仅含本项目自制模型图，个人照片不在包内。
 不需要安装插件或启动服务。用支持 WebGL 2 的浏览器打开。显存紧张时请先打开图册。
-便携版为缩略预览。全部 625 个机位保留原比例，另含 v10–v22 的分区对照和历史记录。原版清单中的文件名和像素指完整仓库。
+便携版为缩略预览。全部 625 个机位保留原比例，另含 v10–{tag} 的分区对照和历史记录。原版清单中的文件名和像素指完整仓库。
 打开外部来源、下载可编辑工程和查阅较早历史图册需要网络。地图仅供外景模型核查，不能用于定位导航或施工。
 地理数据 © OpenStreetMap contributors · ODbL 1.0   https://www.openstreetmap.org/copyright
-公开项目 https://github.com/ywu761010-art/jxufe-mailu-campus/tree/v22
+公开项目 https://github.com/ywu761010-art/jxufe-mailu-campus/tree/{tag}
 """
 def extractJSON(s,element):
     hit=re.search(r'<script[^>]*id="'+element+r'"[^>]*>(.*?)</script>',s,re.S)
@@ -244,7 +262,7 @@ def verify(pkg):
             assert ext in ('.txt','.csv','.md','.svg','.js','.css','.html','.webp') and not re.search(r'(^/|\.\.|^工作|^00_资料/参考)',f),f
             exts[ext]+=1
             if ext=='.webp':
-                assert f.startswith(('04_预览/','05_核对/v22/'))
+                assert f.startswith(('04_预览/',f'05_核对/{tag}/'))
                 with Image.open(io.BytesIO(get(f)))as im:
                     im.load()
                     assert im.format=='WEBP' and not im.getexif()
@@ -257,12 +275,19 @@ def verify(pkg):
             if ext!='.html':continue
             if f=='打开麦庐园.html':
                 d=extractJSON(s,'data')
-                assert len(d['cams'])==625 and len(d['editions'])==22
+                assert len(d['cams'])==625 and len(d['editions'])==rev
                 assert all(not v['local']for v in d['photos'].values())
                 for cam in d['cams'].values():
                     assert cam['img'] in names and cam['thumb']in names
                     with Image.open(io.BytesIO(get(cam['img'])))as im:assert im.size==(cam['w'],cam['h'])
                     if 'previous'in cam:assert cam['previous']['img']in names
+            elif f==f'05_核对/{tag}/修订回看.html':
+                d=extractJSON(s,'review')
+                assert not d['draft'] and set(d['shots'])==set(k for item in d['items']for k in item['views'])
+                for k,q in d['shots'].items():
+                    assert q['picture']in names and q['thumb']in names
+                    if 'before'in q:assert q['before']in names and q['book'].split('#')[0]in names
+                assert len({q['id']for item in d['items']for q in item['fields']})==154
             elif f=='现场总索引.html':
                 d=extractJSON(s,'index')
                 assert 'photos'not in d and len(d['records'])==154
@@ -285,7 +310,7 @@ def create():
     else:raise RuntimeError('压缩后体积仍偏大，请检查清单。')
     report=verify(pkg)
     report.update(文件=dest.relative_to(root).as_posix(),字节=pkg.stat().st_size,SHA256=sha(pkg),三维数据SHA256=sha(root/'07_三维/校区数据.js'),
-        本版镜头=625,现场索引=154,分区册='v10–v22',常规图长边上限=out.opts[0],历史画面长边上限=out.hist[0],
+        本版镜头=625,现场索引=154,分区册=f'v10–{tag}',常规图长边上限=out.opts[0],历史画面长边上限=out.hist[0],
         说明='离线副本保留三维数据原件。预览图转为 WebP 并缩小，完整图片在仓库。查阅校方原文、下载 Blender 工程和历史归档需要网络。')
     dest.parent.mkdir(exist_ok=True)
     pkg.replace(dest)

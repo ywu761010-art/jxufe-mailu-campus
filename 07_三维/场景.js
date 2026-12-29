@@ -19,7 +19,7 @@ window.MAILU_PACK=null;
 let packed=await new Response(new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();parts.length=0;
 const n=new DataView(packed).getUint32(0,true),offset=Math.ceil((4+n)/4)*4;
 const src=JSON.parse(new TextDecoder().decode(new Uint8Array(packed,4,n)));
-if(src.tag!=='v22'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
+if(src.tag!=='v23'||packed.byteLength!==offset+src.bytes)throw Error('数据不完整，请检查下载的项目。');
 $('#waitText').textContent='在本机装配 '+src.instances.toLocaleString('zh-CN')+' 个几何对象';
 await delay();
 const features=src.features,keys=['',...Object.keys(features)],keyID=new Map(keys.map((k,i)=>[k,i]));
@@ -502,6 +502,7 @@ if(!lenses||Object.keys(lenses.frames).length!==625)throw Error('原机位数据
 const nativeSelect=$('#nativeShots'),shotKeys=Object.keys(lenses.frames).sort(),guide=$('#printFrame'),
       nativeButton=$('#original'),hint=$('#hint'),hint0=hint.textContent;
 let shot=null;
+const tour=window.createMailuTour(lenses.frames,goto,src.tag);
 const clusters='A 总图与鸟瞰|B 轴线与北区|C 片区总览|D 宿舍与地标|E 建筑与街道|F 景观与校园生活|G 校门|H 荟庐与西湖|I 实训楼一带|J 一二教与中轴|K 商街与教学区|L 教学楼与中至|M 明德广场|N 钟楼与生肖|P 停车与银杏|Q 商街、图书馆与公寓|R 楼宇近景|S 商街与食堂|T 至善广场|V 宿舍与教工公寓|W 看台与体育馆|X 高位查验|Y 林地与地标|Z 钟楼与生肖近景';
 for(const title of clusters.split('|')){
  const group=el('optgroup',nativeSelect);group.label=title;
@@ -512,10 +513,11 @@ const lookupShot=k=>Object.hasOwn(lenses.frames,k)?lenses.frames[k]:null;
 const recenter=(k,fallback='all')=>stops.has(k)||Object.hasOwn(features,k)||['north','south'].includes(k)?k:fallback;
 function chooseFrame(k){
  const target=stops.get(k)?.frame,group=lenses.centres[parentKey(k)]||[];
- const preset=({all:'B55',north:'B55',south:'J42','S7.T1':'D01','S7.P':'N19','S7.01':'S09','S7.02':'S51','S7.U':'S09','S7.E':'S09','S7.R':'S09','S4.T':'W32','S1.02':'T01'})[k];
+ const preset=({all:'B55',north:'B55',south:'J42','S7.T1':'D02','S3.03':'R17','S3.02':'R16','S3.L':'R16','S3.B':'F12','R60':'B55','S7.P':'N19','S7.01':'S09','S7.02':'S51','S7.U':'S09','S7.E':'S09','S7.R':'S09','S4.T':'W32','S1.02':'T01'})[k];
  return [target?.split('#').at(-1),k,preset,...group,at[1]>390?'B55':'J42'].find(id=>lookupShot(id))
 }
 function edgeFrame(k){
+ if(tour.relative(k))return;
  const i=shotKeys.indexOf(shot.id);
  goto('cam/'+shotKeys[(i+k+shotKeys.length)%shotKeys.length])
 }
@@ -531,8 +533,7 @@ function toggleMode(on){
  }
 }
 nativeButton.onclick=()=>goto(shot?shot.home:'cam/'+chooseFrame(current));
-function original(id,q){
- const k='cam/'+id;
+function original(id,q,k='cam/'+id,section=null){
  const home=shot?.id===id?shot.home:recenter(q.lookup,recenter(id,recenter(q.area,q.p[1]>390?'north':'south')));
  current=k;activeFigure=null;name='';at=q.p.slice();[yaw,elev]=q.a;zoom=1;h0=q.s;
  // 对正交机位设置旋转中心。沿观察方向平移不改变正交投影。
@@ -547,12 +548,15 @@ function original(id,q){
  const node=$('#info');node.replaceChildren();
  el('div',node,'id',id+'　/　'+(q.flat?'正交画幅 '+Number(q.s.toFixed(2))+' m':'透视机位 '+Number(q.s.toFixed(1))+' mm')+'　·　'+q.w+' × '+q.h);
  el('h2',node,'',q.n);
+ if(section)el('p',node,'walkNote',section.note);
  const nav=el('div',node,'filmKeys');
  action(nav,'‹ 上一镜',()=>edgeFrame(-1));
  action(nav,'复位',()=>goto(k));action(nav,'下一镜 ›',()=>edgeFrame(1));
  const l=el('div',node);l.id='links';
  link(l,'本版大图 ↗','打开麦庐园.html#views/'+id);
  if(q.pair)link(l,'参考对照 ↗','打开麦庐园.html#compare/'+id);
+ const topic=window.MAILU_TOURS.review?.[id];
+ if(topic)link(l,'逐项回看 ↗','05_核对/'+src.tag+'/修订回看.html#'+topic);
  action(l,'切回自由旋转',()=>goto(home));
  if(q.area&&features[q.area])action(l,features[q.area].title,()=>goto(q.area));
  const near=[...(q.area&&lenses.centres[q.area]||[])].filter(j=>j!==id);
@@ -661,7 +665,12 @@ function render(fast){
  gl.uniform1i(view.u.shadow,Number(!fast&&opt.shadows));gl.uniform1i(view.u.white,Number(opt.white));
  gl.uniform1f(view.u.texel,1/lightSize);gl.uniform1f(view.u.bias,.52*shadeWidth/(lightSize*3700));
  const [visible,tri]=drawScene(axes,at,w,h,ppm,fast,'display',film);
- $('#needle').style.transform='rotate('+Math.atan2(axes[0][1],axes[1][1])+'rad)';
+ // 小图北向上，橙色箭头随目视方位逆转。这里的指北针相对视线顺转。
+ // 不能用北向量在成像平面上的投影。水平仰视时它会反转，俯仰本身不应改变方位。
+ $('#needle').style.transform='rotate('+yaw+'deg)';
+ const bearing=((Math.round(-yaw)%360)+360)%360;
+ const compass=$('#compass'),direction='朝向 '+bearing+'°（正北为 0°），点击朝北';
+ if(compass.title!==direction){compass.title=direction;compass.setAttribute('aria-label',direction)}
  const length=sizeRatios.filter(k=>k*H/h<Math.min(W*.2,106)).at(-1)||1;
  $('#scale b').textContent=length+' m';$('#scale i').style.width=(length*H/h)+'px';
  $('#readout').textContent='X '+Math.round(at[0])+'　Y '+Math.round(at[1])+'　'+Math.round(elev)+'°';
@@ -677,6 +686,7 @@ function render(fast){
  if(!wasFast&&!fast&&gl.getError()!==gl.NO_ERROR)throw Error('图形设备无法显示模型，请尝试图册或 Blender。');
  wasFast=fast;
  cv.dataset.items=visible;cv.dataset.triangles=tri;cv.dataset.quality=fast?'moving':'still';
+ if(shot)tour.draw(at,yaw,shot.flat);
  cv.dataset.viewpoint=current;cv.dataset.zoom=zoom.toFixed(3);cv.dataset.center=at.map(v=>v.toFixed(1)).join(',');
  if(!$('#status').hidden)$('#status').hidden=true
 }
@@ -827,9 +837,11 @@ function switchBook(k){
  }
  const take=stops.get(k);
  const paired=exhibit(take?.frame||'')||(take?'打开麦庐园.html#views/'+take.frame:null);
- $('#pairedBook').href=paired||(['S2.C','S2.03','S2.01','S3.01'].includes(k)?'22_教学区院落与连廊.html':['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':k==='S7.T1'?'打开麦庐园.html#compare/Y06':['S4.03','S4.04','S4.T','S4.F','S4.W','S4.E'].includes(k)?'20_体育馆与田径场核对.html':k==='R39'||k==='N2.07G'||k==='S7.06'?'15_北区宿舍沿路核对.html':k.startsWith('N2.')||homes.has(k)?'12_宿舍逐栋核对.html':features[k]?'打开麦庐园.html#map/'+k:'打开麦庐园.html#map');
+ $('#pairedBook').href=paired||(['S3.B','S3.L','S3.02','S3.03'].includes(k)?'23_群庐与英庐东湖.html':k==='R60'?'16_北区教学与餐饮.html#B55':['S2.C','S2.03','S2.01','S3.01'].includes(k)?'22_教学区院落与连廊.html':['N4.01','N4.05','N4.06','N4.09','N4.10'].includes(k)?'21_实训大楼与机位对照.html':['S7.01','S7.02','S5.03','S6.04'].includes(k)?'14_商街和食堂实景.html':k==='S7.P'?'13_现场钟楼与生肖.html':['R46','R60','R61','N1.01','N1.02','N1.03'].includes(k)?'16_北区教学与餐饮.html':['SB13','R03','S1.P1'].includes(k)?'17_一二教与中轴核对.html':['S7.15','R20','S4.01','S1.02','S1.P2'].includes(k)?'18_至善广场与校园步道.html':['S2.02','S2.L','S2.P','S2.B','R15','R19'].includes(k)?'19_荟庐西湖实景.html':k==='S7.T1'?'打开麦庐园.html#compare/Y06':['S4.03','S4.04','S4.T','S4.F','S4.W','S4.E'].includes(k)?'20_体育馆与田径场核对.html':k==='R39'||k==='N2.07G'||k==='S7.06'?'15_北区宿舍沿路核对.html':k.startsWith('N2.')||homes.has(k)?'12_宿舍逐栋核对.html':features[k]?'打开麦庐园.html#map/'+k:'打开麦庐园.html#map');
 }
 function goto(k,move=true){
+ const section=tour.resolve(k);
+ if(section)return original(section.id,lookupShot(section.id),k,section);
  if(k.startsWith('cam/')&&lookupShot(k.slice(4)))return original(k.slice(4),lookupShot(k.slice(4)));
  if(shot){toggleMode(false);move=true}
  if(!['all','north','south'].includes(k)&&!Object.hasOwn(features,parentKey(k)))k='all';

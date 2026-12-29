@@ -1,5 +1,5 @@
 """离线总图由本版相机、核对结果、定位轮廓和历次来源生成，沿用 v09 的交互与初始台账。
-运行 python -X utf8 06_建模/导览/本版总图.py 22 。不会读取用户照片或修改旧版图册。
+运行 python -X utf8 06_建模/导览/本版总图.py 23 。不会读取用户照片或修改旧版图册。
 """
 import collections,hashlib,json,math,re,sys,statistics
 from pathlib import Path
@@ -11,7 +11,38 @@ def cleanURL(u):
     if u.startswith(('http://','https://')):return u
     v=u.lstrip('./')
     return v if v and v.startswith(('00_资料/','01_白模/','05_核对/')) and (root/v).is_file() else ''
-def assemble(stage=22,*,draft=False):
+def reviewLinks(ver):
+    # 条目会同时涉及楼组和景观。先按镜号精确查找，否则回到台账编号下的第一项。
+    index=ver/'修订回看.csv'
+    if not index.exists():return {}
+    byView={};byOwner={}
+    for r in table(index):
+        slug=r['回看'].split('#')[-1]
+        assert re.fullmatch('[a-z-]+',slug),slug
+        for o in r['关联台账'].split():byOwner.setdefault(o,slug)
+        for k in r['镜头'].split():byView.setdefault(k,slug+'/'+k)
+    return dict(views=byView,items=byOwner)
+
+def prior_notes(stage):
+    """与对位试片.py 中只作用于旧工程副本的调整一致。"""
+    memo={}
+    for period in range(10,stage+1):
+        for r in table(root/f'05_核对/v{period}/镜头对照说明.csv'):
+            code=r['镜号'];why='';shift=False
+            if r.get('同位上版')=='随座':
+                shift=True
+                why='旧镜头跟随旧像座平移。'if period==11 else '旧镜头随旧像座移动，并调整了高度和焦距。'
+            elif period==14 and '对照旧地坪时' in r['边界']:
+                shift=True
+                why='旧模型没有同样的落差。'+r['边界'].split('对照旧地坪时，')[-1]
+            elif period==18 and code in ('Q33','Q36')or period==19 and code=='H34':
+                why='旧版机位受树冠遮挡，仅此张旧图临时隐去近处树木。'
+            elif period==23 and code=='R17':why='旧版楼板挡住了画面下部。'
+            if why:memo[(period,code)]=dict(reframed=shift,oldNote=why)
+    return memo
+
+def assemble(stage=23,*,draft=False):
+    adjusted=prior_notes(stage)
     seed=text(root/'打开麦庐园_v09.html')
     data=json.loads(seed.split('<script id="data" type="application/json">',1)[1].split('</script>',1)[0])
     tag='v'+str(stage);ver=root/'05_核对'/tag
@@ -57,7 +88,13 @@ def assemble(stage=22,*,draft=False):
     records={q['id']for q in data['records'] if not q['id'].startswith('Q')}
     for k,r in albums.items():
         if r['web'] not in presets|records:r['web']=r['owner'] if r['owner'] in records else ''
-    data.update(albums=albums,field=list(albums),marks={},stats={})
+    data.update(albums=albums,field=list(albums),marks={},stats={},walk={})
+    # 先取区域专题。全校概览仅为尚未安排专题的机位补位。
+    if stage>=23:
+        data['review']=reviewLinks(ver)
+        tours=table(ver/'分区导览.csv')
+        for r in sorted(tours,key=lambda v:'/highlights/' in v['入口']):
+            data['walk'].setdefault(r['镜号'],[r['入口'],r['分区导览']])
     geo=read(ver/'重开复核.json')
     assert geo['通过']
     fit=collections.defaultdict(list)
@@ -119,6 +156,10 @@ def assemble(stage=22,*,draft=False):
             with Image.open(before)as im:w0,h0=im.size
             c['previous']=dict(edition='v%02d'%(pairStage-1),img=before.relative_to(root).as_posix(),w=w0,h=h0,
                                n=r['名称'],p=c['p'],moved=False,pct=round(100*w0/w),setYear=pairStage)
+            if (pairStage,k)in adjusted:
+                note=adjusted[pairStage,k]
+                c['previous'].update(note,moved=note['reframed'])
+                if note['reframed']:c['previous'].pop('p',None)
         elif k in prev:
             c['previous']={q:b for q,b in prev[k].items()if q not in ('previous','thumb')}
             c['previous']['moved']=keyframe(prior[k])!=keyframe(r)
@@ -142,6 +183,14 @@ def assemble(stage=22,*,draft=False):
             assert r['parts']==len(r['outline'])
         if line['类别']in ('校门','建筑'):assert k in outlines
         assert set(r['views'].split())<=cams.keys(),(k,r['views'])
+    if stage>=23:
+        correction=read(ver/'重开复核.json')['南园更正']
+        assert correction['旧座清空'] and correction['朝截图下方横路'] and correction['实有题名数量']==1
+        assert math.dist(keyed['R60']['xy'],correction['座心估放'][:2])<.001
+        data['inscription']=correction['从新版金字对象读取法线'][:2]
+        # 三教南路先看环岛一端，避免把相邻的雕像全景当作这条路的唯一入口。
+        views=keyed['R46']['views'].split()
+        keyed['R46']['views']=' '.join(['B58']+[k for k in views if k!='B58'])
     paths=table(ver/'07_道路清单.csv')
     assert len(paths)==62
     for r in paths:
@@ -238,7 +287,7 @@ def build(data,private=False):
         ('<span>v09</span>','<span>'+tag+'</span>'),
         ('03_全校/麦庐园_v09_店招校门与建筑细部.blend',data['file']),
         ('<a href="09_实地核对.html" id="fieldlink">实地核对</a>','<a href="现场总索引.html" id="fieldlink">现场索引</a>'),
-        ('<button data-preset="tower">','<button data-preset="statue">老子像</button><button data-preset="cui">萃庐</button><button data-preset="tower">'),
+        ('<button data-preset="tower">','<button data-preset="statue">老子像</button><button data-preset="qun">群庐</button><button data-preset="ying">英庐</button><button data-preset="lakeEast">东湖</button><button data-preset="cui">萃庐</button><button data-preset="tower">'),
         ('09_实地核对.html#stores/E','14_商街和食堂实景.html#S45'),
         ('<div class="tabs" id="pairOptions">','<select id="leftMode" aria-label="对照内容"></select><button id="loadLabel">选本机照片</button><input type="file" id="localReference" hidden accept="image/jpeg,image/png,image/gif,image/webp"><div class="tabs" id="pairOptions">'),
         ('<div id="juxtapose"','<p id="compareNote" role="status"></p><div id="juxtapose"'),
@@ -246,7 +295,7 @@ def build(data,private=False):
         ('J04 使用视图层 02，其他机位用 01。','J04 用视图层 02，V34 和 V36 用 03，V37 用 04。北区落叶期用 05，其他机位用 01。详见全景清单。'),
         ('照片对位点.csv','实景对位点.csv'),('预览检查.csv','全景镜头.csv'),
         ('<a href="打开麦庐园_v08.html">','<a href="打开麦庐园_v09.html">v09 图册 ↗</a><a href="打开麦庐园_v08.html">'),
-        ('href="00_资料/逐图索引.csv">逐图清单 ↗</a>','href="00_资料/v22/全校图像索引.csv">逐图清单 ↗</a><a class="outline" href="00_资料/v22/全校来源.csv">来源清单 ↗</a>'),
+        ('href="00_资料/逐图索引.csv">逐图清单 ↗</a>',f'href="00_资料/{tag}/全校图像索引.csv">逐图清单 ↗</a><a class="outline" href="00_资料/{tag}/全校来源.csv">来源清单 ↗</a>'),
         ('本次重点','本次修订'),('新增对位','投影核对'),
         ('<button data-theme="全校">','<button data-theme="园路">老子像</button><button data-theme="宿舍">宿舍与公寓</button><button data-theme="全校">'),
         ('<div id="editionList"></div>','<div id="editionList"></div><div class="volumeLinks"><h2>分区核对册</h2><nav id="volumes"></nav></div>'),
@@ -264,7 +313,7 @@ def build(data,private=False):
         ("...Object.keys(photos).filter(pk=>photos[pk].src===k)","...Object.keys(photos).filter(pk=>photos[pk].src===k).map(pk=>[pk,photos[pk].label,...photos[pk].views].join(' '))"),
         ("h(v.note)+'</p>'+(scenes.length?", "h(v.note)+'</p>'+referenceRows(images,q)+(scenes.length?"),
         ("Object.hasOwn(refs,id)?id:'';sourceList();","Object.hasOwn(refs,id)||Object.hasOwn(photos,id)?id:'';sourceList();"),
-        ("const quickList={","const quickList={'R60':'statue','S2.03':'cui',"),
+        ("const quickList={","const quickList={'R60':'statue','S3.03':'qun','S3.02':'ying','S3.L':'lakeEast','S2.03':'cui',"),
         ("const viewsFor=",script+"\nconst viewsFor="),
         ("实训楼方案","实训大楼"),
         ("const choose=i=>{if(!pointOn)","const choose=i=>{revealMarks();if(!pointOn)"),
@@ -292,6 +341,25 @@ def build(data,private=False):
     j=j[:hit]+j[j.index('function compareShow(k){',hit):]
     assert j.count('function compareImages(){')==1
     j=j.replace('||dropped.get(k)||ph.local,info=k+','||ph.local,info=k+')
+    if (root/'05_核对'/tag/'楼组轮廓.html').is_file():
+        t=change(t,'全校编号 ↗</a>',f'全校编号 ↗</a><a href="05_核对/{tag}/楼组轮廓.html">楼组轮廓 ↗</a>')
+        j=change(j," const acts='<div class=\"inlineActions\">'", """ const outlineJump=r.outline?'<a class="outlineJump" href="05_核对/'+h(data.latest)+'/楼组轮廓.html#'+h(selected)+'">轮廓复核 ↗</a>':'';
+ const acts='<div class="inlineActions">'+outlineJump""")
+    if data.get('review'):
+        t=change(t,'橙 · 建筑　蓝 · 道路　青 · 场地及水域　玫红 · 校界','原始底图 · 橙为建筑，蓝为道路，青为水域和场地，玫红为边界。蓝线保留改动前的路口。')
+        j=change(j,'  else if(active.path)hi=',"""  else if(active.id==='R60'&&data.inscription)hi=gardenFocus(active,zoom,kpx);
+  else if(active.path)hi=""")
+        j=change(j," const context=selected==='S7.T1'?", """ const context=selected==='R60'?'<p class="detailSec">圆点是像座中心。放大后，箭头指向题名正对的横路，青色虚线是空出的园内中径。</p>':selected==='S7.T1'?""")
+        j=change(j," const links=selected==='S7.T1'?", """ const links=['R60','R46','R61'].includes(selected)?'<div class="inlineActions">'+[['R60','老子像'],['R46','环岛端砖路'],['R61','东口石路']].filter(([id])=>id!==selected).map(([id,name])=>'<a href="#map/'+id+'">'+name+'</a>').join('')+'</div>':selected==='S7.T1'?""")
+        t=change(t,'全校编号 ↗</a>',f'全校编号 ↗</a><a href="05_核对/{tag}/修订回看.html">逐项回看 ↗</a>')
+        j=change(j," const acts='<div class=\"inlineActions\">'", """ const revisited=data.review.views[chosen]||data.review.items[selected];
+ const reviewJump=revisited?'<a class="reviewJump" href="05_核对/'+h(data.latest)+'/修订回看.html#'+h(revisited)+'">逐项回看 ↗</a>':'';
+ const acts='<div class="inlineActions">'+reviewJump""")
+    if data.get('walk'):
+        j=change(j," const acts='<div class=\"inlineActions\">'", """ const route=data.walk[chosen]||views.map(k=>data.walk[k]).find(Boolean);
+ const walkJump=route?'<a class="walkJump" title="'+h(route[1])+'" href="'+h(route[0])+'">分区导览 ↗</a>':'';
+ const acts='<div class="inlineActions">'+walkJump""")
+    j=change(j,"t('#shotInfo',info);","t('#shotInfo',info+(old&&c?.oldNote?'　'+c.oldNote:''));")
     packed=json.dumps(data,ensure_ascii=False,separators=(',',':')).replace('<',r'\u003c')
     css=text(base/'图册.css')+'\n'+text(base/'整校导览.css')
     return t.replace('@@CSS@@','<style>'+css+'</style>').replace('@@JS@@',j).replace('@@DATA@@',packed)

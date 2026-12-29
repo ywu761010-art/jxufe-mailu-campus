@@ -166,6 +166,11 @@ def embellish(cameras):
         o=bpy.data.objects[name]
         if STAGE>=20 and '乐群树列'in o:continue
         if STAGE>=21 and '核冬枝'in o:continue
+        if STAGE>=23 and zone=='S3' and kind=='柳' and 190<x<226 and -173<y<-140:
+            from lakeside23 import willow_mesh
+            o.data=willow_mesh();o['依据']='P22_28 P21_16，近景细枝和垂叶估画，树位沿用东湖树表。'
+            n+=1
+            continue
         typ,num=idx[o.data]
         o.data=tree_model(typ,num,1);n+=1
     print('NEAR_PLANTS',n,flush=True)

@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓',13:'钟楼围沿与生肖两翼',14:'东西商业街与两座食堂',15:'北区宿舍与银杏大道',16:'北区三教中至与第三食堂',17:'一二教与校训中轴',18:'服务中心图书馆与至善广场',19:'荟庐湖侧与西湖',20:'体育馆与田径场西看台',21:'实训大楼与全校机位校订',22:'萃庐环庭与一二教连廊'}
+STAGES={10:'教学楼与中至大楼',11:'生肖广场与钟楼',12:'学生宿舍与教工公寓',13:'钟楼围沿与生肖两翼',14:'东西商业街与两座食堂',15:'北区宿舍与银杏大道',16:'北区三教中至与第三食堂',17:'一二教与校训中轴',18:'服务中心图书馆与至善广场',19:'荟庐湖侧与西湖',20:'体育馆与田径场西看台',21:'实训大楼与全校机位校订',22:'萃庐环庭与一二教连廊',23:'群庐天井与英庐东湖'}
 def stage_name():return f'{STAGE} {STAGES[STAGE]}'
 def file_name():return f'麦庐园_v{STAGE}_{STAGES[STAGE]}.blend'
 items={}
@@ -82,7 +82,11 @@ def prepare():
     if STAGE>=22:
         import courts22
         courts22.prepare()
+    if STAGE>=23:
+        import lakeside23
+        lakeside23.prepare()
 def redrawn(key):
+    if STAGE>=23 and key in ('S3.02','S3.03'):return True
     if STAGE>=21 and key=='N4.01':return True
     if STAGE>=20:
         import sport20
@@ -102,6 +106,10 @@ def redrawn(key):
     if STAGE>=14 and key in ('S5.03','S6.04'):return True
     return key in ('S2.01','S3.01','N1.01') or (STAGE>=12 and (items.get(key,{}).get('ver')==12 or items.get(key,{}).get('residence')))
 def replace(u):
+    if STAGE>=23 and u.key in ('S3.02','S3.03'):
+        import lakeside23
+        lakeside23.build(u)
+        return True
     if STAGE>=21 and u.key=='N4.01':
         import research21
         research21.build(u)
@@ -182,6 +190,9 @@ def plants(trees):
         if STAGE>=22:
             import courts22
             courts22.planting(trees)
+        if STAGE>=23:
+            import lakeside23
+            lakeside23.planting(trees)
         grove12.scale_trees(trees)
 def views(camera):
     lenses10.add(camera)
@@ -223,6 +234,9 @@ def views(camera):
     if STAGE>=22:
         import lenses22
         lenses22.add(camera,cameras)
+    if STAGE>=23:
+        import lenses23
+        lenses23.add(camera,cameras)
 def finish(sc):
     import north10
     if STAGE<16:north10.business(units['N1.02'])
@@ -262,6 +276,9 @@ def finish(sc):
     if STAGE>=22:
         import courts22
         courts22.finish(sc)
+    if STAGE>=23:
+        import lakeside23
+        lakeside23.finish(sc)
     # 只调整新增材质。旧版商街、钟面、植被配色不受此处影响。
     for k,rough in (('floor10',.336),('hall10',.409),('pond10',.16),('post10',.482),('cap10',.367),('glassSky10',.175),('glassReflect10',.168)):
         if k not in materials:continue
@@ -285,6 +302,7 @@ def finish(sc):
     print('T10_PARTS',[(k,len(v),sum(p[-1] for p in v))for k,v in parts.items()],flush=True)
 def intro(t):
     t.write(f'v{STAGE} 麦庐园 · {STAGES[STAGE]}\n')
+    if STAGE>=23:t.write('R17 以栏廊柱列定天井比例，R16 核对湖畔楼翼，Y13 看透空廊桥，Y18 看棕榈和铺地。旧照片无法确定现状，均为米制估绘。\n')
     if STAGE>=22:t.write('K21–K30 复核萃庐的两开间通口、内院、楼梯和环廊。K31–K36 复核两所教学楼的内院。R15、J24、L08 与对应照片取向一致，尺寸仍按照片估计。\n')
     if STAGE>=21:t.write('I21–I30 实训大楼和邻楼对位，B21、B39、B41、B45、B46 核对不同方向的现场远景。I31、I32 为北区新宿舍共厅外的灰砖路。I33、I34 为北区教学路两侧树池和停车带。工程中的高度、楼间距与取景点均属估计。\n')
     if STAGE>=15:t.write('D21–D54 六七号门、银杏大道和宿舍。冬季相机用 05 层，保留 01 秋叶。台账按楼单列，位置按校图。\n')

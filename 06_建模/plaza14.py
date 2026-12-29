@@ -171,6 +171,23 @@ def terraces(u,east):
         f.box(g,0,-.412,-.014,17.41,.294,.016,'ochre14')
         for j in range(5):f.box(a,0,-.527+.051*j,.001,17.354,.018,.007,'amber')
         f.box(g,-10.601,3.014,-.341,4.593,5.187,.377,'stone14')
+    if STAGE>=23 and east:
+        # F104 靠南侧的红褐绿篱沿踏步上升，遮住下方挡墙的一部分。
+        rr=random.Random(23104)
+        for j in range(58):
+            y=.107+j*.135
+            b=min(rise*bottom,rise*y/p)+max(0,y-p*bottom-landing)*rise/p
+            slope=w*.5+.243-(.153 if y>p*bottom+landing else 0)
+            for k in range(4):
+                yy=y+rr.uniform(-.071,.071)
+                x=slope+.341*k
+                v.ball(*f.pt(-x,yy,b+.496+.044*k),.264,.219,rr.uniform(.202,.256),
+                       rr.choice(('red14','row14','row14','wine15')),7,4,noise=.162,R=rr)
+        for j in range(29):
+            y=.147+j*.267
+            b=min(rise*bottom,rise*y/p)+max(0,y-p*bottom-landing)*rise/p
+            x=w*.5+.119-(.153 if y>p*bottom+landing else 0)
+            v.ball(*f.pt(-x,y,b+.286),.176,.21,.31,'row14',7,5,.07,.184,rr)
     refs='F102 F104 F106' if east else 'F033'
     name='二食堂方向' if east else '一食堂方向'
     for tag,obj,label,bevel in [('石阶',g,'两段宽阶及休息平台',.007),('缝线',a,'踏板出边和铺装分缝',0),('高差',m,'侧坡',0),('植被',v,'阶侧绿篱',.01)]:
